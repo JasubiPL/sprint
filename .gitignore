@@ -1,0 +1,17 @@
+# Lo pesado va fuera del repo (variable SPRINT_HEAVY)
+*.blend
+*.blend[0-9]*
+*.glb
+*.fbx
+*.exr
+*.hdr
+_out/
+models/**/previews/_iter/
+models/**/export/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db

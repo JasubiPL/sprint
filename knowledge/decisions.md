@@ -1,0 +1,16 @@
+# Decisiones del usuario
+
+- **2026-12-22 · Concepto:** combinación de Forza, Hot Wheels: Extreme Racing y Need for Speed. Vehículos que se transforman en auto, lancha y avión según el tramo.
+- **2026-12-22 · Calidad:** el mínimo visual es `docs/images/corner-still.jpg`.
+- **2026-12-22 · Método:** se modela y renderiza por código.
+- **2026-12-22 · Nombre:** Sprint. El repositorio es público.
+
+## Preguntas abiertas
+
+Ningún agente las decide solo.
+
+1. Motor. Propuesta: Unity.
+2. ¿Habrá una cuarta forma tipo camioneta todoterreno, como en Extreme Racing?
+3. ¿Escala real o de juguete?
+4. ¿Hay combate con objetos, o solo carrera?
+5. ¿Mundo abierto o circuitos cerrados?

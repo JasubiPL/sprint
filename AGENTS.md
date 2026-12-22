@@ -1,0 +1,40 @@
+# Guía para agentes (Claude Code, Codex y otros)
+
+**Sprint** es un juego de carreras en 3D con vehículos que se transforman en auto, lancha y avión según el tramo de la pista. Meta visual: realismo de simulador moderno, con pistas imposibles. Fase actual: modelos y renders en Blender. Motor de juego: **pendiente** (ver [`knowledge/decisions.md`](knowledge/decisions.md)).
+
+## Al empezar
+
+1. Lee [`knowledge/progress.md`](knowledge/progress.md), [`knowledge/decisions.md`](knowledge/decisions.md) y la guía de tu tarea en [`knowledge/`](knowledge/README.md).
+2. Reserva tu tarea en `progress.md` (agente, rama y archivos) y haz commit de la reserva.
+
+## Al terminar o pausar
+
+1. Actualiza `progress.md` y libera tus archivos.
+2. Anota en [`knowledge/learnings.md`](knowledge/learnings.md) lo que funcionó y lo que no. Si cambia la forma de trabajar, corrige la guía.
+3. Haz commit en tu rama y dile al usuario qué quedó listo.
+
+## Reglas
+
+1. **Idioma:** responde y documenta en español. Carpetas, archivos y código, en inglés.
+2. **Todo es reproducible.** Los modelos salen de scripts en `tools/`, que Blender ejecuta sin interfaz. Nada se edita a mano sin registro.
+3. **Lo pesado va fuera del repo**, en la carpeta de la variable `SPRINT_HEAVY` (`.blend`, `.glb`, texturas, exportaciones y renders sueltos). Al repo suben scripts, notas y renders de revisión ligeros (WebP o JPG).
+4. **Diseños originales.** Nada de autos, logos, pistas ni nombres reales o de otros juegos. Una foto real sirve para estudiar proporción, material y luz, no para calcar un modelo. Un auto con licencia solo entra si el usuario la consigue.
+5. **Un cuadro fijo primero.** No se anima ni se hacen variantes hasta que el usuario apruebe una fija que pase por foto.
+6. **Ninguna pieza se aprueba sin pasar las puertas obligatorias** de la skill `realism-iteration`. Nunca entregues el primer intento.
+7. **El vehículo se diseña con sus tres formas a la vez.** No se termina un auto para después ver cómo se vuelve avión.
+8. **Trabajo en paralelo:** una rama por tarea (`modeling/<vehiculo>-<parte>` o `track/<pista>-<tramo>`). No toques archivos reservados por otro agente.
+9. **Decisiones del usuario:** no cambies `decisions.md` sin preguntarle.
+10. **Licencias:** solo recursos propios, CC0 o CC-BY compatibles. Anota fuente y autor en `learnings.md`.
+11. **El repo es público.** Nunca subas contraseñas, llaves, contratos, datos personales ni fotos sin licencia libre.
+12. **Tiempo honesto:** mide un cuadro antes de prometer un video y di el total estimado.
+
+## Skills
+
+| Skill | Para qué |
+| --- | --- |
+| `vehicle-modeling` | Crear un vehículo con sus tres formas y su transformación |
+| `track-modeling` | Crear tramos de tierra, agua y aire, portales y ambiente |
+| `realism-iteration` | Ciclo de render, crítica y corrección. **Obligatoria** en todo lo visual |
+| `knowledge-update` | Reservar tareas y mantener `knowledge/` |
+
+Viven en `.agents/skills/`. `.claude/skills/` solo tiene accesos que apuntan ahí: edita siempre la versión de `.agents/skills/`.
