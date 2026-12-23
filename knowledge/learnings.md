@@ -1,5 +1,15 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Exterior del Ferri 458 Italia
+
+- **Encimar el modelo en varias fotos:** con seis u ocho puntos conocidos (ruedas, techo, piso, calaveras) se calcula la cámara de cada foto por mínimos cuadrados. Después se renderiza el modelo con esa cámara y se compara el contorno. Mostró errores de 3 a 10 cm que a ojo no se notaban.
+- **Medir piezas:** lanzar rayos desde esa cámara por el contorno de un faro o una rejilla da sus coordenadas sobre la carrocería.
+- **Cuidado con el ajuste:** si los puntos usan medidas supuestas, la cámara sale mal y todo se ve corrido. Conviene apoyarse en ruedas y altura del techo.
+- **Nariz y cofre:** la nariz debe terminar con la misma pendiente que el cofre. Si no, aparece una línea oscura en la unión.
+- **Placa:** `tools/blender/shared/plate.py` pone el nombre de `vehicle.json` en relieve. Usa Inter, de licencia SIL OFL, incluida en Blender.
+- **Tiempo del generador:** probar puntos contra polígonos con NumPy y descartar por caja bajó de 86 a 21 s.
+- **Compartido:** curvas, huecos, mallas y mica están en `tools/blender/shared/body_tools.py`.
+
 ## 2026-12-23 · Claude Code · Exterior del Ferri 488 GTB
 
 - **Medir una foto lateral:** corregir la escala por la distancia de la cámara a cada plano. Con 4.4 m a las ruedas la suma dio 4.570 m contra 4.568 m reales.

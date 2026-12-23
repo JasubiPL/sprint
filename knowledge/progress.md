@@ -4,7 +4,6 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| Exterior del Ferrari 458 Italia | Claude Code | `modeling/autos-realistas` | `assets/vehicles/ferrari/458-italia-2010/` | En curso | 2026-12-23 |
 
 ## Siguientes pasos
 
@@ -15,6 +14,8 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude Code | [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/README.md): exterior encimado en fotos reales, faros con LED por celdas, luces, escudo y placa con su nombre. Aprobado por el usuario. |
+| 2026-12-23 | Claude Code | Placa con el nombre de cada auto en MUST DH 2026, Ferri 488 GTB y Ferri 458 Italia. |
 | 2026-12-23 | Claude Code | [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/README.md): exterior medido sobre foto, faros con interior completo, luces y escudo. Aprobado por el usuario. |
 | 2026-12-23 | Claude Code | [MUST DH 2026](../assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md): luces encendibles, escudo de JasubiP iluminado y renders en exterior. Aprobado por el usuario. |
 | 2026-12-22 | Codex | [Catálogo por marca](../assets/vehicles/README.md), geometría compartida y guía de exteriores. Regeneración comprobada en Blender. |
