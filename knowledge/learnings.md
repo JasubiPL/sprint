@@ -5,6 +5,8 @@
 - **Vista previa barata:** Workbench a 1280×720 con `use_persistent_data` y `render(animation=True)` tardó unos 0,13 s por cuadro. Cuadro a cuadro y con sombras eran 2,4 s. Permite revisar 30 s de movimiento en 2 min.
 - **EEVEE es lento en esta escena:** 75 a 94 s por cuadro a 960×540 con 64 muestras en una Apple M1. Con 8 muestras a 720p, unos 10 s. Hay que medir y ajustar antes del render final.
 - **Ver el movimiento, no solo los cálculos:** las comprobaciones de colisión y cámara pasaban, pero la vista previa enseñó que el semáforo tapaba los autos en 603-606 y que el 750S salía cortado en la persecución.
+- **Luz de toda la recta:** los focos de estudio del auto solo iluminaban la parrilla. Un sol bajo, casi en la dirección de la pista para que las gradas no la tapen, y un cielo con nubes para los reflejos funcionan igual en todas las tomas. Los reflejos trazados de EEVEE no aportaron nada visible.
+- **Tiempo real en EEVEE:** con `use_persistent_data` y render de animación, un cuadro Full HD con 32 muestras tarda de 20 a 27 s. La cifra de 75 a 94 s incluía reconstruir la escena en cada cuadro.
 - **Ruedas y cortes:** el giro sale del avance real y descuenta el salto de cada corte. Si cambia la coreografía hay que recalcularlo.
 
 ## 2026-12-23 · Claude Code · Alerón activo de los Claren

@@ -7,7 +7,7 @@
 
 ## Siguientes pasos
 
-1. Intro de carrera: revisar la luz de cada toma, bajar el tiempo por cuadro y hacer el render final en Full HD.
+1. Intro de carrera: revisar el render final en Full HD, sobre todo el punteado de los rines, y publicarlo.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
 3. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 

@@ -2,7 +2,8 @@
 f1_track.py - Circuito estilo Formula 1 con aspecto de videojuego (Blender 5.2)
 
 Crea una escena nueva con la coleccion "Pista_F1" y la guarda como
-"Pista_F1.blend" en la misma carpeta que este script. No usa descargas ni
+"Pista_F1.blend" en la misma carpeta que este script, o en la ruta que se
+indique tras "--". No usa descargas ni
 paquetes externos: toda la geometria y los materiales son procedurales.
 
 COMO EJECUTARLO
@@ -26,6 +27,7 @@ SISTEMA DE COORDENADAS (metros)
 import math
 import random
 import subprocess
+import sys
 from pathlib import Path
 
 import bpy
@@ -797,6 +799,8 @@ def main():
     destino = script.with_name(f"{NOMBRE}.blend")
 
     if bpy.app.background:
+        if "--" in sys.argv:             # ruta de salida opcional
+            destino = Path(sys.argv[-1]).resolve()
         generar(destino)
         return
 
