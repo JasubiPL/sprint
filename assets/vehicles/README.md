@@ -16,6 +16,10 @@
 
 [Claren 720S](mclaren/720s-2017/README.md), basado en el McLaren 720S de 2017 · Exterior editable, pendiente de integración.
 
+[![Claren 750S](mclaren/750s-2023/renders/hero.webp)](mclaren/750s-2023/README.md)
+
+[Claren 750S](mclaren/750s-2023/README.md), basado en el McLaren 750S de 2023 · Exterior editable, pendiente de integración.
+
 ## Cómo añadir un auto
 
 Crea `assets/vehicles/<marca>/<modelo-año>/` en minúsculas con guiones. Si hay dos versiones del mismo año, incluye la variante en el nombre. Sigue la [guía de modelado](../../knowledge/vehicles.md) y añade una entrada al catálogo con su mejor render.
