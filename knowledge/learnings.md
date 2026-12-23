@@ -1,5 +1,14 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Luces, escudo y luz real en el Mustang
+
+- **Luces:** los materiales y focos leen propiedades de la escena con drivers de expresión simple, que funcionan sin habilitar Python en Blender. Código en `tools/blender/shared/vehicle_lights.py`.
+- **Haz de los faros:** un cono redondo dejaba una mancha recortada junto a la defensa. Aplanar el foco en vertical la eliminó.
+- **Escudo:** se vectoriza con `tools/branding/trace_shield.py` y se proyecta sobre la carrocería con `tools/blender/shared/badge.py`. Los trazos del águila se engrosaron para leerse a distancia. En la parrilla necesita 24 mm de separación para librar la malla.
+- **Realismo:** cambiar el estudio por un cielo fotografiado y asfalto escaneado fue lo que más sumó. El barniz necesita rugosidad baja (0.018) para reflejar nítido.
+- **Recursos de Poly Haven, CC0:** *Driving School* de Sergej Majboroda y *Asphalt Track* de Dimitrios Savva.
+- **Tiempo:** unos 45 s por vista en Full HD y 5 min en 4K con una Apple M1. El primer render tarda 2 min más mientras Blender prepara la GPU.
+
 ## 2026-12-22 · Codex · Catálogo por vehículo
 
 Resolver la ficha a partir de la ubicación del generador permite abrir Blender desde otras carpetas. Separar las salidas por marca y modelo evita sobrescribir vistas con nombres iguales. Tras el traslado se revisaron perfil y tres cuartos y se reabrieron las nueve colecciones del Mustang.

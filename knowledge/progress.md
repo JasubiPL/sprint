@@ -14,6 +14,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude Code | [MUST DH 2026](../assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md): luces encendibles, escudo de JasubiP iluminado y renders en exterior. Aprobado por el usuario. |
 | 2026-12-22 | Codex | [Catálogo por marca](../assets/vehicles/README.md), geometría compartida y guía de exteriores. Regeneración comprobada en Blender. |
 | 2026-12-22 | Codex | [Estudio exterior del Mustang SC](../assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) en rama independiente, sin integración en el juego. |
 | 2026-12-22 | Claude (chat) | Reglas, skills, guías y ejemplo del cuadro de referencia |

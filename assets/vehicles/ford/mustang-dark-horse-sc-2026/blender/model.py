@@ -9,6 +9,8 @@ VEHICLE = Path(__file__).resolve().parents[1]
 ROOT = VEHICLE.parents[3]
 sys.path.insert(0, str(ROOT / "tools/blender/shared"))
 from vehicle_geometry import bpy, np, Vector, mesh, surface, material, line, block, oval, panel, rounded
+from vehicle_lights import switches, lamp, beam
+from badge import shield
 from math import sin, cos, pi, exp, sqrt, hypot
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -30,10 +32,19 @@ metal = material('Dark forged metal',(.071,.074,.078),.315,.78,.25)
 alloy = material('Machined edge',(.36,.40,.43),.245,.87)
 ceramic = material('Carbon ceramic',(.12,.108,.098),.39,.72)
 green = material('Acid green',(.038,.48,.24),.245,.35,.32)
-red = material('Red lens',(.44,.004,.007),.19,.25,.6,.42)
-tail = material('Light guide',(.85,.008,.002),.21,.1,.4,2.4)
-led = material('Cool LED',(.69,.87,1),.2,0,.25,4.4)
-amber = material('Side marker',(.85,.155,.009),.22,.28,.35,.55)
+# Lamps. The car faces -X, so its left side is -Y.
+switches()
+SIDE = {-1:'left',1:'right'}
+red = lamp(material('Red lens',(.44,.004,.007),.19,.25,.6),{'tail':.16,'brake':.5},(.9,.006,.004))
+tail = {s:lamp(material('Light guide '+SIDE[s],(.42,.004,.002),.21,.1,.4),
+               {'tail':1.8,'brake':9,'turn_'+SIDE[s]:9},(1,.012,.004)) for s in SIDES}
+led = lamp(material('Cool LED',(.62,.66,.70),.2,0,.25),{'drl':9},(.80,.91,1))
+projector = lamp(material('Projector emitter',(.05,.055,.062),.08,.1,.6),{'low':26,'high':42},(.84,.92,1))
+# Illuminated JasubiP shield: white on the grille, red on the deck lid.
+badge_front = lamp(material('Badge light front',(.78,.80,.82),.25,0,.3),{'badge':3},(.86,.93,1))
+badge_rear = lamp(material('Badge light rear',(.78,.76,.75),.25,0,.3),{'badge':3.2},(1,.02,.008))
+amber = {s:lamp(material('Side marker '+SIDE[s],(.62,.10,.006),.22,.05,.35),
+                {'tail':.5,'turn_'+SIDE[s]:7},(1,.20,.006)) for s in SIDES}
 seq = np.linspace
 
 def ease(a,b,x):
@@ -252,7 +263,7 @@ def details():
             rows.append([(x,s*y,z) for y,z in [(.79,.233),(.909,.23-.041*k),(.944,.154),
                           (.979-.027*k,.129),(.976-.026*k,.105),(.736,.122)]])
         surface('Rocker blade',rows,black,True)
-        for a,z,m in [(.499,.393,amber),(4.174,.394,red)]:
+        for a,z,m in [(.499,.393,amber[s]),(4.174,.394,red)]:
             line('Marker',[side(a+(.019 if a<1 else -.021)*t,z+.06*t,s,.004) for t in seq(-1,1,12)],.008,m)
         line('Hood seam',[top(x,s*(.647+.106*x/1.7),.0015) for x in seq(.10,1.625,90)],.0022,dark)
         line('Fender break',[side(x,.714+.088*(x-.38),s,.002) for x in seq(.16,.635,25)],.002,dark)
@@ -292,24 +303,10 @@ def grille(name,pts,pitch,shade=metal):
                     faces.append(tuple(v+h+t for t in (a,b,b+6,a+6)))
     mesh(name+' lattice',verts,faces,shade,True)
 
-def horse():
-    # Small relief on the central bridge.
-    def project(y,z):
-        return nose(y,.679+z,.046)
-    p = [(.094,.018),(.084,.032),(.079,.046),(.075,.039),(.062,.044),(.035,.026),
-         (.012,.023),(-.035,.026),(-.057,.021),(-.081,.029),(-.106,.018),
-         (-.084,.016),(-.066,.008),(-.09,.002),(-.067,-.004),(-.047,.003),
-         (-.038,-.012),(-.007,-.011),(.018,-.005),(.045,-.012),(.056,.002),
-         (.066,.021),(.08,.014),(.093,.011)]
-    panel('Mustang relief',p,project,alloy,metal,.0015,.1)
-    for path in [[(.038,.002),(.054,-.013),(.091,-.027)],[(.029,0),(.027,-.021),(.069,-.04)],
-                 [(-.038,.005),(-.053,-.018),(-.094,-.032)],[(-.03,0),(-.029,-.021),(-.066,-.043)]]:
-        line('Relief', [project(*v) for v in path],.0037,alloy)
-
 def fascia():
     grille('Upper grille',[(-.384,.773),(.384,.773),(.37,.575),(-.37,.575)],.064)
     grille('Lower intake',[(-.529,.443),(.529,.443),(.472,.205),(-.472,.205)],.069)
-    horse()
+    shield('Front shield',lambda y,z,d:nose(y,z,d+.024),(0,.674),.168,-1,black,badge_front,metal,.005)
     for s in SIDES:
         def project(d):
             return lambda y,z:nose(s*y,z,d)
@@ -323,9 +320,12 @@ def fascia():
         for j in range(3):
             u = .55+.09*j
             local('Projector',[(u,.729),(u+.075,.726),(u+.068,.657),(u+.015,.657)],.021,trim,metal,.002)
-            local('Projector lens',[(u+.009,.71),(u+.065,.708),(u+.053,.669),(u+.02,.669)],.025,glass,alloy,.002)
+            local('Projector lens',[(u+.009,.71),(u+.065,.708),(u+.053,.669),(u+.02,.669)],.025,projector,alloy,.002)
             line('LED signature',[nose(s*y,.747-.032*(y-.55),.03) for y in seq(u-.005,u+.072,10)],.008,led)
-            line('Projector highlight',[nose(s*y,.69,.029) for y in seq(u+.024,u+.048,5)],.003,led)
+            line('Projector highlight',[nose(s*y,.69,.029) for y in seq(u+.024,u+.048,5)],.003,projector)
+        # Low beam dips below the horizon, high beam runs level and tighter.
+        for label,y,drop,angle,powers in (('Low beam',.63,-.075,92,{'low':130}),('High beam',.74,-.012,26,{'high':420})):
+            beam(label+' '+SIDE[s],nose(s*y,.69,.075),(-1,s*.03,drop),powers,angle)
         def wrap_lamp(x,z):
             return side(x,z,s,.006)
         panel('Corner lens',[(.001,.754),(.384,.761),(.154,.646),(.001,.643)],
@@ -376,7 +376,7 @@ def rear_body():
             for v in (.016,.037,.054):
                 path = [(u+v,.941),(u+v+.055,.857),(u+v-.008,.778)]
                 line('Tri-bar light', [end(y*s,z,True,.036) for a,b in zip(path,path[1:])
-                                       for y,z in seq(a,b,11)],.007,tail)
+                                       for y,z in seq(a,b,11)],.007,tail[s])
         pair([(.485,.42),(.556,.446),(.773,.454),(.813,.431)],red,.029,black,.004)
         for j in range(2):
             y = .496+.147*j
@@ -389,11 +389,7 @@ def rear_body():
         for y in (.145,.326,.437):
             block('Diffuser vane',(L-.206,s*y,.182),(.36,.016,.139),trim,.005)
         line('Deck edge',[top(x,s*(.503+.13*(x-4.03)),.002) for x in seq(4.03,L,32)],.002,black)
-    # Small dark horse shield on the deck.
-    skin([(-.058,.902),(.058,.902),(.048,.839),(0,.806),(-.048,.839)],black,.019,metal,.003)
-    for s in SIDES:
-        line('Badge relief',[end(s*y,z,True,.028) for y,z in
-            [(0,.824),(.022,.842),(.021,.869),(.038,.889),(.009,.879),(0,.881)]],.004,alloy)
+    shield('Rear shield',lambda y,z,d:end(y,z,True,d+.008),(0,.856),.150,1,black,badge_rear,metal,.004)
     for s in SIDES:
         pair_label = [(s*.42,.283),(s*.39,.292),(s*.31,.31)]
         line('Apron contour',[end(y,z,True,.043) for y,z in pair_label],.004,metal)

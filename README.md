@@ -2,9 +2,9 @@
 
 [Catálogo de vehículos](assets/vehicles/README.md) · [Método de modelado](knowledge/vehicles.md)
 
-## Mustang Dark Horse SC 2026 · Track Pack
+## MUST DH 2026
 
-[![Mustang Dark Horse SC 2026 en pista](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/circuit.jpg)](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md)
+[![MUST DH 2026 con luces y escudo encendidos](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/hero.webp)](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md)
 
 [Galería y guía de Blender](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) · [Cuatro vistas](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/orthographic.webp) · [Código del modelo](assets/vehicles/ford/mustang-dark-horse-sc-2026/blender/)
 

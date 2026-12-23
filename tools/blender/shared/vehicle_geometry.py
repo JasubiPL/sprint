@@ -1,4 +1,4 @@
-"""Mesh and material utilities for Blender 4.3."""
+"""Mesh and material utilities for Blender 5.3."""
 import math
 import bpy
 import numpy as np

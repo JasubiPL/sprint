@@ -1,8 +1,8 @@
 # Catálogo de vehículos
 
-[![Mustang Dark Horse SC 2026](ford/mustang-dark-horse-sc-2026/renders/hero.webp)](ford/mustang-dark-horse-sc-2026/README.md)
+[![MUST DH 2026](ford/mustang-dark-horse-sc-2026/renders/hero.webp)](ford/mustang-dark-horse-sc-2026/README.md)
 
-[Ford Mustang Dark Horse SC 2026 · Track Pack](ford/mustang-dark-horse-sc-2026/README.md) · Exterior editable, pendiente de integración.
+[MUST DH 2026](ford/mustang-dark-horse-sc-2026/README.md), basado en el Ford Mustang Dark Horse SC 2026 · Exterior editable, pendiente de integración.
 
 ## Cómo añadir un auto
 
