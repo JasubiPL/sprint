@@ -4,6 +4,8 @@ Las cotas publicadas del McLaren 750S son 4569 × 1930 × 1196 mm, batalla de 26
 
 Se calculó la cámara de una foto frontal y dos traseras y se encimó el modelo. Las traseras tienen un margen de unos 3 cm. El voladizo delantero, los radios de rueda cargada y las secciones transversales son estimaciones.
 
+Las tres posiciones del alerón siguen la descripción de McLaren: sube, aumenta su ángulo y se inclina al máximo como freno de aire en menos de medio segundo. La forma de los soportes y la altura levantada se midieron en fotos. El recorrido (8 cm levantado, 17 cm en freno de aire) y los ángulos (13° y 48°) son estimaciones.
+
 Las fotos solo sirvieron para medir y comparar. No se incluyen en el repositorio.
 
 | Uso | Foto | Autor | Licencia |

@@ -1,5 +1,12 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Alerón activo de los Claren
+
+- **Piezas que se mueven:** `tools/blender/shared/active_wing.py` mueve ala, brazos y cilindros con una propiedad de la escena, igual que las luces. La geometría se modela en reposo y se cuelga de articulaciones.
+- **Probar todo el recorrido:** se revisó el choque entre mallas en 41 posiciones, no solo en las tres principales. Así aparecieron roces de milímetros en el borde delantero.
+- **Actualizar la escena:** al cambiar la propiedad por código hay que llamar a `update_tag`, `frame_set` y `view_layer.update`. Si no, la medición sale con la posición anterior.
+- **Fotos con el ala levantada:** la altura en reposo se había medido en ellas y quedó unos 4 cm arriba. Antes de medir una pieza móvil hay que confirmar en qué posición está.
+
 ## 2026-12-23 · Claude Code · Exteriores Claren 720S y Claren 750S
 
 - **Ajustar varias fotos a la vez:** calcular las cámaras juntas, con puntos que aparecen en más de una foto, da medidas más firmes que ajustar cada foto por separado. Las dos cámaras traseras del 750S salieron giradas hasta que se fijaron con la tapa de gasolina y la placa.

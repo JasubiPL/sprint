@@ -17,6 +17,7 @@ from badge import shield
 from plate import nameplate
 from body_tools import ease, curve, fair, dense, clear_lens, group, seq
 from skin import Skin, cut, full, honeycomb
+from active_wing import pose, joint, attach
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 spec = json.loads((VEHICLE / 'vehicle.json').read_text(encoding='utf-8'))  # noqa: F821
@@ -49,6 +50,7 @@ bezel = material('Lamp satin aluminium', (.34, .35, .37), .28, .85, .3)
 smoke = material('Lamp smoked chrome', (.085, .09, .10), .20, .85, .6)
 chrome = material('Lamp chrome', (.80, .81, .82), .14, 1)
 switches()
+pose('rest')
 led = lamp(material('White LED', (.93, .95, 1), .18, 0, .6), {'drl': 7}, (.80, .91, 1))
 projector = lamp(material('Projector lens', (.05, .06, .075), .04, .2, 1), {'low': 34, 'high': 50}, (.84, .92, 1))
 ruby = lamp(material('Reflector ruby', (.30, .003, .003), .14, 0, 1), {'tail': .05, 'brake': .5}, (1, .012, .004))
@@ -600,29 +602,139 @@ def body_side():
         surface('Mirror glass', face, steel)
 
 
+WING_X, WING_TIP = 4.008, .850
+
+
+def wing_edge(a):
+    return (4.275 if NEW else 4.245)-.045*(a/WING_TIP)**2-.075*ease(.66, WING_TIP, a)
+
+
+def wing_top(y, t):
+    """Upper face at rest. t runs along the chord; the leading edge is flush with the deck."""
+    a = abs(y)
+    above = lambda x: skin.at('top', x, min(a, .835), 0)[2]
+    x0, x1 = WING_X, wing_edge(a)
+    z0, z1 = above(3.990), (.845 if NEW else .838)-.070*ease(.58, WING_TIP, a)
+    slope = (z0-above(3.960))/.03*(x1-x0)
+    return (x0+(x1-x0)*t, y, z0+.0012 + (z1-z0)*t*t*(3-2*t) + slope*t*(1-t)**2 + .05*(x1-x0)*t*t*(t-1))
+
+
+def wing_under(y, t):
+    x, _, z = wing_top(y, t)
+    return x, y, z-.003-.010*t-.013*sin(pi*t**.85)*(1-.55*ease(.66, WING_TIP, abs(y)))
+
+
+def bay(x, y):
+    """Tail under the wing: it leaves the deck flush and drops to clear the wing."""
+    return x, y, skin.at('top', x, y)[2]-.0008-.024*ease(3.996, 4.030, x)
+
+
+def active_wing():
+    """One-piece wing on two telescopic posts. It rises, then pivots on the post bolts to brake."""
+    known = set(bpy.context.scene.objects)
+
+    def made():
+        new = [o for o in bpy.context.scene.objects if o not in known]
+        known.update(new)
+        return new
+    ys, ts = seq(-WING_TIP, WING_TIP, 121), seq(0, 1, 30)
+    belly = paint if NEW else trim
+    surface('Wing top', [[wing_top(y, t) for t in ts] for y in ys], paint)
+    nose = lambda y: (wing_top(y, 0), wing_under(y, 0))
+    surface('Wing leading edge', [[nose(y)[0], tuple(np.mean(nose(y), 0)-(.002, 0, 0)), nose(y)[1]] for y in ys], paint)
+    trail = lambda y: (wing_top(y, 1), wing_under(y, 1))
+    surface('Wing edge', [[trail(y)[0], *(tuple(np.array(trail(y)[0])*(1-k)+np.array(trail(y)[1])*k+(.004, 0, 0)) for k in (.2, .8)),
+                           trail(y)[1]] for y in ys], paint)
+    surface('Wing underside', [[wing_under(y, t) for t in ts] for y in ys], belly)
+    for y in (-WING_TIP, WING_TIP):
+        surface('Wing tip', [[tuple(np.array(wing_top(y, t))*(1-k)+np.array(wing_under(y, t))*k) for k in (0, .5, 1)] for t in ts], paint)
+    # High brake lamp in a black recess of the trailing edge.
+    rim = lambda y, k, d: tuple(np.array(trail(y)[0])*(1-k)+np.array(trail(y)[1])*k+(.004+d, 0, 0))
+    surface('Brake lamp recess', [[rim(y, k, .0006) for k in (.16, .84)] for y in seq(-.125, .125, 30)], black)
+    line('High brake lamp', [rim(y, .5, .0004) for y in seq(-.115, .115, 30)], .0036, stop)
+    at, side_y0 = .52, .470 if NEW else .420
+    px, _, pz = wing_under(side_y0, at)
+    drop = .050 if NEW else .010
+    for s in SIDES:
+        y0 = s*side_y0
+        if NEW:  # painted fin that carries the wing
+            rows = []
+            for k in seq(0, 1, 12):
+                chord, half = .078-.020*ease(0, 1, k)+.030*(1-k)**4, .0175+.020*(1-k)**5
+                mid = px+.006*k
+                rows.append([(x, y0+half*sin(q), wing_under(y0, (x-WING_X)/(wing_edge(side_y0)-WING_X))[2]*(1-k)+(pz-drop)*k+.003*(1-k))
+                             for q in seq(0, 2*pi, 40, endpoint=False) for x in (mid+chord*cos(q),)])
+            surface('Wing fin', rows, paint, True)
+        else:
+            surface('Bolt boss', [[(px+r_*cos(q), y0+d, pz-drop+.006+r_*sin(q)) for q in seq(0, 2*pi, 32, endpoint=False)]
+                                  for r_, d in ((.001, -.026), (.015, -.026), (.017, -.023), (.017, .023), (.015, .026), (.001, .026))], belly, True)
+    moving = made()
+
+    # Carriage: what rises with the wing but does not turn.
+    tube = lambda name, x, y, r_, z0, z1, mat: surface(name, [[(x+q*cos(t), y+q*sin(t), z) for t in seq(0, 2*pi, 36, endpoint=False)]
+                                                             for q, z in ((.001, z1), (r_-.001, z1), (r_, z1-.001), (r_, z0), (.001, z0))], mat, True)
+    rod_x = px+(.012 if NEW else .034)
+    zp = pz-drop
+    for s in SIDES:
+        y0 = s*side_y0
+        tube('Wing rod', rod_x, y0, .0115, zp-.215, zp-.001, steel)
+        rows = []
+        for k in seq(0, 1, 26):  # curved arm in front of the rod
+            z = zp+.004-.215*k
+            mid = px+(.002 if NEW else .006)-(.030 if NEW else .085)*k**1.25
+            chord = .056 if NEW else .029+.014*(1-k)**3+.016*k*k
+            half = .0165 if NEW else .0135+.003*k
+            rows.append([(mid+chord*np.sign(cos(q))*abs(cos(q))**.7, y0+half*np.sign(sin(q))*abs(sin(q))**.7, z)
+                         for q in seq(0, 2*pi, 40, endpoint=False)])
+        surface('Wing arm', [[tuple(np.mean(rows[0], 0))]*40]+rows, black if NEW else alloy, True)
+        reach = .0180 if NEW else .029
+        surface('Pivot bolt', [[(px+q*cos(t), y0+d, zp+.004+q*sin(t)) for t in seq(0, 2*pi, 6, endpoint=False)]
+                               for q, d in ((.001, -reach), (.0065, -reach), (.0065, reach), (.001, reach))], steel, True)
+    carriage = made()
+    for s in SIDES:
+        if NEW:  # the post runs inside a telescopic fairing
+            z1 = bay(px, side_y0)[2]
+            outer = lambda k, z: [(px-.012+k*.068*np.sign(cos(q))*abs(cos(q))**.7, s*side_y0+k*.0255*np.sign(sin(q))*abs(sin(q))**.7, z)
+                                  for q in seq(0, 2*pi, 40, endpoint=False)]
+            surface('Wing sleeve', [outer(.7, z1-.006), outer(.95, z1-.006), outer(1, z1-.009), outer(1, z1-.19)], black, True)
+            continue
+        tube('Wing sleeve', rod_x, s*side_y0, .0155, bay(rod_x, side_y0)[2]-.175, zp-.014, grey)
+    sleeves = made()
+
+    raised, brake = .080, .170
+    lift = joint('Wing lift', (px, 0, zp), (raised, brake))
+    pivot = joint('Wing pivot', (px, 0, zp), tilt=(.23, .84), parent=lift)
+    half = joint('Wing sleeve lift', (px, 0, zp), (raised/2, brake/2))
+    attach(pivot, moving)
+    attach(lift, carriage)
+    attach(half, sleeves)
+
+
 def deck_end():
-    """Active wing at rest: it closes the deck and overhangs the tail."""
+    """Fixed tail under the active wing."""
     above = lambda x, y, d=0: skin.at('top', x, y, d)
-    start = lambda a: 3.915+.075*ease(.25, .76, a)-.05*ease(.76, .856, a)
-    edge = lambda a: (4.275 if NEW else 4.245)-.045*(a/.856)**2-.075*ease(.66, .856, a)
-    lip = lambda a: (.892 if NEW else .884)-.082*ease(.58, .856, a)
-    upper = []
-    for v in seq(-1, 1, 121):
-        y = .856*v
-        a = abs(y)
-        x0, x1 = start(a), edge(a)
-        z0, z1 = above(x0, y)[2], lip(a)
-        slope = (z0-above(x0-.03, y)[2])/.03*(x1-x0)
-        upper.append([(x0+(x1-x0)*t, y, z0+.0012 + (z1-z0)*t*t*(3-2*t) + slope*t*(1-t)**2 + .05*(x1-x0)*t*t*(t-1))
-                      for t in seq(0, 1, 26)])
-    surface('Wing top', upper, paint, reverse=False)
-    surface('Wing edge', [[(r[-1][0]+dx, r[-1][1], r[-1][2]+dz) for dx, dz in ((0, 0), (.004, -.003), (.004, -.011), (-.002, -.016))]
-                          for r in upper], paint)
-    surface('Wing underside', [[(r[-1][0]-.002-(.24*t), r[-1][1], r[-1][2]-.016-.085*t) for t in seq(0, 1, 6)] for r in upper], trim)
-    for end in (upper[0], upper[-1]):
-        surface('Wing tip', [[(x, y, z-.016*t*h) for h in (0, .5, 1)] for t, (x, y, z) in zip(seq(0, 1, len(end)), end)], paint)
-    line('Wing gap', [(r[0][0], r[0][1], r[0][2]) for r in upper], .0022, dark)
-    line('High brake lamp', [(edge(abs(y))+.0045, y, lip(abs(y))-.0072) for y in seq(-.115, .115, 30)], .0038, stop)
+    line('Wing gap', [(WING_X-.005, y, above(3.990, y)[2]-.001) for y in seq(-.835, .835, 121)], .0018, dark)
+    surface('Tail lip', [[bay(x, y) for y in seq(-.745, .745, 121)] for x in seq(3.992, 4.056, 20)], paint, reverse=True)
+    back = lambda y, z, d: skin.at('back', y, z, d, .6)
+    for s in SIDES:
+        rows = []
+        for a in seq(.375, .745, 50):
+            end = np.array(back(s*a, .748, -.088))+(0, 0, .046)
+            start = np.array(bay(4.054, s*a))-(0, 0, .002)
+            if end[0] < start[0]+.02:
+                end = start+(.02, 0, -.012)
+            rows.append([tuple(start+(end-start)*k-(0, 0, .010*sin(pi*k))) for k in seq(0, 1, 14)])
+        surface('Wing bay', rows, trim, reverse=s > 0)
+        # Black corner under the wing tip, open to the side.
+        rows = []
+        for a in seq(.735, .851, 30):
+            z0 = above(3.985, s*min(a, .835))[2]-.003-2.2*max(0, a-.832)
+            far = np.array(back(s*min(a, .845), .752, -.088+.058*ease(.75, .82, a)))+(0, 0, .040)
+            floor_z = min(z0-.004, .792)
+            rows.append([(3.990, s*a, z0), (3.996, s*a, z0-.003), (4.004, s*a, z0-.012), (4.010, s*a, floor_z+.006), (4.016, s*a, floor_z),
+                         (max(4.030, far[0]), s*a, min(floor_z-.002, far[2]))])
+        surface('Wing corner', rows, trim, reverse=s > 0)
+    active_wing()
     for s in SIDES:
         # Smoked windows on the haunches and slots beside the engine cover.
         panel('Haunch window', [(3.600, s*.660), (3.700, s*.602), (3.850, s*.588), (3.905, s*.625), (3.880, s*.690), (3.740, s*.712)],
@@ -652,7 +764,7 @@ def exhaust_720(back):
 def exhaust_750(back):
     """High central exhaust in a honeycomb panel that rises to the engine cover."""
     top = lambda y: .760-.012*ease(.10, .36, abs(y))
-    slope = lambda y, t: (lambda b: (b[0]+(3.985-b[0])*t, y, b[2]+(.838-b[2])*t**1.5))(back(y, top(y), .010))
+    slope = lambda y, t: (lambda b: (b[0]+(3.985-b[0])*t, y, b[2]+(.806-b[2])*t**1.5))(back(y, top(y), .010))
     surface('Mesh deck', [[(lambda p: (p[0], p[1], p[2]-.012))(slope(y, t)) for t in seq(0, 1, 12)] for y in seq(-.385, .385, 40)], dark)
     honeycomb('Deck honeycomb', [(-.385, 0), (.385, 0), (.385, .36), (-.385, .36)], .026, lambda y, u, d: slope(y, min(1, u/.34)), grille, depth=0)
     for s in SIDES:  # both halves stop behind the exhaust surround

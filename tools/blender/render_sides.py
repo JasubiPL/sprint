@@ -5,7 +5,8 @@ studio for a CC0 HDRI, scanned asphalt and photographic materials.
 
 blender -b <car.blend> --python-exit-code 1 -P tools/blender/render_sides.py
 SCENE=dusk darkens the sky. LIGHTS switches lamps, e.g. drl,low,tail,brake or off.
-Environment: SCENE, LIGHTS, VIEWS, WIDTH, SAMPLES, NOISE, SUN (degrees), EXPOSURE, SPRINT_HEAVY
+WING moves the active wing of the cars that have one: rest, raised or brake.
+Environment: SCENE, LIGHTS, WING, VIEWS, WIDTH, SAMPLES, NOISE, SUN (degrees), EXPOSURE, SPRINT_HEAVY
 """
 import json
 import math
@@ -20,6 +21,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/blender/shared'))
 from vehicle_lights import switches
+from active_wing import pose
 HEAVY = Path(os.getenv('SPRINT_HEAVY', ROOT / '_out')).resolve()
 ASSETS = HEAVY / 'polyhaven'
 CAR = Path(bpy.data.filepath).resolve().parent.relative_to(HEAVY)
@@ -38,10 +40,11 @@ VIEWS = {
     'rear34':  ((CENTER + 8.98, -7.6, 1.15), (-8.98, 7.6), 68, 8, 9.9),
     'badge_front': ((-3.4, -.55, .85), (3.4, .5), 100, 11, 3.4),
     'badge_rear':  ((LENGTH + 3.45, -.55, .98), (-3.5, .5), 100, 11, 3.45),
+    'wing': ((LENGTH + 1.90, -2.15, 1.35), (-2.3, 2.0), 62, 11, 2.95),
     'headlamp': ((-1.30, -1.62, 1.12), (1.78, .92), 85, 16, 2.0),
 }
 FRAME_CENTER = .70
-HEIGHTS = {'badge_front': .67, 'badge_rear': .86, 'headlamp': .24}
+HEIGHTS = {'badge_front': .67, 'badge_rear': .86, 'headlamp': .24, 'wing': .50}
 DUSK = os.getenv('SCENE', 'day') == 'dusk'
 
 scene = bpy.context.scene
@@ -279,6 +282,8 @@ def main():
     clear_studio()
     if os.getenv('LIGHTS'):
         switches()
+    if 'wing' in scene and os.getenv('WING'):
+        pose()
     lens_glow()
     car_materials()
     asphalt()
