@@ -13,12 +13,12 @@ AX = (1.014, 1.014 + 107*.0254)
 TRACK = (.8128,.81915)
 R = .3455
 SIDES = (-1,1)
-paint = material('Velocity blue | clear coat',(.012,.112,.48),.244,.63,.68)
+paint = material('Velocity blue | clear coat',(.005,.073,.374),.22,.61,.59)
 black = material('Piano black',(.006,.008,.011),.19,.35,.36)
-glass = material('Privacy glass | opaque',(.003,.006,.010),.082,.24,.22)
+glass = material('Privacy glass | opaque',(.003,.006,.010),.115,.18,.22)
 rubber = material('Soft compound',(.018,.019,.021),.535)
-dark = material('Recess',(.002,.0025,.003),.65)
-trim = material('Graphite aero',(.029,.033,.04),.32,.56,.19)
+dark = material('Recess',(.0009,.001,.0013),.92)
+trim = material('Graphite aero',(.023,.028,.036),.36,.53,.19)
 metal = material('Dark forged metal',(.085,.095,.106),.27,.78,.25)
 alloy = material('Machined edge',(.36,.40,.43),.245,.87)
 ceramic = material('Carbon ceramic',(.12,.108,.098),.39,.72)
@@ -258,7 +258,7 @@ def details():
 def nose(y,z,d=.005):
     return end(y,z,False,d)
 
-def grille(name,pts,pitch,shade=metal):
+def grille(name,pts,pitch,shade=trim):
     # Recess liner and a hexagonal open lattice projected onto the bumper.
     rim = panel(name,pts,lambda y,z:nose(y,z,.008),dark,trim,.011,.115,19)
     line(name+' lip',[(x-.008,y,z) for x,y,z in rim],.0045,black,True)
@@ -268,13 +268,13 @@ def grille(name,pts,pitch,shade=metal):
         cross = [(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]) for a,b in zip(pts,pts[1:]+pts[:1])]
         return min(cross)>-.00001 or max(cross)<.00001
     verts,faces=[],[]
-    for j,z in enumerate(np.arange(lo[1]+pitch*.33,hi[1],pitch*.605)):
-        for i in range(-40,41):
+    for j,z in enumerate(np.arange(lo[1]+pitch*.33,hi[1],pitch*.302)):
+        for i in range(-42,43):
             y = (i+.5*(j%2))*pitch*1.5
             if not lo[0]<y<hi[0] or not inside((y,z)):
                 continue
             v = len(verts)
-            for k,d in [(1,.021),(.872,.023),(.84,.009)]:
+            for k,d in [(1,.021),(.903,.0212),(.889,.011)]:
                 for a in range(6):
                     yy = y+pitch*.50*k*cos(a*pi/3)
                     zz = z+pitch*.348*k*sin(a*pi/3)
@@ -312,7 +312,7 @@ def fascia():
         local('Ram air',[(.382,.77),(.508,.765),(.484,.587),(.386,.583)],.017,dark,metal,.005)
         local('Corner blade',[(.537,.451),(.854,.571),(.871,.187),(.565,.166),(.493,.213)],.009,black,trim,.009)
         grille('Brake duct',[(s*y,z) for y,z in [(.603,.414),(.823,.504),(.831,.228),(.655,.225),(.591,.262)]],.034,trim)
-        local('Optical bezel',[(.508,.773),(.834,.761),(.856,.723),(.807,.643),(.561,.638)],.016,black,metal,.005)
+        local('Optical bezel',[(.508,.773),(.834,.761),(.856,.723),(.807,.643),(.561,.638)],.016,black,black,.005)
         for j in range(3):
             u = .55+.09*j
             local('Projector',[(u,.729),(u+.075,.726),(u+.068,.657),(u+.015,.657)],.021,trim,metal,.002)
@@ -341,16 +341,73 @@ def fascia():
         line('Vane rail',[top(x,.153*s,.034) for x in seq(.606,1.305,38)],.005,black)
 
 def rear_body():
-    pass
+    def skin(pts,mat,d=.006,edge=None,r=.004):
+        panel('Deck fascia',pts,lambda y,z:end(y,z,True,d),mat,edge,r,.10,24)
+    # Trunk shut lines continue from the outer tail lamps.
+    skin([(-.54,.976),(.54,.976),(.485,.749),(.34,.725),(-.34,.725),(-.485,.749)],paint,.006,black,.003)
+    skin([(-.38,.599),(.38,.599),(.444,.421),(-.444,.421)],trim,.008,black,.006)
+    skin([(-.243,.58),(.243,.58),(.243,.448),(-.243,.448)],black,.013,metal,.003)
+    skin([(-.885,.439),(-.776,.487),(-.517,.454),(-.399,.401),
+          (.399,.401),(.517,.454),(.776,.487),(.885,.439),(.86,.217),(-.86,.217)],trim,.019,black,.009)
+    skin([(-.824,.343),(.824,.343),(.78,.167),(-.78,.167)],black,.027,trim,.008)
+    for s in SIDES:
+        def pair(points,material,d,edge=None,r=.003):
+            skin([(y*s,z) for y,z in points],material,d,edge,r)
+        pair([(.455,.974),(.824,.962),(.89,.865),(.824,.76),(.462,.747),(.512,.856)],black,.016,trim,.007)
+        for j in range(3):
+            u = .505+.113*j
+            led_shape = [(u,.947),(u+.072,.949),(u+.129,.857),
+                         (u+.066,.77),(u-.012,.767),(u+.045,.859)]
+            pair(led_shape,red,.028,red,.006)
+            for v in (.016,.037,.054):
+                path = [(u+v,.941),(u+v+.055,.857),(u+v-.008,.778)]
+                line('Tri-bar light', [end(y*s,z,True,.036) for a,b in zip(path,path[1:])
+                                       for y,z in seq(a,b,11)],.007,tail)
+        pair([(.485,.42),(.556,.446),(.773,.454),(.813,.431)],red,.029,black,.004)
+        for j in range(2):
+            y = .496+.147*j
+            shape = rounded([(y,.319),(y+.118,.319),(y+.158,.176),(y+.042,.176)],.29)
+            lip = [(L-.038,s*b,c) for b,c in shape]
+            line('Titanium exhaust bevel',lip,.0085,metal,True)
+            line('Polished rim',[(a+.006,b,c) for a,b,c in lip],.002,alloy,True)
+            surface('Exhaust bore',[lip,[(L-.135,b,c) for a,b,c in lip]],trim,True)
+            mesh('Exhaust shadow',[(L-.047,b,c) for a,b,c in lip],[tuple(range(len(lip)))],dark,False)
+        for y in (.145,.326,.437):
+            block('Diffuser vane',(L-.24,s*y,.177),(.414,.014,.132),trim,.005)
+        line('Deck edge',[top(x,s*(.503+.13*(x-4.03)),.002) for x in seq(4.03,L,32)],.002,black)
+    # Small dark horse shield on the deck.
+    skin([(-.058,.902),(.058,.902),(.048,.839),(0,.806),(-.048,.839)],black,.019,metal,.003)
+    for s in SIDES:
+        line('Badge relief',[end(s*y,z,True,.028) for y,z in
+            [(0,.824),(.022,.842),(.021,.869),(.038,.889),(.009,.879),(0,.881)]],.004,alloy)
+    # Track Pack elevated aerofoil, tapered supports and end plates.
+    def wing_point(y,t):
+        f = (y/.889)**2
+        return (4.39+.116*f+t*(.31-.049*f),y,
+                1.209+.036*f+.047*t-.016*sin(pi*t))
+    rows = []
+    for y in seq(-.889,.889,81):
+        rows.append([wing_point(y,t) for t in seq(0,1,26)]+
+                    [(x,v,z-.013-.019*sin(pi*t)) for t in seq(1,0,26)
+                     for x,v,z in [wing_point(y,t)]])
+    surface('Carbon wing',rows,black,True)
+    for s in SIDES:
+        for j in (0,1):
+            panel('Swan neck',[(4.426,1.034),(4.66,1.058),(4.593,1.086),
+                  (4.531,1.161),(4.653,1.198),(4.60,1.213),(4.442,1.192),(4.511,1.092)],
+                  lambda x,z:(x,s*(.463+.021*j),z),trim,black,.008,.05)
+        panel('Wing endplate',[(4.466,1.30),(4.807,1.345),(4.745,1.202),(4.407,1.164)],
+              lambda x,z:(x,s*.888,z),trim,black,.006,.18)
+
 
 def studio():
     sc = bpy.context.scene
     sc.world = bpy.data.worlds.new('Stage')
     sc.world.use_nodes = True
     bg = sc.world.node_tree.nodes.get('Background')
-    bg.inputs[0].default_value = (.22,.265,.36,1)
+    bg.inputs[0].default_value = (.32,.37,.48,1)
     bg.inputs[1].default_value = .38
-    ground = material('Smoked concrete',(.074,.087,.11),.36,.15)
+    ground = material('Smoked concrete',(.059,.073,.10),.295,.15)
     block('Stage',(2,0,-.054),(200,200,.105),ground,0)
     def softbox(loc,size,power,tint=(1,1,1),target=(2.4,0,.6)):
         l = bpy.data.lights.new('Softbox','AREA')
@@ -365,7 +422,7 @@ def studio():
     softbox((1,-2,5.9),(5.8,2.45),920)
     softbox((3,4,3.3),(6,.71),1080,(.78,.87,1))
     softbox((2.35,-6.3,2.25),(7,.52),485,(.84,.91,1))
-    softbox((-4.1,.7,2.95),(3,2.1),490,(1,.92,.83))
+    softbox((-3.1,3.8,3.95),(3,1.1),365,(1,.92,.83))
     softbox((7,-.4,3.5),(3,1.7),735)
     camera=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'))
     sc.collection.objects.link(camera)
@@ -382,9 +439,9 @@ def studio():
     sc.render.use_persistent_data=True
     sc.render.resolution_x=int(os.getenv('WIDTH',850))
     sc.render.resolution_y=round(sc.render.resolution_x*.5625)
-    views={'hero':(-5.34,-6.54,1.685,55),'side':(2.42,-12.1,1.02,75),
+    views={'hero':(-5.88,-6.45,1.58,61),'side':(2.42,-12.1,1.02,75),
            'front':(-5.66,0,1.04,66),'rear':(10.55,0,1.06,66),
-           'back':(9.1,-7.29,1.97,58),'high':(-3.56,-6.56,4.05,54)}
+           'back':(9.1,-7.29,1.58,62),'high':(-3.56,-6.56,4.05,54)}
     out=Path(os.getenv('SPRINT_HEAVY','_out')).resolve()
     out.mkdir(parents=True,exist_ok=True)
     def aim(view):
