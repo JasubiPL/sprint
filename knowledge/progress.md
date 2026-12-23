@@ -14,6 +14,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude Code | [Claren 720S](../assets/vehicles/mclaren/720s-2017/README.md): exterior encimado en cinco fotos reales, luces, escudo y placa con su nombre. |
 | 2026-12-23 | Claude Code | [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/README.md): exterior encimado en fotos reales, faros con LED por celdas, luces, escudo y placa con su nombre. Aprobado por el usuario. |
 | 2026-12-23 | Claude Code | Placa con el nombre de cada auto en MUST DH 2026, Ferri 488 GTB y Ferri 458 Italia. |
 | 2026-12-23 | Claude Code | [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/README.md): exterior medido sobre foto, faros con interior completo, luces y escudo. Aprobado por el usuario. |

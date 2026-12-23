@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Exteriores Claren 720S y Claren 750S
+
+- **Ajustar varias fotos a la vez:** calcular las cámaras juntas, con puntos que aparecen en más de una foto, da medidas más firmes que ajustar cada foto por separado. Las dos cámaras traseras del 750S salieron giradas hasta que se fijaron con la tapa de gasolina y la placa.
+- **Aberturas exactas:** `tools/blender/shared/skin.py` proyecta cualquier contorno sobre la carrocería sin cortar y ajusta los vértices del borde a ese contorno. Evita bordes dentados y piezas flotando.
+- **Curvar las esquinas en planta:** la curvatura debe empezar después de los arcos. Si los toca, los deforma y la llanta atraviesa la defensa.
+- **Dos versiones, un generador:** la carrocería común está en `assets/vehicles/mclaren/shared/super_series.py` y cada auto cambia solo sus piezas. Al agregar el 750S se comparó el 720S malla por malla para confirmar que no cambió.
+- **Panal:** se corta donde pasa el escape. Si no, se ve a través del tubo.
+
 ## 2026-12-23 · Claude Code · Exterior del Ferri 458 Italia
 
 - **Encimar el modelo en varias fotos:** con seis u ocho puntos conocidos (ruedas, techo, piso, calaveras) se calcula la cámara de cada foto por mínimos cuadrados. Después se renderiza el modelo con esa cámara y se compara el contorno. Mostró errores de 3 a 10 cm que a ojo no se notaban.

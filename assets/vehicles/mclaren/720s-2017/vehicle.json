@@ -1,0 +1,27 @@
+{
+  "name": "Claren 720S",
+  "brand": "McLaren",
+  "model": "720S",
+  "year": 2017,
+  "package": "Coupé",
+  "variant": "720S",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 4.543,
+    "width_without_mirrors": 1.93,
+    "height": 1.196,
+    "wheelbase": 2.67,
+    "front_track": 1.674,
+    "rear_track": 1.629
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 1.09,
+    "front_wheel_radius": 0.322,
+    "rear_wheel_radius": 0.341
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "exports": {}
+}

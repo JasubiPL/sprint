@@ -12,6 +12,10 @@
 
 [Ferri 458 Italia](ferrari/458-italia-2010/README.md), basado en el Ferrari 458 Italia de 2010 · Exterior editable, pendiente de integración.
 
+[![Claren 720S](mclaren/720s-2017/renders/hero.webp)](mclaren/720s-2017/README.md)
+
+[Claren 720S](mclaren/720s-2017/README.md), basado en el McLaren 720S de 2017 · Exterior editable, pendiente de integración.
+
 ## Cómo añadir un auto
 
 Crea `assets/vehicles/<marca>/<modelo-año>/` en minúsculas con guiones. Si hay dos versiones del mismo año, incluye la variante en el nombre. Sigue la [guía de modelado](../../knowledge/vehicles.md) y añade una entrada al catálogo con su mejor render.

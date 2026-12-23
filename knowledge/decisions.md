@@ -8,6 +8,7 @@
 - **2026-12-23 · Nombre del Mustang:** MUST DH 2026.
 - **2026-12-23 · Nombre del Ferrari 488 GTB:** Ferri 488 GTB.
 - **2026-12-23 · Nombre del Ferrari 458 Italia:** Ferri 458 Italia.
+- **2026-12-23 · Nombre del McLaren 720S:** Claren 720S.
 - **2026-12-23 · Placa:** todos los autos llevan su nombre donde va la placa.
 - **2026-12-23 · Repositorio:** un commit por auto. Suben los scripts de regeneración y los renders, nunca los modelos.
 
