@@ -1,5 +1,15 @@
 # Sprint
 
+## Mustang Dark Horse SC 2026 · Track Pack
+
+[![Mustang azul en estudio](docs/mustang/hero.webp)](docs/mustang/README.md)
+
+[Galería y guía de Blender](docs/mustang/README.md) · [Cuatro vistas](docs/mustang/orthographic.webp) · [Código del modelo](tools/blender/mustang/)
+
+El exterior se genera con Blender. Todavía no aparece en el selector del juego.
+
+## Proyecto
+
 Juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo de la pista.
 
 | Inspiración | Qué tomamos | Qué no copiamos |
