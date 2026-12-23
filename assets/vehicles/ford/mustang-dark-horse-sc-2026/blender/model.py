@@ -3,15 +3,22 @@ import sys
 import os
 import math
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from geometry import bpy, np, Vector, mesh, surface, material, line, block, oval, panel, rounded
+import json
+
+VEHICLE = Path(__file__).resolve().parents[1]
+ROOT = VEHICLE.parents[3]
+sys.path.insert(0, str(ROOT / "tools/blender/shared"))
+from vehicle_geometry import bpy, np, Vector, mesh, surface, material, line, block, oval, panel, rounded
 from math import sin, cos, pi, exp, sqrt, hypot
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-L = 190.6*.0254
-AX = (1.000, 1.000 + 107*.0254)
-TRACK = (.8128,.81915)
-R = .3455
+spec = json.loads((VEHICLE / "vehicle.json").read_text(encoding="utf-8"))
+dims = spec["dimensions_m"]
+front = spec["estimated_m"]["front_axle_from_nose"]
+L = dims["length"]
+AX = (front, front + dims["wheelbase"])
+TRACK = (dims["front_track"]/2, dims["rear_track"]/2)
+R = spec["estimated_m"]["wheel_radius"]
 SIDES = (-1,1)
 paint = material('Velocity blue | clear coat',(.005,.073,.374),.22,.61,.59)
 black = material('Piano black',(.006,.008,.011),.249,.35,.36)
@@ -467,7 +474,7 @@ def studio():
            'back':(9.1,-7.29,1.38,62),'high':(-3.56,-6.56,4.05,54)}
     views.update({'ortho-side':(L/2,-8,.69,5.55),'ortho-top':(L/2,0,8,5.55),
                   'ortho-front':(-6,0,.69,3.07),'ortho-rear':(10,0,.69,3.07)})
-    out=Path(os.getenv('SPRINT_HEAVY','_out')).resolve()
+    out=Path(os.getenv('SPRINT_HEAVY','_out')).resolve() / VEHICLE.relative_to(ROOT)
     out.mkdir(parents=True,exist_ok=True)
     def aim(view):
         x,y,z,lens=views[view]

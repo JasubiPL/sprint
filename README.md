@@ -1,10 +1,12 @@
 # Sprint
 
+[Catálogo de vehículos](assets/vehicles/README.md) · [Método de modelado](knowledge/vehicles.md)
+
 ## Mustang Dark Horse SC 2026 · Track Pack
 
-[![Mustang azul en estudio](docs/mustang/hero.webp)](docs/mustang/README.md)
+[![Mustang azul en estudio](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/hero.webp)](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md)
 
-[Galería y guía de Blender](docs/mustang/README.md) · [Cuatro vistas](docs/mustang/orthographic.webp) · [Código del modelo](tools/blender/mustang/)
+[Galería y guía de Blender](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) · [Cuatro vistas](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/orthographic.webp) · [Código del modelo](assets/vehicles/ford/mustang-dark-horse-sc-2026/blender/)
 
 El exterior se genera con Blender. Todavía no aparece en el selector del juego.
 
@@ -18,7 +20,7 @@ Juego de carreras con vehículos que se transforman en **auto, lancha y avión**
 | Hot Wheels: Extreme Racing | Transformarse al cruzar un portal, pistas imposibles | Marca, vehículos, circuitos |
 | Need for Speed | Velocidad, noche, asfalto mojado, persecución | Marca, historia, autos, efectos de firma |
 
-**Todos los vehículos, pistas, nombres y patrocinadores son originales.**
+Los estudios de autos reales se documentan por versión. Su integración en el juego se evalúa por separado.
 
 ![Cuadro de referencia de calidad](docs/images/corner-still.jpg)
 
@@ -27,11 +29,4 @@ Este cuadro es el **mínimo de calidad visual** del proyecto. Se hizo solo con c
 ## Empezar
 
 - Agentes (Claude Code, Codex): leer [`AGENTS.md`](AGENTS.md).
-- Prompt para la primera pieza:
-
-```
-Lee AGENTS.md. Diseña el primer vehículo siguiendo vehicle-modeling y
-realism-iteration. Primero enséñame bocetos de sus tres formas en gris.
-Cuando apruebe uno, haz UN cuadro fijo del auto que pase por foto
-y espera mi OK antes de seguir con la lancha y el avión.
-```
+- Para un auto real, identifica año y versión, consulta medidas y fotos y presenta primero el perfil. Sigue el método del Mustang con las proporciones del nuevo auto.

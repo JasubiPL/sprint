@@ -1,8 +1,12 @@
 # Bitácora de descubrimientos
 
+## 2026-12-22 · Codex · Catálogo por vehículo
+
+Resolver la ficha a partir de la ubicación del generador permite abrir Blender desde otras carpetas. Separar las salidas por marca y modelo evita sobrescribir vistas con nombres iguales. Tras el traslado se revisaron perfil y tres cuartos y se reabrieron las nueve colecciones del Mustang.
+
 ## 2026-12-22 · Codex · Perfil de carrocería
 
-Fijar primero la batalla y las vías permite comparar el arco del techo y los voladizos sin alterar el tamaño de las ruedas. La cámara ortográfica evita el acortamiento del cofre por perspectiva. Revisar también en tres cuartos para detectar piezas que sobresalen, como las salidas del escape. [Vistas](../docs/mustang/iterations.md)
+Fijar primero la batalla y las vías permite comparar el arco del techo y los voladizos sin alterar el tamaño de las ruedas. La cámara ortográfica evita el acortamiento del cofre por perspectiva. Revisar también en tres cuartos para detectar piezas que sobresalen, como las salidas del escape. [Vistas](../assets/vehicles/ford/mustang-dark-horse-sc-2026/iterations.md)
 
 ## 2026-12-22 · Claude (chat) · Cuadro de referencia de los dos autos
 

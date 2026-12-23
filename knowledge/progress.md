@@ -4,18 +4,16 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| Catálogo y flujo de modelado | Codex | modeling/autos-realistas | Mustang, guías y herramientas de Blender | En curso | 2026-12-22 |
 
 ## Siguientes pasos
 
-1. El usuario responde las preguntas abiertas de `decisions.md`.
-2. Primer vehículo: ficha y tres formas en gris.
-3. Una fija del auto que pase por foto.
-4. Tramo piloto de pista con un portal.
+1. Usar el Mustang como referencia de calidad para el siguiente exterior.
+2. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
-| 2026-12-22 | Codex | [Estudio exterior del Mustang SC](../docs/mustang/README.md) en rama independiente, sin integración en el juego. |
+| 2026-12-22 | Codex | [Catálogo por marca](../assets/vehicles/README.md), geometría compartida y guía de exteriores. Regeneración comprobada en Blender. |
+| 2026-12-22 | Codex | [Estudio exterior del Mustang SC](../assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) en rama independiente, sin integración en el juego. |
 | 2026-12-22 | Claude (chat) | Reglas, skills, guías y ejemplo del cuadro de referencia |

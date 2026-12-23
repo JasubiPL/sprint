@@ -16,13 +16,13 @@
 ## Reglas
 
 1. **Idioma:** responde y documenta en español. Carpetas, archivos y código, en inglés.
-2. **Todo es reproducible.** Los modelos salen de scripts en `tools/`, que Blender ejecuta sin interfaz. Nada se edita a mano sin registro.
+2. **Todo es reproducible.** Los modelos salen de scripts por vehículo en `assets/vehicles/<marca>/<modelo-año>/blender/` y herramientas en `tools/`, que Blender ejecuta sin interfaz. Nada se edita a mano sin registro.
 3. **Lo pesado va fuera del repo**, en la carpeta de la variable `SPRINT_HEAVY` (`.blend`, `.glb`, texturas, exportaciones y renders sueltos). Al repo suben scripts, notas y renders de revisión ligeros (WebP o JPG).
-4. **Diseños originales.** Nada de autos, logos, pistas ni nombres reales o de otros juegos. Una foto real sirve para estudiar proporción, material y luz, no para calcar un modelo. Un auto con licencia solo entra si el usuario la consigue.
+4. **Autos reales.** Para un modelo solicitado reproduce el exterior del año y versión indicados con geometría propia. Sigue [el catálogo](assets/vehicles/README.md) y [el método del Mustang](knowledge/vehicles.md). Cita las referencias y distingue medidas oficiales de estimaciones. Revisa los permisos antes de distribuir recursos de terceros o integrar marcas en el juego.
 5. **Un cuadro fijo primero.** No se anima ni se hacen variantes hasta que el usuario apruebe una fija que pase por foto.
 6. **Ninguna pieza se aprueba sin pasar las puertas obligatorias** de la skill `realism-iteration`. Nunca entregues el primer intento.
-7. **El vehículo se diseña con sus tres formas a la vez.** No se termina un auto para después ver cómo se vuelve avión.
-8. **Trabajo en paralelo:** una rama por tarea (`modeling/<vehiculo>-<parte>` o `track/<pista>-<tramo>`). No toques archivos reservados por otro agente.
+7. **Alcance.** Empieza por el exterior con cristales polarizados. Interior, animación y exportación son fases separadas. Diseña las tres formas juntas solo cuando la tarea incluya transformación.
+8. **Rama de vehículos.** Trabaja en `modeling/autos-realistas` salvo instrucción expresa. Respeta las reservas y comprueba el último commit antes de publicar.
 9. **Decisiones del usuario:** no cambies `decisions.md` sin preguntarle.
 10. **Licencias:** solo recursos propios, CC0 o CC-BY compatibles. Anota fuente y autor en `learnings.md`.
 11. **El repo es público.** Nunca subas contraseñas, llaves, contratos, datos personales ni fotos sin licencia libre.
@@ -32,7 +32,7 @@
 
 | Skill | Para qué |
 | --- | --- |
-| `vehicle-modeling` | Crear un vehículo con sus tres formas y su transformación |
+| `vehicle-modeling` | Modelar exteriores realistas y, cuando se pida, transformaciones |
 | `track-modeling` | Crear tramos de tierra, agua y aire, portales y ambiente |
 | `realism-iteration` | Ciclo de render, crítica y corrección. **Obligatoria** en todo lo visual |
 | `knowledge-update` | Reservar tareas y mantener `knowledge/` |

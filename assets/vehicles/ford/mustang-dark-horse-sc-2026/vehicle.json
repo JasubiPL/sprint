@@ -1,0 +1,25 @@
+{
+  "brand": "Ford",
+  "model": "Mustang Dark Horse SC",
+  "year": 2026,
+  "package": "Track Pack",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 4.84124,
+    "width_without_mirrors": 1.9431,
+    "height": 1.36398,
+    "wheelbase": 2.7178,
+    "front_track": 1.6256,
+    "rear_track": 1.6383
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 1,
+    "wheel_radius": 0.3455
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "preview": "renders/hero.webp",
+  "exports": {}
+}
