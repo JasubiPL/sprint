@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / 'tools/blender/shared'))
 from vehicle_geometry import bpy, np, mesh, surface, material, line, block, oval, panel, rounded
 from vehicle_lights import switches, lamp, beam
 from badge import shield
+from plate import nameplate
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 spec = json.loads((VEHICLE / 'vehicle.json').read_text(encoding='utf-8'))
@@ -30,6 +31,7 @@ seq = np.linspace
 
 paint = material('Rosso corsa | clear coat', (.52, .006, .008), .3, .35, 1)
 black = material('Piano black', (.006, .008, .011), .2, 0, .4)
+letters = material('Plate letters', (.80, .81, .82), .35, 0, .3)
 glass = material('Privacy glass | opaque', (.003, .006, .010), .05)
 rubber = material('Soft compound', (.018, .019, .021), .7)
 dark = material('Recess', (.0009, .001, .0013), .92)
@@ -671,6 +673,7 @@ def tail_end():
     shield('Rear shield', lambda y, z, d: rear(y, z, d+.004), (0, .765), .104, 1, black, badge_rear, steel, .003)
     pocket('Spoiler slot', outlines(True)[0], rear, .010, .050, dark, dark, .004, .90)
     panel('Plate', [(-.26, .600), (.26, .600), (.26, .490), (-.26, .490)], on(.006), black, trim, .003, .05, 9)
+    nameplate(spec['name'], lambda y, z, d: rear(y, z, .006+d), (0, .545), (.44, .056), letters)
     line('Deck shutline', [rear(y, .822-.018*(y/.6)**2, .001) for y in seq(-.62, .62, 60)], .0012, dark)
     pocket('Diffuser', outlines(True)[1], rear, .022, .150, trim, dark, .006, .985, .235)
     edge_z = lambda y: .232+.030*(abs(y)/.8)**3
