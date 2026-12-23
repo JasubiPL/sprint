@@ -258,7 +258,7 @@ def details():
 def nose(y,z,d=.005):
     return end(y,z,False,d)
 
-def grille(name,pts,pitch,shade=trim):
+def grille(name,pts,pitch,shade=metal):
     # Recess liner and a hexagonal open lattice projected onto the bumper.
     rim = panel(name,pts,lambda y,z:nose(y,z,.008),dark,trim,.011,.115,19)
     line(name+' lip',[(x-.008,y,z) for x,y,z in rim],.0045,black,True)
@@ -274,7 +274,7 @@ def grille(name,pts,pitch,shade=trim):
             if not lo[0]<y<hi[0] or not inside((y,z)):
                 continue
             v = len(verts)
-            for k,d in [(1,.021),(.903,.0212),(.889,.011)]:
+            for k,d in [(1,.021),(.886,.022),(.868,.012)]:
                 for a in range(6):
                     yy = y+pitch*.50*k*cos(a*pi/3)
                     zz = z+pitch*.348*k*sin(a*pi/3)
@@ -283,7 +283,7 @@ def grille(name,pts,pitch,shade=trim):
                 for a in range(6):
                     b = (a+1)%6
                     faces.append(tuple(v+h+t for t in (a,b,b+6,a+6)))
-    mesh(name+' lattice',verts,faces,shade,False)
+    mesh(name+' lattice',verts,faces,shade,True)
 
 def horse():
     # Small relief on the central bridge.
@@ -321,11 +321,11 @@ def fascia():
             line('Projector highlight',[nose(s*y,.69,.029) for y in seq(u+.024,u+.048,5)],.003,led)
         def wrap_lamp(x,z):
             return side(x,z,s,.006)
-        panel('Corner lens',[(.007,.752),(.334,.75),(.163,.655),(.008,.649)],
+        panel('Corner lens',[(.001,.754),(.384,.761),(.154,.646),(.001,.643)],
               wrap_lamp,glass,black,.004,.07)
-        panel('Corner reflector',[(.066,.74),(.294,.736),(.169,.679),(.07,.672)],
+        panel('Corner reflector',[(.026,.74),(.33,.743),(.169,.679),(.07,.672)],
               lambda x,z:side(x,z,s,.011),metal,None,.003,.07)
-        line('Marker light',[side(x,.73,s,.015) for x in seq(.025,.248,15)],.004,led)
+        line('Marker light',[side(x,.73,s,.015) for x in seq(.005,.289,15)],.004,led)
         line('Bumper fold',[nose(s*y,.469+.115*ease(.475,.88,y),.003) for y in seq(.49,.874,50)],.0022,black)
         line('Hood shutline',[nose(s*y,.766-.009*y,.003) for y in seq(0,.806,50)],.002,black)
         # Flush hood pins
@@ -356,7 +356,7 @@ def rear_body():
     skin([(-.243,.58),(.243,.58),(.243,.448),(-.243,.448)],black,.013,metal,.003)
     skin([(-.885,.439),(-.776,.487),(-.517,.454),(-.399,.401),
           (.399,.401),(.517,.454),(.776,.487),(.885,.439),(.86,.217),(-.86,.217)],trim,.019,black,.009)
-    skin([(-.824,.343),(.824,.343),(.804,.154),(-.804,.154)],black,.027,trim,.008)
+    skin([(-.824,.343),(.824,.35),(.804,.154),(-.804,.154)],black,.027,trim,.008)
     for s in SIDES:
         def pair(points,material,d,edge=None,r=.003):
             skin([(y*s,z) for y,z in points],material,d,edge,r)
@@ -374,19 +374,22 @@ def rear_body():
         for j in range(2):
             y = .496+.147*j
             shape = rounded([(y,.319),(y+.118,.319),(y+.158,.176),(y+.042,.176)],.29)
-            lip = [(L-.078-.04*abs(b)-.17*(.32-c),s*b,c) for b,c in shape]
+            lip = [(end(s*b,c,True,.064)[0],s*b,c) for b,c in shape]
             line('Titanium exhaust bevel',lip,.0085,metal,True)
             line('Polished rim',[(a+.006,b,c) for a,b,c in lip],.002,alloy,True)
             surface('Exhaust bore',[lip,[(a-.068,b,c) for a,b,c in lip]],trim,True)
-            mesh('Exhaust shadow',[(a-.009,b,c) for a,b,c in lip],[tuple(range(len(lip)))],dark,False)
+            mesh('Exhaust shadow',[(a-.014,b,c) for a,b,c in lip],[tuple(range(len(lip)))],dark,False)
         for y in (.145,.326,.437):
-            block('Diffuser vane',(L-.24,s*y,.177),(.364,.016,.091),trim,.005)
+            block('Diffuser vane',(L-.206,s*y,.182),(.36,.016,.139),trim,.005)
         line('Deck edge',[top(x,s*(.503+.13*(x-4.03)),.002) for x in seq(4.03,L,32)],.002,black)
     # Small dark horse shield on the deck.
     skin([(-.058,.902),(.058,.902),(.048,.839),(0,.806),(-.048,.839)],black,.019,metal,.003)
     for s in SIDES:
         line('Badge relief',[end(s*y,z,True,.028) for y,z in
             [(0,.824),(.022,.842),(.021,.869),(.038,.889),(.009,.879),(0,.881)]],.004,alloy)
+    for s in SIDES:
+        pair_label = [(s*.42,.283),(s*.39,.292),(s*.31,.31)]
+        line('Apron contour',[end(y,z,True,.043) for y,z in pair_label],.004,metal)
     # Antenna and the short side returns on the lower apron.
     panel('Antenna fin',[(3.11,1.325),(3.243,1.38),(3.27,1.29)],
           lambda x,z:(x,0,z),black,black,.009)
@@ -419,10 +422,15 @@ def studio():
     sc.world = bpy.data.worlds.new('Stage')
     sc.world.use_nodes = True
     bg = sc.world.node_tree.nodes.get('Background')
-    bg.inputs[0].default_value = (.32,.37,.48,1)
+    bg.inputs[0].default_value = (.35,.4,.5,1)
     bg.inputs[1].default_value = .38
-    ground = material('Smoked concrete',(.046,.057,.076),.236,.15)
-    block('Stage',(2,0,-.054),(200,200,.105),ground,0)
+    ground = material('Smoked concrete',(.067,.077,.092),.279,.15)
+    # Seamless radial sweep with a flat contact patch below the tires.
+    profile = [(.001,-.0006),(8,-.0006)]
+    profile += [(8+4*sin(a),4*(1-cos(a))-.0006) for a in seq(.01,pi/2,65)]
+    profile += [(12,18)]
+    surface('Cyclorama', [[(2.4+r*cos(a),r*sin(a),z) for a in seq(0,2*pi,140,endpoint=False)]
+                          for r,z in profile],ground,True,True)
     def softbox(loc,size,power,tint=(1,1,1),target=(2.4,0,.6)):
         l = bpy.data.lights.new('Softbox','AREA')
         l.shape='RECTANGLE'
@@ -436,8 +444,9 @@ def studio():
     softbox((1,-2,5.9),(5.8,2.45),920)
     softbox((3,4,3.3),(6,.71),1080,(.78,.87,1))
     softbox((2.35,-6.3,2.25),(7,.52),485,(.84,.91,1))
-    softbox((-3.1,3.8,5.55),(3.9,1.1),420,(1,.92,.83))
+    softbox((-3.1,3.8,5.55),(3.9,1.1),320,(1,.92,.83))
     softbox((7,-.4,3.5),(3,1.7),735)
+    softbox((-4.6,-3.2,1.85),(1.1,2.4),195,(.86,.91,1))
     camera=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'))
     sc.collection.objects.link(camera)
     sc.camera=camera
@@ -456,6 +465,8 @@ def studio():
     views={'hero':(-5.79,-6.78,1.41,62),'side':(2.42,-12.1,1.02,75),
            'front':(-5.66,0,1.04,66),'rear':(10.55,0,1.06,66),
            'back':(9.1,-7.29,1.38,62),'high':(-3.56,-6.56,4.05,54)}
+    views.update({'ortho-side':(L/2,-8,.69,5.55),'ortho-top':(L/2,0,8,5.55),
+                  'ortho-front':(-6,0,.69,3.07),'ortho-rear':(10,0,.69,3.07)})
     out=Path(os.getenv('SPRINT_HEAVY','_out')).resolve()
     out.mkdir(parents=True,exist_ok=True)
     def aim(view):
@@ -464,8 +475,26 @@ def studio():
         camera.location=(x,y,z)
         target=Vector((2.19 if view in ('hero','high') else 2.57 if view=='back' else 2.42,0,.69))
         camera.rotation_euler=(target-camera.location).to_track_quat('-Z','Y').to_euler()
+        camera.data.type='PERSP'
+        if view.startswith('ortho-'):
+            camera.data.type='ORTHO'
+            camera.data.ortho_scale=lens
+            camera.rotation_euler={'ortho-side':(pi/2,0,0),'ortho-top':(0,0,0),
+                                   'ortho-front':(pi/2,0,-pi/2),'ortho-rear':(pi/2,0,pi/2)}[view]
         sc.render.filepath=str(out/(view+'.png'))
     aim('hero')
+    sc.render.film_transparent=False
+    sc.unit_settings.system='METRIC'
+    bpy.context.view_layer.update()
+    for ob in sc.objects:
+        if ob.type=='MESH':
+            assert all(math.isfinite(c) for corner in ob.bound_box for c in corner), ob.name
+    for area in bpy.context.screen.areas:
+        if area.type=='VIEW_3D':
+            area.spaces.active.region_3d.view_perspective='CAMERA'
+            area.spaces.active.overlay.show_overlays=False
+            area.spaces.active.shading.color_type='MATERIAL'
+    bpy.ops.object.select_all(action='DESELECT')
     if os.getenv('SAVE'):
         bpy.ops.wm.save_as_mainfile(filepath=str(out/'Dark-Horse-SC-2026.blend'),compress=True)
     for view in os.getenv('VIEWS','hero,side,back').split(','):
