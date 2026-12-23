@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "tools/blender/shared"))
 from vehicle_geometry import bpy, np, Vector, mesh, surface, material, line, block, oval, panel, rounded
 from vehicle_lights import switches, lamp, beam
 from badge import shield
+from plate import nameplate
 from math import sin, cos, pi, exp, sqrt, hypot
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -24,6 +25,7 @@ R = spec["estimated_m"]["wheel_radius"]
 SIDES = (-1,1)
 paint = material('Velocity blue | clear coat',(.005,.073,.374),.22,.61,.59)
 black = material('Piano black',(.006,.008,.011),.249,.35,.36)
+letters = material('Plate letters',(.80,.81,.82),.35,0,.3)
 glass = material('Privacy glass | opaque',(.003,.006,.010),.115,.18,.22)
 rubber = material('Soft compound',(.018,.019,.021),.535)
 dark = material('Recess',(.0009,.001,.0013),.92)
@@ -361,6 +363,7 @@ def rear_body():
     skin([(-.54,.976),(.54,.976),(.485,.749),(.34,.725),(-.34,.725),(-.485,.749)],paint,.006,black,.003)
     skin([(-.38,.599),(.38,.599),(.444,.421),(-.444,.421)],trim,.008,black,.006)
     skin([(-.243,.58),(.243,.58),(.243,.448),(-.243,.448)],black,.013,metal,.003)
+    nameplate(spec['name'],lambda y,z,d:end(y,z,True,.013+d),(0,.514),(.41,.060),letters)
     skin([(-.885,.439),(-.776,.487),(-.517,.454),(-.399,.401),
           (.399,.401),(.517,.454),(.776,.487),(.885,.439),(.86,.217),(-.86,.217)],trim,.019,black,.009)
     skin([(-.824,.343),(.824,.35),(.804,.154),(-.804,.154)],black,.027,trim,.008)
