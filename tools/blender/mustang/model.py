@@ -1,0 +1,323 @@
+"""2026 Dark Horse SC Track Pack. Coordinates in metres from the splitter."""
+import sys
+import os
+import math
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from geometry import bpy, np, Vector, mesh, surface, material, line, block, oval, panel, rounded
+from math import sin, cos, pi, exp, sqrt, hypot
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+L = 190.6*.0254
+AX = (1.014, 1.014 + 107*.0254)
+TRACK = (.8128,.81915)
+R = .3455
+SIDES = (-1,1)
+paint = material('Velocity blue | clear coat',(.012,.112,.48),.244,.63,.68)
+black = material('Piano black',(.006,.008,.011),.19,.35,.36)
+glass = material('Privacy glass | opaque',(.003,.006,.010),.082,.24,.22)
+rubber = material('Soft compound',(.018,.019,.021),.535)
+dark = material('Recess',(.002,.0025,.003),.65)
+trim = material('Graphite aero',(.029,.033,.04),.32,.56,.19)
+metal = material('Dark forged metal',(.085,.095,.106),.27,.78,.25)
+alloy = material('Machined edge',(.36,.40,.43),.245,.87)
+ceramic = material('Carbon ceramic',(.12,.108,.098),.39,.72)
+green = material('Acid green',(.11,.59,.12),.245,.35,.32)
+red = material('Red lens',(.44,.004,.007),.19,.25,.6,.42)
+tail = material('Light guide',(.85,.008,.002),.21,.1,.4,2.4)
+led = material('Cool LED',(.69,.87,1),.2,0,.25,4.4)
+amber = material('Side marker',(.85,.155,.009),.22,.28,.35,.55)
+seq = np.linspace
+
+def ease(a,b,x):
+    t = min(1,max(0,(x-a)/(b-a)))
+    return t*t*(3-2*t)
+
+def curve(points):
+    # Cubic Hermite interpolation with flat tangents at extrema.
+    x,y = np.array(points).T
+    d = np.diff(y)/np.diff(x)
+    slopes = [d[0]]+[2*a*b/(a+b) if a*b>0 else 0 for a,b in zip(d,d[1:])]+[d[-1]]
+    import bisect
+    def sample(z):
+        i = min(len(x)-2,max(0,bisect.bisect_right(x,z)-1))
+        h = x[i+1]-x[i]
+        t = min(1,max(0,(z-x[i])/h))
+        return y[i]+(y[i+1]-y[i])*t*t*(3-2*t)+h*t*(1-t)*((1-t)*slopes[i]-t*slopes[i+1])
+    return sample
+
+width = curve([(0,.906),(.38,.945),(1.01,.97155),(1.63,.928),(2.4,.919),
+               (2.96,.934),(3.72,.97155),(4.22,.958),(L,.903)])
+belt = curve([(0,.803),(.36,.862),(.92,.915),(1.32,.921),(1.72,.907),(2.4,.914),
+              (2.9,.937),(3.33,.991),(3.74,1.024),(4.28,1.012),(L,1.022)])
+crown = curve([(0,.826),(.15,.863),(.6,.916),(1.32,.956),(1.69,.967),(2.5,.947),
+               (3.8,1.009),(4.38,1.032),(4.66,1.045),(L,1.097)])
+def arc(x):
+    return min(abs(x-a) for a in AX)
+
+def side_y(x,z):
+    h = belt(x)
+    rear = ease(2.8,3.55,x)*ease(4.65,4.05,x)
+    door = ease(1.31,1.78,x)*ease(3.43,2.98,x)
+    a = arc(x)
+    wheel = exp(-(a/.482)**4)
+    flare = hypot(a,max(0,z-R))
+    crease = .781 + .033*(x-1.5) + .056*rear
+    low = .28 + .035*(x-1.5)
+    y = width(x)-(.073-.042*wheel)*ease(.535,.145,z)
+    y -= (.105+.021*rear)*ease(h-.222,h+.02,z)
+    y -= .032*door*exp(-((z-.435)/.215)**2)
+    y += .014*(.95-.68*wheel)*exp(-((z-crease)/.045)**2)
+    y -= .016*door*exp(-((z-low)/.047)**2)
+    y += .014*exp(-((flare-.399)/.026)**2)
+    return y
+
+def sweep(x,y,z):
+    a = abs(y)
+    front = .062+.095*a*a+.16*(a/.94)**7+.067*ease(.58,.845,z)
+    front += .018*ease(.45,.31,z)-.021*ease(.29,.16,z)
+    back = .042+.085*a*a+.095*(a/.94)**7+.065*exp(-((z-.825)/.095)**2)
+    back += .11*ease(.52,.13,z)-.031*ease(.97,1.09,z)
+    return x+front*ease(.71,0,x)-back*ease(L-.69,L,x)
+
+def side(x,z,s,offset=0):
+    y = side_y(x,z)
+    return (sweep(x,y,z), s*(y+offset),z)
+
+def top(x,y,dz=0):
+    a = abs(y)
+    h = belt(x)
+    w = side_y(x,h)
+    z = crown(x)+(h-crown(x))*(a/w)**2
+    k = ease(0,.25,x)*ease(1.77,1.48,x)
+    z += k*(.049*ease(.54,.343,a)-.022*exp(-((a-.598)/.066)**2))
+    z += .012*ease(.3,.76,x)*ease(1.76,1.46,x)*exp(-((a-.77)/.055)**2)
+    return (sweep(x,y,z),y,z+dz)
+
+def end(y,z,rear=False,d=.0):
+    x = L if rear else 0
+    return (sweep(x,y,z)+(d if rear else -d),y,z)
+
+def shell():
+    stations = list(seq(0,L,365))
+    for axle in AX:
+        stations.extend(axle+.379*sin(t) for t in seq(-pi/2,pi/2,101))
+    stations = sorted(set(round(x,7) for x in stations))
+    sides = {s:[] for s in SIDES}
+    deck = []
+    for x in stations:
+        a = arc(x)
+        low = R+sqrt(max(0,.379**2-a*a)) if a<=.379 else .159+.052*ease(4.19,L,x)
+        for s in SIDES:
+            sides[s].append([side(x,z,s) for z in seq(low,belt(x),58)])
+        w = side_y(x,belt(x))
+        deck.append([top(x,y) for y in seq(-w,w,95)])
+    surface('Sculpted hood and deck',deck,paint,reverse=True)
+    for s in SIDES:
+        surface('Quarter panels',sides[s],paint,reverse=s<0)
+        rim = [row[0] for row in sides[s]]
+        surface('Return lip',[rim,[(x,y-s*.021,z+.002) for x,y,z in rim]],paint)
+        surface('Wheel wells',[[(x,y-s*.021,z+.002) for x,y,z in rim],
+                               [(x,s*.575,z) for x,y,z in rim]],dark)
+        for a in AX:
+            block('Inner liner',(a,s*.56,.406),(.84,.06,.58),dark)
+    for rear,x in ((False,0),(True,L)):
+        rows = []
+        for u in seq(0,1,64):
+            row = []
+            for v in seq(-1,1,99):
+                zt = top(x,v*side_y(x,belt(x)))[2]
+                z = (.211 if rear else .159)*(1-u)+zt*u
+                y = v*side_y(x,min(z,belt(x)))
+                row.append(end(y,z,rear))
+            rows.append(row)
+        surface('Rear valance' if rear else 'Front valance',rows,paint,reverse=not rear)
+    block('Undertray',(2.44,0,.176),(4.36,1.32,.07),dark,.017)
+
+# Glasshouse. A longitudinal spline traces the roof ridge. Cross sections
+# transition from the side glass to the roof through a rolled cant rail.
+ridge = curve([(1.49,.923),(1.73,1.018),(2.28,1.284),(2.51,1.348),(2.83,1.364),
+               (3.10,1.348),(3.49,1.26),(3.99,1.096),(4.26,1.025)])
+def sill(x):
+    return .902+.024*(x-1.6)+.045*ease(2.86,3.6,x)
+def cabwidth(x):
+    return .833-.021*ease(2.6,3.7,x)-.053*ease(3.68,4.25,x)
+def rail(x):
+    return cabwidth(x)-.41*(ridge(x)-sill(x))-.054
+def roof(x,y,d=0):
+    return (x,y,ridge(x)-.031*(y/rail(x))**2+d)
+def flank(x,z,s,d=.0):
+    return (x,s*(cabwidth(x)-.41*(z-sill(x))+d),z)
+
+def cabin():
+    rows = []
+    for x in seq(1.49,4.26,240):
+        w = rail(x)
+        z = ridge(x)-.031
+        p = np.array((x,w,z))
+        q = np.array((x,w+.054,z-.005))
+        r = np.array(flank(x,z-.075,1))
+        corner = [(1-t)**2*p+2*t*(1-t)*q+t*t*r for t in seq(0,1,13)]
+        half = [roof(x,y) for y in seq(0,w,26)[:-1]]+corner+[flank(x,h,1) for h in seq(z-.075,sill(x)-.079,14)[1:]]
+        rows.append([(a,-b,c) for a,b,c in half[:0:-1]]+half)
+    surface('Fastback greenhouse',rows,paint,reverse=True)
+    for rear in (False,True):
+        grid = []
+        for t in seq(0,1,50):
+            row = []
+            for v in seq(-1,1,72):
+                x0 = 1.627+.127*v*v if not rear else 3.186+.043*v*v
+                x1 = 2.455+.023*v*v if not rear else 4.124-.127*v*v
+                x = x0+t*(x1-x0)
+                y = (rail(x)-.006)*v
+                row.append(roof(x,y,.004))
+            grid.append(row)
+        surface('Backlight' if rear else 'Windshield',grid,glass,reverse=True)
+        for edge in [grid[0],grid[-1],[r[0] for r in grid],[r[-1] for r in grid]]:
+            line('Screen gasket',edge,.005,black)
+    for s in SIDES:
+        shape = [(1.789,.932),(2.19,1.139),(2.47,1.238),(2.69,1.272),
+                 (2.98,1.261),(3.267,1.196),(3.613,1.075),(3.405,1.012),(3.028,.96)]
+        project = lambda x,z:flank(x,z,s,.006)
+        panel('Opaque tinted glazing',shape,project,glass,black,.012,.33,21)
+        line('B pillar',[flank(x,z,s,.011) for x,z in [(3.018,.96),(3.096,1.231)]],.013,black)
+        line('Window seal',[flank(x,sill(x)+.018,s,.006) for x in seq(1.81,3.037,38)],.009,black)
+
+def wheel(i,s):
+    x,y = AX[i],TRACK[i]
+    w = .1525 if i==0 else .1575
+    def pos(a,r,t):
+        return (x+r*cos(a),s*(y+t),max(.0005,R+r*sin(a)))
+    def spin(name,profile,mat,steps=112):
+        surface(name,[[pos(a,r,t) for a in seq(0,2*pi,steps,endpoint=False)]
+                      for r,t in profile],mat,True,reverse=s>0)
+    tread = [(.254,-w+.014),(.295,-w),(.323,-w+.004),(.34,-w+.018)]
+    for v in (-.102,-.054,.017,.084):
+        tread.extend([(R,v-.005),(R-.005,v-.004),(R-.005,v+.004),(R,v+.005)])
+    tread.extend([(.344,w-.022),(.337,w-.012),(.327,w-.006),(.299,w),
+                  (.294,w-.001),(.287,w),(.271,w),(.261,w-.007),(.253,w-.01)])
+    spin('Track rubber',tread,rubber,160)
+    for r in (.27,.274,.309,.316):
+        spin('Sidewall rib',[(r,w-.002),(r+.001,w+.0005),(r+.002,w-.002)],rubber)
+    spin('Barrel',[(.26,-w),(.26,w-.006),(.251,w-.003),(.241,w-.009),(.239,-w)],metal)
+    spin('Turned lip',[(.255,w-.005),(.253,w-.0025),(.251,w-.004)],alloy)
+    rotor = .185 if i else .21
+    spin('Brake disc',[(.06,.061),(rotor,.061),(rotor,.085),(.065,.085)],ceramic)
+    spin('Brake hat',[(.098,.084),(.096,.092),(.033,.094)],metal)
+    for j in range(36):
+        for k in range(3):
+            a = (j+k*.19)*pi/18
+            line('Drilling',[pos(a,rotor-.015-k*.017,t) for t in (.084,.086)],.0036,dark)
+    block('Brake caliper', (x+rotor-.028,s*(y+.076),R+.016),(.081,.069,.207),green,.026)
+    spin('Hub',[(.001,.065),(.084,.072),(.082,.111),(.043,.119),(.001,.119)],metal)
+    spin('Cap',[(.001,.12),(.033,.12),(.031,.124),(.001,.124)],black)
+    for k in range(5):
+        a = k*2*pi/5
+        line('Wheel stud',[pos(a,.053,t) for t in (.116,.128)],.009,alloy)
+    for j in range(7):
+        a = j*2*pi/7
+        for sign in SIDES:
+            rows = []
+            for r,d,b,t in [(.064,.046,.019,.116),(.107,.095,.017,.122),
+                              (.144,.182,.012,.131),(.236,.281,.009,.146),(.251,.28,.014,.144)]:
+                rows.append([pos(a+sign*d+f*b/r,r,t-h) for f,h in
+                             [(-1,.032),(-1,.004),(-.77,0),(.77,0),(1,.004),(1,.032)]])
+            surface('Forged split spoke',rows,metal,True)
+    for a in seq(0,2*pi,84,endpoint=False):
+        line('Shoulder sipe',[pos(a,.344,w-.022),pos(a+.032,.345,w-.044)],.00105,dark)
+
+def details():
+    for s in SIDES:
+        # Door shutlines and lower scallop, traced on the quarter loft.
+        p = [(1.602,.878),(1.524,.779),(1.502,.593),(1.536,.296),(1.608,.213),
+             (2.961,.21),(3.044,.275),(3.104,.514),(3.102,.787),(3.038,.927)]
+        line('Door gap',[side(x,z,s,.001) for a,b in zip(p,p[1:]) for x,z in seq(a,b,24)],.0024,dark)
+        line('Belt molding',[side(x,belt(x)-.007,s,.002) for x in seq(1.60,3.053,65)],.003,black)
+        oval('Handle cup',side(2.925,.806,s,.001),(.111,.012,.026),black)
+        block('Release',side(2.927,.811,s,.019),(.174,.032,.025),paint,.011)
+        line('Mirror stem',[(1.744,s*.808,.91),(1.77,s*.947,.952)],.026,black)
+        block('Mirror housing',(1.771,s*.998,.982),(.139,.203,.088),black,.036)
+        block('Mirror glass',(1.841,s*1.001,.983),(.006,.169,.063),metal,.003)
+        line('Indicator',[(1.705,s*.945,.968),(1.706,s*1.062,.968)],.0035,alloy)
+        rows = []
+        for x in seq(1.4,3.35,70):
+            k = ease(1.42,1.74,x)*ease(3.34,3.05,x)
+            rows.append([(x,s*y,z) for y,z in [(.79,.197),(.909,.207-.039*k),(.944,.154),
+                          (.979-.027*k,.129),(.976-.026*k,.105),(.736,.122)]])
+        surface('Rocker blade',rows,trim,True)
+        for a,z,m in [(.543,.387,amber),(4.174,.394,red)]:
+            line('Marker',[side(a+.021*t,z+.06*t,s,.004) for t in seq(-1,1,12)],.008,m)
+        line('Hood seam',[top(x,s*(.647+.106*x/1.7),.0015) for x in seq(.10,1.625,90)],.0022,dark)
+        line('Fender break',[side(x,.714+.088*(x-.38),s,.002) for x in seq(.16,.635,25)],.002,dark)
+        for x0,x1 in [(1.433,1.48),(1.482,1.517)]:
+            panel('Fender emblem',[(x0,.757),(x1,.757),(x1,.697),(x0,.697)],
+                  lambda x,z:side(x,z,s,.004),black,alloy,.0014)
+    line('Fuel flap',[side(4.098+.093*cos(t),.843+.093*sin(t),-1,.0015)
+                      for t in seq(0,2*pi,65)],.0021,black)
+
+def studio():
+    sc = bpy.context.scene
+    sc.world = bpy.data.worlds.new('Stage')
+    sc.world.use_nodes = True
+    bg = sc.world.node_tree.nodes.get('Background')
+    bg.inputs[0].default_value = (.22,.265,.36,1)
+    bg.inputs[1].default_value = .38
+    ground = material('Smoked concrete',(.074,.087,.11),.36,.15)
+    block('Stage',(2,0,-.054),(200,200,.105),ground,0)
+    def softbox(loc,size,power,tint=(1,1,1),target=(2.4,0,.6)):
+        l = bpy.data.lights.new('Softbox','AREA')
+        l.shape='RECTANGLE'
+        l.size,l.size_y=size
+        l.energy=power
+        l.color=tint
+        o=bpy.data.objects.new('Softbox',l)
+        sc.collection.objects.link(o)
+        o.location=loc
+        o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    softbox((1,-2,5.9),(5.8,2.45),920)
+    softbox((3,4,3.3),(6,.71),1080,(.78,.87,1))
+    softbox((2.35,-6.3,2.25),(7,.52),485,(.84,.91,1))
+    softbox((-4.1,.7,2.95),(3,2.1),490,(1,.92,.83))
+    softbox((7,-.4,3.5),(3,1.7),735)
+    camera=bpy.data.objects.new('Camera',bpy.data.cameras.new('Camera'))
+    sc.collection.objects.link(camera)
+    sc.camera=camera
+    sc.render.engine='CYCLES'
+    sc.cycles.samples=int(os.getenv('SAMPLES',12))
+    sc.cycles.use_denoising=os.getenv('DENOISE','0')=='1'
+    sc.cycles.max_bounces=6
+    sc.cycles.sample_clamp_indirect=5
+    sc.render.resolution_percentage=100
+    sc.render.image_settings.file_format='PNG'
+    sc.view_settings.view_transform='AgX'
+    sc.view_settings.look='AgX - Medium High Contrast'
+    sc.render.use_persistent_data=True
+    sc.render.resolution_x=int(os.getenv('WIDTH',850))
+    sc.render.resolution_y=round(sc.render.resolution_x*.5625)
+    views={'hero':(-5.34,-6.54,1.685,55),'side':(2.42,-12.1,1.02,75),
+           'front':(-5.66,0,1.04,66),'rear':(10.55,0,1.06,66),
+           'back':(9.1,-7.29,1.97,58),'high':(-3.56,-6.56,4.05,54)}
+    out=Path(os.getenv('SPRINT_HEAVY','_out')).resolve()
+    out.mkdir(parents=True,exist_ok=True)
+    def aim(view):
+        x,y,z,lens=views[view]
+        camera.data.lens=lens
+        camera.location=(x,y,z)
+        target=Vector((2.19 if view in ('hero','high') else 2.57 if view=='back' else 2.42,0,.69))
+        camera.rotation_euler=(target-camera.location).to_track_quat('-Z','Y').to_euler()
+        sc.render.filepath=str(out/(view+'.png'))
+    aim('hero')
+    if os.getenv('SAVE'):
+        bpy.ops.wm.save_as_mainfile(filepath=str(out/'Dark-Horse-SC-2026.blend'),compress=True)
+    for view in os.getenv('VIEWS','hero,side,back').split(','):
+        aim(view)
+        bpy.ops.render.render(write_still=True)
+
+shell()
+cabin()
+for idx in range(2):
+    for sign in SIDES:
+        wheel(idx,sign)
+details()
+
+studio()
