@@ -38,9 +38,10 @@ VIEWS = {
     'rear34':  ((CENTER + 8.98, -7.6, 1.15), (-8.98, 7.6), 68, 8, 9.9),
     'badge_front': ((-3.4, -.55, .85), (3.4, .5), 100, 11, 3.4),
     'badge_rear':  ((LENGTH + 3.45, -.55, .98), (-3.5, .5), 100, 11, 3.45),
+    'headlamp': ((-1.30, -1.62, 1.12), (1.78, .92), 85, 16, 2.0),
 }
 FRAME_CENTER = .70
-HEIGHTS = {'badge_front': .67, 'badge_rear': .86}
+HEIGHTS = {'badge_front': .67, 'badge_rear': .86, 'headlamp': .24}
 DUSK = os.getenv('SCENE', 'day') == 'dusk'
 
 scene = bpy.context.scene

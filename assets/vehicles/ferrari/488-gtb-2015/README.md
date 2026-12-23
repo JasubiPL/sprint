@@ -10,10 +10,11 @@ Basado en el Ferrari 488 GTB de 2015. Lleva el escudo de JasubiP en lugar de los
 | ![Frente](renders/day-front.webp) | ![Trasera](renders/day-rear.webp) |
 | ![Tres cuartos frontal de día](renders/day-front34.webp) | ![Tres cuartos trasero de día](renders/day-rear34.webp) |
 | ![Escudo delantero blanco](renders/shield-front.webp) | ![Escudo trasero rojo](renders/shield-rear.webp) |
+| ![Faro de día](renders/headlamp.webp) | ![Faro encendido](renders/headlamp-lit.webp) |
 
 ![Tres cuartos trasero con luces encendidas](renders/lights-rear.webp)
 
-Solo exterior, con cristales opacos. En proceso: el interior de los faros está simplificado. No se modelaron cabina, motor, chasis ni suspensión.
+Solo exterior, con cristales opacos. Los faros tienen mica transparente e interior completo. No se modelaron cabina, motor, chasis ni suspensión.
 
 [Ficha técnica](vehicle.json) · [Fuentes](references/README.md) · [Proceso de modelado](iterations.md)
 
@@ -26,6 +27,6 @@ export SPRINT_HEAVY="$HOME/sprint-sc"
 blender -b --python-exit-code 1 -P assets/vehicles/ferrari/488-gtb-2015/blender/model.py
 CAR="$SPRINT_HEAVY/assets/vehicles/ferrari/488-gtb-2015/Ferrari-488-GTB-2015.blend"
 LIGHTS=drl,tail,badge blender -b "$CAR" --python-exit-code 1 -P tools/blender/render_sides.py
-SCENE=dusk EXPOSURE=.55 VIEWS=front34,rear34,badge_front,badge_rear \
+SCENE=dusk EXPOSURE=.55 VIEWS=front34,rear34,badge_front,badge_rear,headlamp \
   blender -b "$CAR" --python-exit-code 1 -P tools/blender/render_sides.py
 ```

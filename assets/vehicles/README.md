@@ -6,7 +6,7 @@
 
 [![Ferri 488 GTB](ferrari/488-gtb-2015/renders/hero.webp)](ferrari/488-gtb-2015/README.md)
 
-[Ferri 488 GTB](ferrari/488-gtb-2015/README.md), basado en el Ferrari 488 GTB de 2015 · Exterior en proceso, falta el detalle de los faros.
+[Ferri 488 GTB](ferrari/488-gtb-2015/README.md), basado en el Ferrari 488 GTB de 2015 · Exterior editable, pendiente de integración.
 
 ## Cómo añadir un auto
 

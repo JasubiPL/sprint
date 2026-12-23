@@ -37,20 +37,44 @@ trim = material('Graphite aero', (.011, .0115, .0125), .42)
 alloy = material('Graphite alloy', (.17, .175, .185), .30, .9)
 edge = material('Machined edge', (.78, .79, .80), .17, 1)
 bowl = material('Satin reflector', (.42, .44, .46), .22, .85, .6)
+# The real lamp is silver inside: satin metal everywhere, only the outer seal is black.
+bezel = material('Lamp satin aluminium', (.40, .41, .42), .32, .8, .2)
+frame = material('Lamp satin silver', (.36, .37, .385), .34, .8, .2)
+channel = material('Lamp channel silver', (.33, .34, .355), .30, .8, .2)
 shelf = material('Satin outlet', (.13, .135, .14), .38, .55)
 steel = material('Polished steel', (.62, .61, .58), .12, 1)
 ceramic = material('Carbon ceramic', (.12, .108, .098), .39, .72)
 yellow = material('Giallo caliper', (.80, .47, .008), .3, .05, .6)
 switches()
-led = lamp(material('Cool LED', (.62, .66, .70), .2, 0, .25), {'drl': 9}, (.8, .91, 1))
-projector = lamp(material('Projector emitter', (.05, .055, .062), .08, .1, .6),
-                 {'low': 26, 'high': 42}, (.84, .92, 1))
+led = lamp(material('White LED', (1, 1, 1), .15, 0, .6), {'drl': 5}, (.8, .91, 1))
+projector = lamp(material('Projector lens', (.030, .036, .046), .04, .2, 1),
+                 {'low': 38, 'high': 55}, (.84, .92, 1))
+reflector = lamp(material('Lamp reflector', (.96, .97, .98), .27, .55, .5), {'low': .35, 'high': 16}, (.84, .92, 1))
 tail = {s: lamp(material('Light guide ' + SIDE[s], (.42, .004, .002), .21, .1, .4),
                 {'tail': 1.3, 'brake': 9}, (1, .012, .004)) for s in SIDES}
 badge_front = lamp(material('Badge light front', (.78, .80, .82), .25, 0, .3), {'badge': 3}, (.86, .93, 1))
 badge_rear = lamp(material('Badge light rear', (.78, .76, .75), .25, 0, .3), {'badge': 3.2}, (1, .02, .008))
-turn = {s: lamp(material('Turn signal ' + SIDE[s], (.34, .29, .26), .22, .05, .35),
-                {'turn_' + SIDE[s]: 7}, (1, .2, .006)) for s in SIDES}
+def clear_lens():
+    # Thin polycarbonate: straight transmission with a Fresnel reflection.
+    m = bpy.data.materials.new('Lamp lens | clear')
+    m.use_nodes = True
+    m.diffuse_color = (.8, .85, .9, .15)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    nodes.remove(nodes['Principled BSDF'])
+    clear, shine, mix, facing = (nodes.new('ShaderNode'+k) for k in ('BsdfTransparent', 'BsdfGlossy', 'MixShader', 'Fresnel'))
+    clear.inputs['Color'].default_value = (.95, .96, .97, 1)
+    shine.inputs['Roughness'].default_value = .02
+    facing.inputs['IOR'].default_value = 1.42
+    links.new(facing.outputs[0], mix.inputs[0])
+    links.new(clear.outputs[0], mix.inputs[1])
+    links.new(shine.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes['Material Output'].inputs['Surface'])
+    return m
+
+
+lens = clear_lens()
+turn = {s: lamp(material('Turn signal ' + SIDE[s], (1, 1, .99), .22, 0, .5),
+                {'turn_' + SIDE[s]: 4}, (1, .2, .006)) for s in SIDES}
 
 
 def ease(a, b, x):
@@ -175,6 +199,10 @@ def rear(y, z, d=0):
     return (sweep(L, y, z)+d, y, z)
 
 
+# Headlamp in plan (x, |y|), before sweep: front corner, hood side, blunt tail, fender side.
+LAMP = [(.150, .600), (.235, .549), (.600, .690), (.828, .750), (.850, .796), (.470, .828), (.262, .802), (.186, .735)]
+LAMP_BOX = [(.194, .640), (.262, .611), (.395, .690), (.452, .758), (.442, .817), (.270, .794), (.203, .733)]
+LAMP_STRIP = [(.550, .776), (.822, .760), (.842, .791), (.556, .817)]
 MOUTH = [(-.69, .402), (.69, .402), (.822, .264), (.802, .222), (-.802, .222), (-.822, .264)]
 OUTLET = [(.385, .722), (.58, .775), (.74, .795), (.74, .653), (.50, .650)]
 SLOT = [(-.285, .690), (.285, .690), (.215, .652), (-.215, .652)]
@@ -217,7 +245,8 @@ def pocket(name, outline, project, lip, depth, wall, back, bead=.005, shrink=.97
 
 
 def shell():
-    stations = list(seq(0, L, 420))
+    stations = list(seq(0, L, 420)) + list(seq(.12, .90, 170))
+    lamp_hole = [tuple(p) for p in rounded(LAMP, .06)]
     stations.extend(.10*(1-cos(t)) for t in seq(0, pi/2, 40))
     stations.extend(L-.13*(1-cos(t)) for t in seq(0, pi/2, 40))
     for a, r in zip(AX, ARCH):
@@ -233,8 +262,17 @@ def shell():
         for s in SIDES:
             flanks[s].append([side(x, z, s) for z in low+(crest_z(x)-low)*np.sin(seq(0, pi/2, levels))])
         w = side_y(x, crest_z(x))
-        deck.append([top(x, v*w) for v in seq(-1, 1, 221)])
-    surface('Hood and deck', deck, paint, reverse=True)
+        deck.append([top(x, v*w) for v in seq(-1, 1, 331)])
+    deck = np.array(deck)
+    n, m, _ = deck.shape
+    faces = []
+    for i in range(n-1):
+        x = (stations[i]+stations[i+1])/2
+        for j in range(m-1):
+            if .1 < x < .9 and in_poly((x, abs(deck[i, j, 1]+deck[i, j+1, 1])/2), lamp_hole):
+                continue
+            faces.append((i*m+j, (i+1)*m+j, (i+1)*m+j+1, i*m+j+1))
+    mesh('Hood and deck', deck.reshape(-1, 3).tolist(), faces, paint)
     outline = [tuple(p) for p in rounded(INTAKE, .22)]
     for s in SIDES:
         rows = np.array(flanks[s])
@@ -244,6 +282,9 @@ def shell():
             for j in range(m-1):
                 q = rows[i:i+2, j:j+2].reshape(-1, 3).mean(0)
                 if in_poly((q[0], q[2]), outline):
+                    continue
+                x = (stations[i]+stations[i+1])/2
+                if .1 < x < .9 and q[2] > crest_z(x)-.16 and in_poly((x, abs(q[1])), lamp_hole):
                     continue
                 f = (i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j)
                 faces.append(f[::-1] if s < 0 else f)
@@ -422,7 +463,110 @@ def lattice(name, pts, pitch, project, mat):
     mesh(name, verts, faces, mat, True)
 
 
+def lamp_skin():
+    """Body height as a function of plan position, over the crest and down the fender."""
+    xs, ys = seq(.10, .92, 165), seq(.48, .87, 118)
+    grid = []
+    for x in xs:
+        c = crest_z(x)
+        w, zs = side_y(x, c), seq(c-.30, c, 140)
+        wide = np.maximum.accumulate([side_y(x, z) for z in zs[::-1]])
+        grid.append([top(x, y)[2] if y <= w else float(np.interp(y, wide, zs[::-1])) for y in ys])
+    grid = np.array(grid)
+
+    def height(x, y):
+        a = min(163.999, max(0, (x-xs[0])/(xs[1]-xs[0])))
+        b = min(116.999, max(0, (y-ys[0])/(ys[1]-ys[0])))
+        i, j = int(a), int(b)
+        a, b = a-i, b-j
+        return ((grid[i, j]*(1-b)+grid[i, j+1]*b)*(1-a) + (grid[i+1, j]*(1-b)+grid[i+1, j+1]*b)*a)
+
+    def point(x, y):
+        z = height(x, y)
+        return np.array((sweep(x, y, z), y, z))
+
+    def at(x, y, d=0):
+        e = .008
+        n = np.cross(point(x+e, y)-point(x-e, y), point(x, y+e)-point(x, y-e))
+        return point(x, y) + d*n/np.linalg.norm(n)
+    return at
+
+
+def dense(poly, rounding, step=.007):
+    p = rounded(poly, rounding)
+    return [tuple(a+(b-a)*t) for a, b in zip(p, np.roll(p, -1, 0))
+            for t in seq(0, 1, max(1, int(hypot(*(b-a))/step)), endpoint=False)]
+
+
+def headlamp(s, skin):
+    on = lambda x, y, d=0: (lambda p: (p[0], s*p[1], p[2]))(skin(x, y, d))
+    edge_line, box, strip = dense(LAMP, .06), dense(LAMP_BOX, .22), dense(LAMP_STRIP, .16)
+
+    def patch(name, outline, holes, depth, mat, step=.0035):
+        lo, hi = np.min(outline, 0), np.max(outline, 0)
+        xs, ys = np.arange(lo[0], hi[0]+step, step), np.arange(lo[1], hi[1]+step, step)
+        index, verts, faces = {}, [], []
+
+        def vertex(i, j):
+            if (i, j) not in index:
+                index[i, j] = len(verts)
+                verts.append(on(xs[0]+i*step, ys[0]+j*step, depth))
+            return index[i, j]
+        for i in range(len(xs)-1):
+            for j in range(len(ys)-1):
+                q = (xs[0]+(i+.5)*step, ys[0]+(j+.5)*step)
+                if in_poly(q, outline) and not any(in_poly(q, h) for h in holes):
+                    f = (vertex(i, j), vertex(i+1, j), vertex(i+1, j+1), vertex(i, j+1))
+                    faces.append(f if s > 0 else f[::-1])
+        mesh(name, verts, faces, mat)
+
+    def well(name, outline, start, depth, shrink, wall, floor):
+        c = np.mean(outline, 0)
+        ring = lambda k, d: [on(*(c+(np.array(p)-c)*k), d) for p in outline]
+        surface(name+' wall', [ring(1, start), ring((1+shrink)/2, (start+depth)/2), ring(shrink, depth)], wall, True)
+        surface(name+' floor', [ring(k, depth) for k in (shrink, shrink*.5, .001)], floor, True)
+        line(name+' edge', ring(1, start), .0016, bezel, True)
+
+    # Shell of the lamp: gap, side wall and dark frame around both wells.
+    line('Lamp gap', [on(*p, -.0008) for p in edge_line], .0029, dark, True)
+    surface('Lamp wall', [[on(*p, d) for p in edge_line] for d in (0, -.013)], frame, True)
+    patch('Lamp frame', edge_line, [box, strip], -.012, frame)
+    # Satin blade between the hood edge and the lit parts.
+    blade = [(.262, .574), (.600, .703), (.815, .755), (.818, .757), (.545, .771), (.466, .748), (.402, .680), (.272, .598)]
+    panel('Lamp blade', blade, lambda x, y: on(x, y, -.0085), bezel, None, .001, .05, 15)
+    # Main well: chrome reflector in front, projector behind it.
+    well('Lamp box', box, -.012, -.072, .95, frame, channel)
+    rise = lambda x: -.056+.034*ease(.355, .205, x)**1.6
+    panel('Reflector', [(.202, .647), (.264, .620), (.342, .667), (.356, .715), (.350, .798), (.274, .787), (.210, .732)],
+          lambda x, y: on(x, y, rise(x)), reflector, None, .001, .16, 15)
+    line('Reflector ledge', [on(x, y, -.020) for x, y in ((.201, .648), (.199, .692), (.208, .732), (.270, .786), (.345, .797))],
+         .0046, edge)
+    c = np.array(on(.398, .757, -.036))
+    aim = np.array((-1, s*.10, .20))/hypot(1, .10, .20)
+    right = np.cross(aim, (0, 0, 1))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, aim)
+    circle = lambda r, d: [tuple(c+aim*d+right*r*cos(t)+up*r*sin(t)) for t in seq(0, 2*pi, 48, endpoint=False)]
+    surface('Projector lens', [circle(.0295*cos(t), .017*sin(t)) for t in seq(0, pi/2-.01, 12)], projector, True, reverse=True)
+    surface('Projector barrel', [circle(.030, 0), circle(.0345, .003), circle(.0365, -.002), circle(.0365, -.045)], bezel, True)
+    line('Projector ring', circle(.0325, .003), .0022, edge, True)
+    # White marker that hides the turn signal.
+    panel('Turn block', [(.466, .787), (.534, .786), (.539, .815), (.470, .8205)], lambda x, y: on(x, y, -.0070), turn[s], bezel, .0012, .20, 7)
+    # Silver channel with six chevron LEDs.
+    well('LED channel', strip, -.012, -.030, .97, frame, channel)
+    for i in range(6):
+        x = .580+.0470*i
+        y, h = .7965-.0205*i/5, .0165-.0040*i/5
+        panel('LED cup', [(x-.016, y-h), (x+.013, y-h*.35), (x+.013, y+h*.35), (x-.016, y+h)],
+              lambda a, b: on(a, b, -.0245), edge, None, .001, .15, 5)
+        for k in SIDES:
+            line('LED chevron', [on(x-.014+.021*t, y+k*h*(.90-.70*t), -.0180) for t in seq(0, 1, 6)], .0042, led)
+    # Clear cover flush with the body.
+    patch('Lamp cover', edge_line, [], 0, lens, .006)
+
+
 def front_end():
+    skin = lamp_skin()
     for s in SIDES:
         on = lambda d: (lambda y, z: nose(s*y, z, d))
         mesh_area = [(.205, .398), (.685, .398), (.812, .262), (.795, .226), (.215, .226)]
@@ -436,27 +580,14 @@ def front_end():
         surface('Intake pillar', rows, paint, reverse=s > 0)
         # Upturned facet at each end of the splitter.
         panel('Splitter wing', [(.665, .206), (.812, .285), (.842, .250), (.836, .196)], on(.010), paint, paint, .003, .06, 9)
-        # Teardrop headlamp lying on the fender.
-        shape = [(.215, .545), (.165, .70), (.255, .800), (.52, .815), (.84, .800), (.70, .755), (.42, .640)]
-        panel('Lamp cover', shape, lambda x, y: top(x, s*y, .004), trim, black, .0035, .20, 19)
-        lamp_at = lambda x, y: top(x, s*y, .007)
-        panel('Low beam bowl', [(.232, .580), (.200, .700), (.262, .775), (.395, .775), (.375, .660)],
-              lamp_at, bowl, black, .003, .28, 13)
-        panel('Low beam lens', [(.262, .628), (.240, .700), (.282, .748), (.360, .748), (.348, .676)],
-              lambda x, y: top(x, s*y, .0095), projector, None, .002, .30, 11)
-        c = top(.448, s*.725, -.006)
-        oval('Projector ring', c, (.044, .040, .015), edge)
-        oval('Projector', (c[0], c[1], c[2]+.004), (.036, .033, .020), glass)
-        for t in seq(0, 1, 7):
-            x, y = .535+.245*t, .776+.018*t
-            cell = lambda a, b: [(x-a, y-b), (x+a, y-b), (x+a, y+b), (x-a, y+b)]
-            panel('LED cup', cell(.015, .012), lamp_at, bowl, None, .001, .3, 5)
-            panel('LED', cell(.0105, .0075), lambda a, b: top(a, s*b, .0085), led, None, .001, .3, 5)
-        line('Turn strip', [top(x, s*(.802+.004*(x-.33)/.3), .010) for x in seq(.40, .74, 20)], .0032, turn[s])
+        headlamp(s, skin)
+        # Washer cover under the lamp.
+        washer = rounded([(.700, .492), (.765, .492), (.765, .528), (.700, .528)], .3)
+        line('Washer cover', [nose(s*y, z, .0002) for y, z in washer], .0010, dark, True)
         out = nose(s*.68, .60, .05)
         beam('Low beam '+SIDE[s], (out[0]+.12, s*.68, .66), (-1, s*.03, -.075), {'low': 130}, 92)
         beam('High beam '+SIDE[s], (out[0]+.12, s*.62, .66), (-1, 0, -.012), {'high': 420}, 26)
-        line('Hood side gap', [top(x, s*(.748-.045*ease(.70, 1.20, x)), .0006) for x in seq(.70, 1.20, 40)], .0014, dark)
+        line('Hood side gap', [top(x, s*(.752-.049*ease(.83, 1.20, x)), .0006) for x in seq(.835, 1.20, 34)], .0014, dark)
     line('Hood front gap', [top(.222, y, .0006) for y in seq(-.55, .55, 90)], .0014, dark)
     pocket('Mouth', outlines(False)[0], nose, .030, .125, dark, dark, .006)
     for z in (.262, .310, .358):

@@ -6,6 +6,8 @@
 - **Reflejos ondulados:** la interpolación monótona cambia de curvatura en cada punto. Suavizar las curvas largas con un núcleo gaussiano los limpió.
 - **Esquinas:** el costado debe terminar en elipse para empatar con la defensa. El quiebre bajó de 28° a menos de 2°.
 - **Tomas de aire y difusor:** los paneles pegados se ven planos de día. Abrir la malla y añadir paredes y fondo fue lo que más acercó el auto a las fotos.
+- **Faros:** el interior negro los hace ver falsos. En el auto real casi todo es metal satinado con LED blancos y solo el sello es negro. Hay que comparar el faro con un acercamiento de la foto, no solo el auto completo.
+- **Mica:** transparencia recta con reflejo Fresnel. Deja ver el interior sin el ruido de un vidrio con refracción.
 - **Escudo en superficies inclinadas:** proyectarlo por longitud de arco. Con la altura como parámetro se deforma.
 
 ## 2026-12-23 · Claude Code · Luces, escudo y luz real en el Mustang
