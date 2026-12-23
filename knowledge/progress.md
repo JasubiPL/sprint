@@ -4,6 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Catálogo y flujo de modelado | Codex | modeling/autos-realistas | Mustang, guías y herramientas de Blender | En curso | 2026-12-22 |
 
 ## Siguientes pasos
 
