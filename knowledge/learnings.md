@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-22 · Codex · Perfil de carrocería
+
+Fijar primero la batalla y las vías permite comparar el arco del techo y los voladizos sin alterar el tamaño de las ruedas. La cámara ortográfica evita el acortamiento del cofre por perspectiva. Revisar también en tres cuartos para detectar piezas que sobresalen, como las salidas del escape. [Vistas](../docs/mustang/iterations.md)
+
 ## 2026-12-22 · Claude (chat) · Cuadro de referencia de los dos autos
 
 - **Qué se probó:** dos autos originales en una curva, solo con Blender 5.3.1 y Cycles, sin modelos descargados ni IA de imagen. Código en `tools/blender/example/`.

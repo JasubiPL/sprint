@@ -4,7 +4,6 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| Estudio exterior Mustang | Codex | `modeling/mustang-exterior` | `tools/blender/mustang/`, `docs/mustang/` | En curso | 2026-12-22 |
 
 ## Siguientes pasos
 
@@ -17,4 +16,5 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-22 | Codex | [Estudio exterior del Mustang SC](../docs/mustang/README.md) en rama independiente, sin integración en el juego. |
 | 2026-12-22 | Claude (chat) | Reglas, skills, guías y ejemplo del cuadro de referencia |

@@ -496,17 +496,32 @@ def studio():
             area.spaces.active.shading.color_type='MATERIAL'
     bpy.ops.object.select_all(action='DESELECT')
     if os.getenv('SAVE'):
+        sc.render.filepath='//hero.png'
+        samples=sc.cycles.samples
+        sc.cycles.samples=128
         bpy.ops.wm.save_as_mainfile(filepath=str(out/'Dark-Horse-SC-2026.blend'),compress=True)
+        sc.cycles.samples=samples
     for view in os.getenv('VIEWS','hero,side,back').split(','):
         aim(view)
         bpy.ops.render.render(write_still=True)
 
-shell()
-cabin()
+def group(name,fn,*args):
+    scene=bpy.context.scene
+    known=set(scene.objects)
+    fn(*args)
+    coll=bpy.data.collections.new(name)
+    scene.collection.children.link(coll)
+    for obj in set(scene.objects)-known:
+        for old in list(obj.users_collection):
+            old.objects.unlink(obj)
+        coll.objects.link(obj)
+
+group('Body',shell)
+group('Glazing and roof',cabin)
 for idx in range(2):
     for sign in SIDES:
-        wheel(idx,sign)
-details()
-fascia()
-rear_body()
+        group(('Front' if idx==0 else 'Rear')+(' -Y' if sign<0 else ' +Y'),wheel,idx,sign)
+group('Trim',details)
+group('Front fascia',fascia)
+group('Rear body',rear_body)
 studio()
