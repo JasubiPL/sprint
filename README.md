@@ -22,10 +22,6 @@ Juego de carreras con vehículos que se transforman en **auto, lancha y avión**
 
 Los estudios de autos reales se documentan por versión. Su integración en el juego se evalúa por separado.
 
-![Cuadro de referencia de calidad](docs/images/corner-still.jpg)
-
-Este cuadro es el **mínimo de calidad visual** del proyecto. Se hizo solo con código (Blender y Cycles).
-
 ## Empezar
 
 - Agentes (Claude Code, Codex): leer [`AGENTS.md`](AGENTS.md).
