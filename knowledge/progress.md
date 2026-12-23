@@ -4,6 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Estudio exterior Mustang | Codex | `modeling/mustang-exterior` | `tools/blender/mustang/`, `docs/mustang/` | En curso | 2026-12-22 |
 
 ## Siguientes pasos
 
