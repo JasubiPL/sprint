@@ -255,6 +255,94 @@ def details():
     line('Fuel flap',[side(4.098+.093*cos(t),.843+.093*sin(t),-1,.0015)
                       for t in seq(0,2*pi,65)],.0021,black)
 
+def nose(y,z,d=.005):
+    return end(y,z,False,d)
+
+def grille(name,pts,pitch,shade=metal):
+    # Recess liner and a hexagonal open lattice projected onto the bumper.
+    rim = panel(name,pts,lambda y,z:nose(y,z,.008),dark,trim,.011,.115,19)
+    line(name+' lip',[(x-.008,y,z) for x,y,z in rim],.0045,black,True)
+    poly = rounded(pts,.105)
+    lo,hi = poly.min(0),poly.max(0)
+    def inside(p):
+        cross = [(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]) for a,b in zip(pts,pts[1:]+pts[:1])]
+        return min(cross)>-.00001 or max(cross)<.00001
+    verts,faces=[],[]
+    for j,z in enumerate(np.arange(lo[1]+pitch*.33,hi[1],pitch*.605)):
+        for i in range(-40,41):
+            y = (i+.5*(j%2))*pitch*1.5
+            if not lo[0]<y<hi[0] or not inside((y,z)):
+                continue
+            v = len(verts)
+            for k,d in [(1,.021),(.872,.023),(.84,.009)]:
+                for a in range(6):
+                    yy = y+pitch*.50*k*cos(a*pi/3)
+                    zz = z+pitch*.348*k*sin(a*pi/3)
+                    verts.append(nose(yy,zz,d))
+            for h in (0,6):
+                for a in range(6):
+                    b = (a+1)%6
+                    faces.append(tuple(v+h+t for t in (a,b,b+6,a+6)))
+    mesh(name+' lattice',verts,faces,shade,False)
+
+def horse():
+    # Small relief on the central bridge.
+    def project(y,z):
+        return nose(y,.679+z,.046)
+    p = [(.094,.018),(.084,.032),(.079,.046),(.075,.039),(.062,.044),(.035,.026),
+         (.012,.023),(-.035,.026),(-.057,.021),(-.081,.029),(-.106,.018),
+         (-.084,.016),(-.066,.008),(-.09,.002),(-.067,-.004),(-.047,.003),
+         (-.038,-.012),(-.007,-.011),(.018,-.005),(.045,-.012),(.056,.002),
+         (.066,.021),(.08,.014),(.093,.011)]
+    panel('Mustang relief',p,project,alloy,metal,.0015,.1)
+    for path in [[(.038,.002),(.054,-.013),(.091,-.027)],[(.029,0),(.027,-.021),(.069,-.04)],
+                 [(-.038,.005),(-.053,-.018),(-.094,-.032)],[(-.03,0),(-.029,-.021),(-.066,-.043)]]:
+        line('Relief', [project(*v) for v in path],.0037,alloy)
+
+def fascia():
+    grille('Upper grille',[(-.384,.773),(.384,.773),(.37,.575),(-.37,.575)],.064)
+    grille('Lower intake',[(-.529,.443),(.529,.443),(.472,.205),(-.472,.205)],.069)
+    horse()
+    for s in SIDES:
+        def project(d):
+            return lambda y,z:nose(s*y,z,d)
+        def local(name,pts,d,m,edge=None,r=.003):
+            panel(name,pts,project(d),m,edge,r,.10,15)
+        local('Intake return',[(.37,.775),(.578,.772),(.535,.641),(.496,.58),(.364,.57)],.012,trim,black,.005)
+        local('Ram air',[(.382,.77),(.508,.765),(.484,.587),(.386,.583)],.017,dark,metal,.005)
+        local('Corner blade',[(.537,.451),(.854,.571),(.871,.187),(.565,.166),(.493,.213)],.009,black,trim,.009)
+        grille('Brake duct',[(s*y,z) for y,z in [(.603,.414),(.823,.504),(.831,.228),(.655,.225),(.591,.262)]],.034,trim)
+        local('Optical bezel',[(.508,.773),(.834,.761),(.856,.723),(.807,.643),(.561,.638)],.016,black,metal,.005)
+        for j in range(3):
+            u = .55+.09*j
+            local('Projector',[(u,.729),(u+.075,.726),(u+.068,.657),(u+.015,.657)],.021,trim,metal,.002)
+            local('Projector lens',[(u+.009,.71),(u+.065,.708),(u+.053,.669),(u+.02,.669)],.025,glass,alloy,.002)
+            line('LED signature',[nose(s*y,.747-.032*(y-.55),.03) for y in seq(u-.005,u+.072,10)],.008,led)
+            line('Projector highlight',[nose(s*y,.69,.029) for y in seq(u+.024,u+.048,5)],.003,led)
+        line('Bumper fold',[nose(s*y,.469+.115*ease(.475,.88,y),.003) for y in seq(.49,.874,50)],.0022,black)
+        line('Hood shutline',[nose(s*y,.784-.01*y,.003) for y in seq(0,.806,50)],.002,black)
+        # Flush hood pins
+        panel('Hood latch',[(.235,s*.478),(.255,s*.55),(.413,s*.567),(.408,s*.501)],
+              lambda x,y:top(x,y,.004),trim,black,.003,.35)
+        line('Pin',[top(x,s*.525,.011) for x in (.287,.321)],.006,alloy)
+        # Side fences flow back into the wheel openings.
+        surface('Corner air curtain',[[side(x,z,s,.007) for x in seq(.012,.12,9)]
+                                       for z in seq(.167,.558,23)],trim)
+    surface('Chin splitter', [[(sweep(0,y,.16)+dx,y,z) for y in seq(-.918,.918,120)]
+                              for dx,z in [(.13,.175),(-.04,.158),(-.061,.143),(-.058,.118),(.16,.107)]],trim,True)
+    # Heat extractor, transverse vanes, raised leading edge and painted hood ridges.
+    vent = [(.588,-.341),(.588,.341),(1.321,.285),(1.321,-.285)]
+    panel('Hood heat extractor',vent,lambda x,y:top(x,y,.006),dark,black,.009,.08,23)
+    for x in seq(.658,1.278,8):
+        w = .332-.076*(x-.59)
+        surface('Vent vane',[[top(x+dx,y,dz) for y in seq(-w,w,42)]
+                              for dx,dz in [(-.035,.012),(-.028,.03),(.019,.018),(.028,.009)]],trim)
+    for s in SIDES:
+        line('Vane rail',[top(x,.153*s,.034) for x in seq(.606,1.305,38)],.005,black)
+
+def rear_body():
+    pass
+
 def studio():
     sc = bpy.context.scene
     sc.world = bpy.data.worlds.new('Stage')
@@ -319,5 +407,6 @@ for idx in range(2):
     for sign in SIDES:
         wheel(idx,sign)
 details()
-
+fascia()
+rear_body()
 studio()
