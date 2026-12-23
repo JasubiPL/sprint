@@ -4,6 +4,10 @@
 
 [MUST DH 2026](ford/mustang-dark-horse-sc-2026/README.md), basado en el Ford Mustang Dark Horse SC 2026 · Exterior editable, pendiente de integración.
 
+[![Ferri 488 GTB](ferrari/488-gtb-2015/renders/hero.webp)](ferrari/488-gtb-2015/README.md)
+
+[Ferri 488 GTB](ferrari/488-gtb-2015/README.md), basado en el Ferrari 488 GTB de 2015 · Exterior en proceso, falta el detalle de los faros.
+
 ## Cómo añadir un auto
 
 Crea `assets/vehicles/<marca>/<modelo-año>/` en minúsculas con guiones. Si hay dos versiones del mismo año, incluye la variante en el nombre. Sigue la [guía de modelado](../../knowledge/vehicles.md) y añade una entrada al catálogo con su mejor render.

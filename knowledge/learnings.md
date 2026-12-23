@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Exterior del Ferri 488 GTB
+
+- **Medir una foto lateral:** corregir la escala por la distancia de la cámara a cada plano. Con 4.4 m a las ruedas la suma dio 4.570 m contra 4.568 m reales.
+- **Reflejos ondulados:** la interpolación monótona cambia de curvatura en cada punto. Suavizar las curvas largas con un núcleo gaussiano los limpió.
+- **Esquinas:** el costado debe terminar en elipse para empatar con la defensa. El quiebre bajó de 28° a menos de 2°.
+- **Tomas de aire y difusor:** los paneles pegados se ven planos de día. Abrir la malla y añadir paredes y fondo fue lo que más acercó el auto a las fotos.
+- **Escudo en superficies inclinadas:** proyectarlo por longitud de arco. Con la altura como parámetro se deforma.
+
 ## 2026-12-23 · Claude Code · Luces, escudo y luz real en el Mustang
 
 - **Luces:** los materiales y focos leen propiedades de la escena con drivers de expresión simple, que funcionan sin habilitar Python en Blender. Código en `tools/blender/shared/vehicle_lights.py`.

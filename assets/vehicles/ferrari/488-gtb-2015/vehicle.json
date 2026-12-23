@@ -1,0 +1,26 @@
+{
+  "name": "Ferri 488 GTB",
+  "brand": "Ferrari",
+  "model": "488 GTB",
+  "year": 2015,
+  "package": "Serie",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 4.568,
+    "width_without_mirrors": 1.952,
+    "height": 1.213,
+    "wheelbase": 2.65,
+    "front_track": 1.679,
+    "rear_track": 1.647
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 1.1,
+    "front_wheel_radius": 0.3398,
+    "rear_wheel_radius": 0.3455
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "exports": {}
+}

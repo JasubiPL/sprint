@@ -4,6 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Exterior del Ferrari 488 GTB y después 458 Italia | Claude Code | `modeling/autos-realistas` | `assets/vehicles/ferrari/` | Ferri 488 GTB: exterior avanzado, en detalle de faros | 2026-12-23 |
 
 ## Siguientes pasos
 
