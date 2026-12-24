@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Intro de carrera con Cycles
+
+- **Por qué el video se veía menos real que los autos:** `render_sides.py` aplica la pintura buena solo en memoria. Los `.blend` de los autos guardan la básica, y esa fue la que llegó a la carrera. Además, la escena no tenía ninguna textura de imagen.
+- **Ruedas en Cycles:** con el desenfoque normal salían fuera de su sitio, porque giran más de media vuelta por cuadro. Se corrige con `obj.cycles.motion_steps = 5` en los pivotes y en las piezas de cada rueda. En un cuadro parado no se nota: hay que probar cuadros en movimiento.
+- **Luces que no se apagan:** los `.blend` guardados con Blender 5.3 y abiertos con 5.2 tienen los drivers de emisión en otra entrada (`Thin Film IOR`), porque la ruta va por número. Los haces sí responden.
+- **Tiempo en Apple M1, Full HD:** 46 a 71 s por cuadro con 48 muestras. La primera ejecución suma cerca de 2 min mientras se prepara la GPU.
+- **Recursos de Poly Haven, CC0:** *Zwartkops Start Sunset* de Dimitrios Savva y Jarod Guest, *Jacaranda Tree* de Rico Cilliers y Rob Tuytel, y *Asphalt Track* de Dimitrios Savva.
+
 ## 2026-12-23 · Claude (chat) · Juego web con los autos de Blender
 
 - **Niveles de detalle:** `meshoptimizer` con normales bajó el 458 de 1.6 millones de triángulos a 178 mil (error de 0.5 mm en la chapa), 60 mil y 32 mil. El error por milímetros conserva mejor los reflejos que un porcentaje fijo.
