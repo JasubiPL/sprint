@@ -2,7 +2,9 @@
 
 ![Salida al atardecer](renders/final-start.webp)
 
-Primera versión de la intro: 30 s, 720 cuadros a 24 fps. MUST DH 2026, Ferri 458, Ferri 488, Claren 720S y Claren 750S se disputan la recta y gana el 750S. **Movimiento y cámaras aprobados por el usuario el 2026-12-23.** El render final en Full HD está en proceso.
+Primera versión de la intro: 30 s, 720 cuadros a 24 fps. MUST DH 2026, Ferri 458, Ferri 488, Claren 720S y Claren 750S se disputan la recta y gana el 750S. **Movimiento y cámaras aprobados por el usuario el 2026-12-23.** El render final en Full HD terminó ese mismo día, tras unas 4 h.
+
+**[Ver el video final de 30 s](renders/race-intro-1080p.mp4)** (1920×1080, sin audio, 10 MB; copia optimizada del original de 35 MB).
 
 **[Ver la vista previa de 30 s](renders/preview-720p.mp4)** (1280×720, sin audio). Está hecha con Workbench: enseña movimiento, ruedas y cámaras, pero no luces, reflejos ni desenfoque.
 
