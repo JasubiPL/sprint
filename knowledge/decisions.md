@@ -10,6 +10,8 @@
 - **2026-12-23 · Nombre del Ferrari 458 Italia:** Ferri 458 Italia.
 - **2026-12-23 · Nombre del McLaren 720S:** Claren 720S.
 - **2026-12-23 · Nombre del McLaren 750S:** Claren 750S.
+- **2026-12-23 · Nombre del Yangwang U9:** VYD Yangwang U9.
+- **2026-12-23 · Nombre del BYD Seal:** VYD Seal.
 - **2026-12-23 · Placa:** todos los autos llevan su nombre donde va la placa.
 - **2026-12-23 · Repositorio:** un commit por auto. Suben los scripts de regeneración y los renders, nunca los modelos.
 

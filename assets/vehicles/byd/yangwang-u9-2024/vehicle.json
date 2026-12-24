@@ -1,0 +1,26 @@
+{
+  "name": "VYD Yangwang U9",
+  "brand": "BYD Yangwang",
+  "model": "U9",
+  "year": 2024,
+  "package": "Serie con alerón fijo de carbono",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 4.966,
+    "width_without_mirrors": 2.029,
+    "height": 1.295,
+    "wheelbase": 2.9,
+    "front_track": 1.719,
+    "rear_track": 1.676
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 1.205,
+    "front_wheel_radius": 0.353,
+    "rear_wheel_radius": 0.353
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "exports": {}
+}

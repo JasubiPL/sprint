@@ -1,0 +1,26 @@
+{
+  "name": "VYD Seal",
+  "brand": "BYD",
+  "model": "Seal",
+  "year": 2022,
+  "package": "Performance AWD (3.8S), primera serie, rines de 19 pulgadas",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 4.8,
+    "width_without_mirrors": 1.875,
+    "height": 1.46,
+    "wheelbase": 2.92,
+    "front_track": 1.62,
+    "rear_track": 1.625
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 0.9,
+    "front_wheel_radius": 0.338,
+    "rear_wheel_radius": 0.338
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "exports": {}
+}

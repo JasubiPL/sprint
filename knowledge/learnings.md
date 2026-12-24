@@ -1,5 +1,17 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · VYD Yangwang U9 y VYD Seal
+
+- **Carrocería por líneas medidas:** `assets/vehicles/byd/shared/loft.py` hace pasar la superficie por líneas reales del auto (hombro, cintura, techo). Corregir una zona es mover un punto, sin tocar el resto.
+- **Encimar antes de renderizar:** dibujar esas líneas sobre las fotos mostró un cofre 4 cm bajo y una cola 5 cm larga.
+- **Medir con fotos separadas:** medir un borde en dos fotos tomadas casi desde el mismo sitio dio un pilar 13 cm más ancho de lo real. Hacen falta ángulos muy distintos; una foto del lado contrario, reflejada, también sirve.
+- **Fotos de atrás:** con pocas fotos traseras, la cola del Seal pasó por buena y el usuario la rechazó. Hay que reunir varias de cada esquina antes de modelar.
+- **Tapas entre dos bordes:** la cajuela dejó de ondular al calcularla entre dos bordes medidos en vez de cruzarla con líneas sueltas.
+- **Proyecciones que se salen:** un contorno proyectado desde atrás que rebasa la carrocería puede caer en la parte delantera. Conviene buscar piezas fuera de su zona.
+- **Recortes rasantes:** cortar un faro desde un ángulo casi paralelo a la chapa deja el borde dentado. Hay que elegir una vista que lo mire de frente.
+- **Costura en los arcos:** si la malla cambia de golpe donde empieza el arco, el reflejo marca un escalón. Las filas deben curvarse unos 16 cm antes.
+- **Tiempo en Apple M1, Full HD:** cerca de 40 s por vista con 128 muestras, con todas las vistas de una escena en la misma ejecución de Blender.
+
 ## 2026-12-23 · Claude Code · Intro de carrera con Cycles
 
 - **Por qué el video se veía menos real que los autos:** `render_sides.py` aplica la pintura buena solo en memoria. Los `.blend` de los autos guardan la básica, y esa fue la que llegó a la carrera. Además, la escena no tenía ninguna textura de imagen.
