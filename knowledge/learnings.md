@@ -12,6 +12,7 @@
 - **Tirones en PC:** la física a 120 pasos por segundo necesita interpolar al dibujar; a 144 Hz algunos cuadros no avanzaban. Los reflejos del cubo cada tres cuadros sumaban un pico de 35 %.
 - **Instancias sin recorte:** las pilas de llantas gastaban 760 mil triángulos aunque no se vieran. Una malla por curva y por tribuna deja que se descarten.
 - **Acelerador automático en celular:** el usuario lo sintió inestable. El modo normal es con pedales.
+- **Barra del navegador en celular:** `requestFullscreen` la quita en Android y debe pedirse dentro de un toque. En iPhone solo se logra instalando la aplicación.
 - **Táctil:** en el modo de deslizar, la dirección debe medirse desde donde se apoya el dedo; con un centro fijo el auto da un tirón al tocar.
 
 ## 2026-12-23 · Claude Code · Intro de carrera

@@ -29,9 +29,19 @@ Tarda unos 5 min la primera vez. `--only f458` construye un solo auto y `--force
 | Derrape | Espacio | B | Botón Derrape; deslizar de Gas a Derrape mantiene el gas |
 | Cámara, volver a pista, pausa | C, R, P | Y, Select, Start | Iconos de arriba |
 
-En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad y mano, desde el menú o la pausa.
+En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad, tamaño de botones y mano, desde el menú o la pausa.
 
 En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o WebGL 2.
+
+## Pantalla completa e instalación
+
+- El menú tiene el botón **Pantalla**. En celular, Correr también la activa, salvo que la persona haya elegido la vista normal.
+- Es una aplicación web instalable: `manifest.webmanifest`, `icons/` y `sw.js`. En Android aparece **Instalar** en el menú; en iPhone se usa Compartir y Agregar a inicio, porque Safari no permite la pantalla completa desde la página.
+- `sw.js` guarda modelos, texturas y librerías, y el juego abre sin internet. **Al cambiar modelos o texturas, sube el número de `ASSETS`** para que se descarguen de nuevo.
+
+## Publicar en Vercel
+
+Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx vercel --prod` dentro de ella). Conectar el repo no basta: los modelos no están ahí. Como `.gitignore` está en la raíz, la terminal de Vercel sí sube `cars/` y `tex/` al trabajar desde `web/`.
 
 ## Código
 
@@ -45,6 +55,7 @@ En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o Web
 | `js/effects.js` | Humo, chispas y marcas de llanta |
 | `js/synth.js`, `js/audio.js` | Síntesis de motores, público y mezcla |
 | `js/main.js` | Render, cámaras, interfaz y controles |
+| `sw.js` | Copia local para abrir rápido y sin internet |
 
 `track.js`, `physics.js` y `race.js` no dependen de gráficos. `node tools/web/simulate.mjs` corre carreras completas y muestra tiempos, choques y posiciones.
 

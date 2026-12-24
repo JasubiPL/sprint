@@ -4,7 +4,6 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| Juego web instalable y botones táctiles más chicos | Claude (chat) | `feat/web-race` | `web/`, `tools/web/` | En curso | 2026-12-23 |
 
 ## Siguientes pasos
 
@@ -16,6 +15,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude (chat) | [Juego web](../web/README.md): aplicación instalable, pantalla completa desde el menú y botones táctiles 22 % más chicos con ajuste de tamaño. |
 | 2026-12-23 | Claude (chat) | [Juego web](../web/README.md) en `feat/web-race`: carrera de 4 vueltas con los cinco autos, IA, sonido, controles de teclado, control y celular. Falta medir la fluidez en equipos reales. |
 | 2026-12-23 | Claude Code | [Intro de carrera](../assets/scenes/race-intro/README.md) en `feat/race-intro`: 30 s con cinco autos, diez tomas, ruedas, alerones y gradas con público. Movimiento aprobado por el usuario; falta el render final. |
 | 2026-12-23 | Claude Code | [Claren 750S](../assets/vehicles/mclaren/750s-2023/README.md): variante del mismo generador con frente, faros, escape, panal, difusor y rines propios. |

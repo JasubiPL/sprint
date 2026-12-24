@@ -14,10 +14,20 @@ import {Audio} from './audio.js';
 const isT=()=>coarse||!!dbg.touch;
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,show=(e,v)=>$(e).classList.toggle('hide',!v);
 const coarse=matchMedia('(pointer:coarse)').matches,phone=coarse&&Math.min(screen.width,screen.height)<900,dbg=self.__sprint??{};
+// ---------- app instalable y pantalla completa
+const standalone=()=>matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches&&!document.fullscreenElement||navigator.standalone===true;
+// Debe llamarse dentro de un toque. En iPhone Safari no lo permite: ahí se instala.
+const goFull=()=>{try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch{}};
+const top1=self===self.top,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+const instBtn=()=>show('oInst',top1&&!standalone()&&(!!self.sprintInstall||ios));
+if(top1&&'serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('sprint-install',instBtn);addEventListener('appinstalled',()=>{self.sprintInstall=null;instBtn()});
+$('oInst').onclick=async()=>{const e=self.sprintInstall;if(e){e.prompt();await e.userChoice.catch(()=>{});self.sprintInstall=null;instBtn();return}
+  $('sheet').firstElementChild.innerHTML='<h2>Instalar</h2><p>Así se juega a pantalla completa, sin la barra del navegador.</p><ol><li>Toca el botón Compartir del navegador.</li><li>Elige Agregar a inicio.</li><li>Abre Sprint desde el icono nuevo.</li></ol><div class="bt"><button id="okC">Listo</button></div>';$('okC').onclick=()=>show('sheet',0);show('sheet',1)};
 const QUAL={movil:{name:'Móvil',mobile:true,shadow:1536,shadowR:46,pr:1.5,mp:1.7,cube:0,samples:4},alta:{name:'Alta',shadow:2048,shadowR:62,pr:1.5,mp:2.6,cube:128,samples:4},ultra:{name:'Ultra',shadow:4096,shadowR:100,pr:2,mp:6,cube:192,live:true,ao:true,samples:4}};
 const COLORS=['#0b3f9c','#a80b10','#d6d9de','#f2620f','#f0a90c','#0f5a3c','#17181c'];
 const LV=['facil','normal','dificil'],IDS=Object.keys(CARS);
-const set={car:'c750',color:null,level:'normal',rivals:4,assist:true,q:phone?'movil':'alta',vol:1,dir:'btns',throttle:'pedal',help:true,sens:1,left:false};
+const set={car:'c750',color:null,level:'normal',rivals:4,assist:true,q:phone?'movil':'alta',vol:1,dir:'btns',throttle:'pedal',help:true,sens:1,left:false,size:1,full:true};
 try{Object.assign(set,JSON.parse(localStorage.getItem('sprint.cfg')||'{}'))}catch{}
 if(!CARS[set.car])set.car='c750';if(!QUAL[set.q])set.q='alta';Object.assign(set,dbg.set);
 const save=()=>{try{localStorage.setItem('sprint.cfg',JSON.stringify(set))}catch{}};
@@ -69,7 +79,7 @@ function buildPipe(){
   R.toneMappingExposure=1.02;pipe.outputNode=Q.mobile?g():fxaa(g());
 }
 function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,dbg.pr??Q.pr,Math.sqrt(Q.mp*1e6/(w*h)))*prScale);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',()=>resize());
+addEventListener('resize',()=>resize());document.addEventListener('fullscreenchange',()=>{fullUI();touch.layout();resize()});
 
 // ---------- autos
 const stockColor=(id,v=0)=>v?({mustang:'#d08a08',f458:'#e0b312',f488:'#e9e7e1',c720:'#0c5b8f',c750:'#1f7a4d'})[id]:CARS[id].color;
@@ -92,7 +102,7 @@ $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 const opt=(i,f)=>$(i).onclick=()=>{f();save();ui()};
 opt('oLevel',()=>set.level=LV[(LV.indexOf(set.level)+1)%3]);opt('oCount',()=>set.rivals=set.rivals==4?7:4);opt('oAssist',()=>set.assist=!set.assist);opt('oSound',()=>{set.vol=set.vol?0:1;audio.setVolume(set.vol)});
 opt('oQual',()=>{const k=Object.keys(QUAL);set.q=k[(k.indexOf(set.q)+1)%3];prScale=1;save();boot().catch(fail)});
-$('go').onclick=()=>startRace();
+$('go').onclick=()=>{if(isT()&&set.full&&!standalone()&&!document.fullscreenElement)goFull();startRace()};instBtn();
 
 // ---------- carrera
 let phase='',phaseT=0,litN=0,finT=0,playerPos=0;
@@ -124,13 +134,16 @@ addEventListener('keydown',e=>{const k=e.code;if(/^(Arrow|Space)/.test(k)&&mode=
   else if(mode=='race'){if(k=='KeyF')$('fps').classList.toggle('hide');if(k=='KeyC')camMode=(camMode+1)%4;if(k=='KeyR')resetP();if(k=='KeyP'||k=='Escape')pause();if(phase=='intro'&&(k=='Enter'||k=='Space'))phaseT=99}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 const resetP=()=>{if(phase=='go'&&!paused){race.resetPlayer();camInit=false}};
-$('bCam').onclick=()=>{camMode=(camMode+1)%4};$('bPause').onclick=()=>pause();$('bFull').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'});p?.catch?.(()=>{})}catch{}};if(!document.documentElement.requestFullscreen)show('bFull',0);
+$('bCam').onclick=()=>{camMode=(camMode+1)%4};$('bPause').onclick=()=>pause();// La elección se recuerda: si alguien sale de pantalla completa, Correr ya no la vuelve a activar.
+const togFull=()=>{set.full=!document.fullscreenElement;save();set.full?goFull():document.exitFullscreen().catch(()=>{})};
+const fullUI=()=>{show('oFull',!!document.fullscreenEnabled&&!standalone());$('oFull').querySelector('span').textContent=document.fullscreenElement?'Completa':'Normal'};
+$('oFull').onclick=$('bFull').onclick=togFull;fullUI();if(!document.fullscreenEnabled)$('bFull').remove();
 $('stage').addEventListener('pointerdown',()=>{if(mode=='race'&&phase=='intro')phaseT=99});addEventListener('contextmenu',e=>e.preventDefault());
 // Táctil. El pulgar izquierdo gira desde donde se apoye; el derecho puede deslizarse entre pedales sin levantarse.
 const buzz=ms=>{try{navigator.vibrate?.(ms)}catch{}};
 const touch={steer:0,dir:0,gas:0,brk:0,hb:0,own:new Map(),keep:new Set(),
   reset(){this.steer=this.dir=this.gas=this.brk=this.hb=0;this.own.clear();this.keep.clear();$('wheel').firstChild.style.transform='';$('steer').classList.remove('held');const k=$('steer').querySelector('.knob'),b=k.parentNode;k.style.transform=b.style.transform='';for(const i of['gas','brk','hb','sl','sr'])$(i).classList.remove('on')},
-  layout(){const c=document.body.classList;c.toggle('touch',isT());c.toggle('auto',set.throttle=='auto');for(const k of['btns','wheel','slide'])c.toggle('d-'+k,set.dir==k);c.toggle('zurdo',!!set.left)},
+  layout(){const c=document.body.classList;c.toggle('touch',isT());c.toggle('auto',set.throttle=='auto');for(const k of['btns','wheel','slide'])c.toggle('d-'+k,set.dir==k);c.toggle('zurdo',!!set.left);['s','m','l'].forEach((k,i)=>c.toggle('k-'+k,set.size==i));c.toggle('app',standalone())},
   press(){const n={gas:0,brk:0,hb:0,sl:0,sr:0};for(const v of this.own.values())if(v)n[v]=1;if(this.keep.size)n.gas=1;for(const k in n){const e=$(k).classList;if(n[k]&&!e.contains('on'))buzz(8);e.toggle('on',!!n[k])}this.gas=n.gas;this.brk=n.brk;this.hb=n.hb;this.dir=n.sl-n.sr}};
 // Pedal más cercano al dedo, con 26 px de margen para no fallar.
 const padAt=(ids,x,y)=>{let r=null,m=26;for(const i of ids){const b=$(i).getBoundingClientRect();if(!b.width)continue;const d=Math.hypot(Math.max(b.left-x,0,x-b.right),Math.max(b.top-y,0,y-b.bottom));if(d<m){m=d;r=i}}return r};
@@ -138,7 +151,7 @@ const zone=(z,ids,on)=>{const mv=e=>{if(!touch.own.has(e.pointerId))return;const
   z.addEventListener('pointerdown',e=>{if(!on())return;e.preventDefault();if(phase=='intro')phaseT=99;try{z.setPointerCapture(e.pointerId)}catch{}touch.own.set(e.pointerId,null);mv(e)});z.addEventListener('pointermove',mv);for(const t of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(t,up)};
 zone($('pads'),['gas','brk','hb'],()=>true);zone($('steer'),['sl','sr'],()=>set.dir=='btns');
 {const z=$('steer'),kn=z.querySelector('.knob'),bs=z.querySelector('.base');let id=null,x0=0;
-  const mv=e=>{if(e.pointerId!==id)return;const r=[92,70,52][set.sens];let d=e.clientX-x0;if(Math.abs(d)>r){x0+=d-Math.sign(d)*r;d=Math.sign(d)*r}touch.steer=Math.abs(d)<3?0:-d/r;kn.style.transform=`translateX(${d/r*(bs.offsetWidth/2-42)}px)`};
+  const mv=e=>{if(e.pointerId!==id)return;const r=[92,70,52][set.sens];let d=e.clientX-x0;if(Math.abs(d)>r){x0+=d-Math.sign(d)*r;d=Math.sign(d)*r}touch.steer=Math.abs(d)<3?0:-d/r;kn.style.transform=`translateX(${d/r*((bs.offsetWidth-kn.offsetWidth)/2-6)}px)`};
   z.addEventListener('pointerdown',e=>{if(set.dir!='slide'||id!==null&&touch.held)return;e.preventDefault();if(phase=='intro')phaseT=99;id=e.pointerId;touch.held=true;x0=e.clientX;bs.style.transform='';const b=bs.getBoundingClientRect(),q=z.getBoundingClientRect(),w=b.width/2,h=b.height/2,cx=clamp(e.clientX,q.left+w+6,q.right-w-6),cy=clamp(e.clientY,q.top+h,innerHeight-h-8);bs.style.transform=`translate(${cx-b.left-w}px,${cy-b.top-h}px)`;z.classList.add('held');try{z.setPointerCapture(id)}catch{}mv(e)});
   z.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;touch.held=false;touch.steer=0;kn.style.transform=bs.style.transform='';z.classList.remove('held')};for(const t of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(t,up)}
 {const z=$('steer'),w=$('wheel');let id=null,a0=0,ang=0;const at=e=>{const b=w.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)};
@@ -149,7 +162,7 @@ zone($('pads'),['gas','brk','hb'],()=>true);zone($('steer'),['sl','sr'],()=>set.
 function curveHelp(){const p=race.player,v=p.speed;if(v<8||p.surface==2||p.wrong)return 0;const n=track.n,i=p.pr.i,j=(i+Math.round((4+v*.22)/track.step))%n,k=(track.P[i].k+track.P[j].k)/2,L=p.spec.wheelbase,dm=Math.min(.56,Math.atan(L*p.spec.mu*9.81*1.12/Math.max(v,4)**2)+.075);
   const t=track.P[j],e=((Math.atan2(t.ty,t.tx)-p.h+Math.PI)%6.28318+6.28318)%6.28318-Math.PI;return clamp((Math.atan(L*k*(1+.0016*v*v))*.45+clamp(e,-.3,.3)*.08)/dm,-.42,.42)}
 // Ajustes de control, desde el menú o desde la pausa
-const CTL=[['dir','Dirección','',[['btns','Flechas'],['wheel','Volante'],['slide','Deslizar']]],['throttle','Acelerador','Con pedal tú controlas el gas',[['pedal','Pedal'],['auto','Automático']]],['help','Ayuda en curvas','El auto acompaña tu giro',[[true,'Sí'],[false,'No']]],['sens','Sensibilidad','Qué tanto mueves el dedo',[[0,'Baja'],[1,'Media'],[2,'Alta']]],['left','Mano de los pedales','',[[false,'Derecha'],[true,'Izquierda']]]];
+const CTL=[['dir','Dirección','',[['btns','Flechas'],['wheel','Volante'],['slide','Deslizar']]],['throttle','Acelerador','Con pedal tú controlas el gas',[['pedal','Pedal'],['auto','Automático']]],['help','Ayuda en curvas','El auto acompaña tu giro',[[true,'Sí'],[false,'No']]],['sens','Sensibilidad','Qué tanto mueves el dedo',[[0,'Baja'],[1,'Media'],[2,'Alta']]],['size','Tamaño de botones','',[[0,'Chico'],[1,'Medio'],[2,'Grande']]],['left','Mano de los pedales','',[[false,'Derecha'],[true,'Izquierda']]]];
 const ctlHTML=()=>`<div class="set">${CTL.map(([k,t,s,o])=>`<span>${t}${s?`<small>${s}</small>`:''}</span><div class="seg" role="group" aria-label="${t}">${o.map(([v,n],i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${set[k]===v}">${n}</button>`).join('')}</div>`).join('')}</div>`;
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const c=CTL.find(q=>q[0]==b.dataset.k);set[c[0]]=c[3][+b.dataset.i][0];save();for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b);touch.reset();touch.layout();if(mode=='menu')ui()});
 $('oCtl').onclick=()=>{$('sheet').firstElementChild.innerHTML=`<h2>Controles</h2>${ctlHTML()}<div class="bt"><button id="okC">Listo</button></div>`;$('okC').onclick=()=>show('sheet',0);show('sheet',1)};
