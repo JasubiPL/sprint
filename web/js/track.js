@@ -1,0 +1,62 @@
+// Trazado del circuito de Sprint (mismos vértices y radios que f1_track.py).
+// Plano (x, y) en metros. d > 0 es la derecha del sentido de marcha.
+const V=[[150,0,40],[-190,0,40],[-215,100,38],[-125,160,40],[-65,88,38],[45,88,38],[100,150,38],[190,105,38]];
+export const HALF=8, KERB=9.2, WALL=12, FINISH_X=-45, START_X=-1.45;
+const TAU=Math.PI*2, mod=(a,b)=>((a%b)+b)%b;
+
+export class Track{
+  constructor(){
+    const n=V.length,h=[],tg=[],turn=[];
+    for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n];h.push(Math.atan2(b[1]-a[1],b[0]-a[0]))}
+    for(let i=0;i<n;i++){const t=mod(h[i]-h[mod(i-1,n)]+Math.PI,TAU)-Math.PI;turn.push(t);tg.push(V[i][2]*Math.tan(Math.abs(t)/2))}
+    this.segs=[];this.curves=[];let s=0;
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n,a=V[i],b=V[j],dx=Math.cos(h[i]),dy=Math.sin(h[i]),L=Math.hypot(b[0]-a[0],b[1]-a[1])-tg[i]-tg[j];
+      this.segs.push([s,L,a[0]+dx*tg[i],a[1]+dy*tg[i],h[i],0]);s+=L;
+      const sg=Math.sign(turn[j]),arc=b[2]*Math.abs(turn[j]);
+      this.segs.push([s,arc,b[0]-dx*tg[j],b[1]-dy*tg[j],h[i],sg/b[2]]);this.curves.push({s0:s,s1:s+arc,sign:sg});s+=arc;
+    }
+    this.length=s;this.n=32*Math.round(s/32);this.step=s/this.n;
+    this.P=[];for(let i=0;i<this.n;i++)this.P.push(this.at(i*this.step));
+    this.finishS=this.segs[0][2]-FINISH_X;      // la recta principal avanza hacia -X
+    this.startS=this.segs[0][2]-START_X;
+    this.line=this.#racingLine();
+  }
+  at(s){
+    s=mod(s,this.length);let g=this.segs[0];for(const q of this.segs){g=q;if(s<=q[0]+q[1])break}
+    const [s0,,x,y,h,k]=g,u=s-s0;
+    if(!k)return{x:x+u*Math.cos(h),y:y+u*Math.sin(h),tx:Math.cos(h),ty:Math.sin(h),k:0};
+    const a=h+k*u;return{x:x+(Math.sin(a)-Math.sin(h))/k,y:y-(Math.cos(a)-Math.cos(h))/k,tx:Math.cos(a),ty:Math.sin(a),k};
+  }
+  point(s,d){const p=this.at(s);return[p.x+p.ty*d,p.y-p.tx*d]}
+  // Proyecta un punto sobre el eje. hint: última estación conocida.
+  project(x,y,hint=-1){
+    const P=this.P,n=this.n;let bi=0,bd=1e9;
+    const test=i=>{i=mod(i,n);const q=(P[i].x-x)**2+(P[i].y-y)**2;if(q<bd){bd=q;bi=i}};
+    if(hint<0)for(let i=0;i<n;i++)test(i);else for(let k=-14;k<=14;k++)test(hint+k);
+    const p=P[bi],ex=x-p.x,ey=y-p.y;
+    return{i:bi,s:mod(bi*this.step+ex*p.tx+ey*p.ty,this.length),d:ex*p.ty-ey*p.tx,tx:p.tx,ty:p.ty,k:p.k};
+  }
+  // Trazada: minimiza la curvatura dentro del asfalto, de grueso a fino.
+  #racingLine(){
+    const LIM=6.7;let N=62,d=new Float64Array(N);
+    const pts=(N)=>Array.from({length:N},(_,i)=>this.at(i*this.length/N));
+    for(;;){
+      const p=pts(N),h=this.length/N,X=i=>p[i].x+p[i].ty*d[i],Y=i=>p[i].y-p[i].tx*d[i];
+      for(let it=0;it<900;it++)for(let q=0;q<N;q++){
+        const i=q,a=mod(i-2,N),b=mod(i-1,N),c=(i+1)%N,e=(i+2)%N;
+        // mínimo de |segunda diferencia|² respecto a d[i]
+        const nx=p[i].ty,ny=-p[i].tx;
+        const gx=X(a)-4*X(b)+6*X(i)-4*X(c)+X(e),gy=Y(a)-4*Y(b)+6*Y(i)-4*Y(c)+Y(e);
+        d[i]=Math.max(-LIM,Math.min(LIM,d[i]-1.25*(gx*nx+gy*ny)/6));
+      }
+      if(N>=496)break;
+      const D=new Float64Array(N*2);for(let i=0;i<N;i++){D[2*i]=d[i];D[2*i+1]=(d[i]+d[(i+1)%N])/2}d=D;N*=2;
+    }
+    const n=this.n,out={d:new Float32Array(n),x:new Float32Array(n),y:new Float32Array(n),k:new Float32Array(n)};
+    for(let i=0;i<n;i++){const f=i*N/n,a=Math.floor(f)%N,b=(a+1)%N,t=f-Math.floor(f);out.d[i]=d[a]*(1-t)+d[b]*t;const P=this.P[i];out.x[i]=P.x+P.ty*out.d[i];out.y[i]=P.y-P.tx*out.d[i]}
+    const w=5;for(let i=0;i<n;i++){const a=mod(i-w,n),c=(i+w)%n,ax=out.x[i]-out.x[a],ay=out.y[i]-out.y[a],bx=out.x[c]-out.x[i],by=out.y[c]-out.y[i],cx=ax+bx,cy=ay+by;
+      out.k[i]=2*(ax*by-ay*bx)/(Math.hypot(ax,ay)*Math.hypot(bx,by)*Math.hypot(cx,cy))}
+    return out;
+  }
+}

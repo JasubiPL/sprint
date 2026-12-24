@@ -1,6 +1,6 @@
 # Sprint
 
-[Catálogo de vehículos](assets/vehicles/README.md) · [Método de modelado](knowledge/vehicles.md)
+[Catálogo de vehículos](assets/vehicles/README.md) · [Método de modelado](knowledge/vehicles.md) · [Juego web](web/README.md)
 
 ## MUST DH 2026
 

@@ -1,5 +1,16 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude (chat) · Juego web con los autos de Blender
+
+- **Niveles de detalle:** `meshoptimizer` con normales bajó el 458 de 1.6 millones de triángulos a 178 mil (error de 0.5 mm en la chapa), 60 mil y 32 mil. El error por milímetros conserva mejor los reflejos que un porcentaje fijo.
+- **Oclusión por vértice:** si los rayos salen pegados a la chapa, el negro de los huecos se corre por los triángulos largos. Separar el origen 2 cm lo quitó.
+- **Cristales:** al reducir, la chapa atraviesa el parabrisas. Sacar el cristal 6 mm en media y 14 mm en baja lo resolvió.
+- **Sombra de contacto:** con un `polygonOffset` alto tapa la base de las llantas y el auto parece flotar.
+- **WebGPU:** admite 8 buffers de vértices por malla; el público pedía 9. Conviene empaquetar atributos.
+- **Captura sin pantalla:** leer el canvas de WebGPU devuelve negro. Hay que renderizar a una textura y leerla.
+- **Audio:** la respuesta de un `ConvolverNode` debe tener la misma frecuencia de muestreo que el contexto.
+- **Táctil:** la dirección debe medirse desde donde se apoya el dedo; con un centro fijo el auto da un tirón al tocar.
+
 ## 2026-12-23 · Claude Code · Intro de carrera
 
 - **Vista previa barata:** Workbench a 1280×720 con `use_persistent_data` y `render(animation=True)` tardó unos 0,13 s por cuadro. Cuadro a cuadro y con sombras eran 2,4 s. Permite revisar 30 s de movimiento en 2 min.

@@ -1,0 +1,79 @@
+// Carga los GLB de los autos y los arma: carrocería, ruedas, pinzas, alerón y luces.
+import * as THREE from 'three/webgpu';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {attribute,uniform,vec3,float,mix,normalView,positionViewDirection,positionLocal,uv,smoothstep,length,max,abs,vec2} from 'three/tsl';
+
+const loader=new GLTFLoader(),cache=new Map();
+const LIGHT={1:/Projector|LED|Lamp reflector|Badge light front/,2:/Light guide|Badge light rear|Red lens/,3:/High brake/};
+const lin=h=>new THREE.Color(h);
+
+async function fetchBuf(url,onBytes){const r=await fetch(url);if(!r.ok)throw new Error('No cargó '+url);
+  if(!r.body){const b=await r.arrayBuffer();onBytes?.(b.byteLength);return b}
+  const rd=r.body.getReader(),ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onBytes?.(value.length)}
+  const o=new Uint8Array(n);let k=0;for(const c of ch){o.set(c,k);k+=c.length}return o.buffer}
+
+// El GLB viaja en base64 dentro de un JSON para que también cargue en enlaces públicos.
+function unpack(b){const t=new TextDecoder().decode(b),s=t.slice(t.indexOf(':"')+2,t.lastIndexOf('"'));if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s).buffer;const q=atob(s),o=new Uint8Array(q.length);for(let i=0;i<q.length;i++)o[i]=q.charCodeAt(i);return o.buffer}
+
+// Junta las mallas de un nodo por clase de material; los datos PBR van por vértice.
+function bake(root){
+  const out={nodes:{},extras:root.userData};root.updateMatrixWorld(true);
+  for(const nd of root.children){
+    const inv=nd.matrixWorld.clone().invert(),cls={};
+    nd.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;let c='trim';
+      if(m.transparent)c='lens';else if(/Velocity|Rosso corsa|Glacier|Papaya/.test(n))c='paint';else if(/Privacy glass/.test(n))c='glass';
+      else for(const k in LIGHT)if(LIGHT[k].test(n))c='light';
+      let grp=0;for(const k in LIGHT)if(LIGHT[k].test(n))grp=+k;(cls[c]??=[]).push({o,m,grp})});
+    const res={pos:nd.position.clone(),geo:{}};
+    for(const c in cls){
+      let nv=0,ni=0;for(const {o} of cls[c]){nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
+      const P=new Float32Array(nv*3),N=new Int8Array(nv*4),C=new Float32Array(nv*3),M=new Float32Array(nv*4),E=c=='light'?new Float32Array(nv*3):null,I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let a=0,b=0;const v=new THREE.Vector3(),mx=new THREE.Matrix4();
+      for(const {o,m,grp} of cls[c]){const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,ao=g.attributes.color,L=p.count;mx.multiplyMatrices(inv,o.matrixWorld);const es=m.emissiveIntensity??1;
+        for(let i=0;i<L;i++){v.fromBufferAttribute(p,i).applyMatrix4(mx);const k=a+i;P[k*3]=v.x;P[k*3+1]=v.y;P[k*3+2]=v.z;N[k*4]=Math.round(n.getX(i)*127);N[k*4+1]=Math.round(n.getY(i)*127);N[k*4+2]=Math.round(n.getZ(i)*127);const tc=/Soft compound/.test(m.name)?2.1:1;C[k*3]=m.color.r*tc;C[k*3+1]=m.color.g*tc;C[k*3+2]=m.color.b*tc;M[k*4]=m.roughness;M[k*4+1]=m.metalness;M[k*4+2]=ao?ao.getX(i):1;M[k*4+3]=grp;if(E){const s=Math.min(es,9);E[k*3]=m.emissive.r*s;E[k*3+1]=m.emissive.g*s;E[k*3+2]=m.emissive.b*s}}
+        const ix=g.index.array;for(let i=0;i<ix.length;i++)I[b+i]=ix[i]+a;a+=L;b+=ix.length;g.dispose()}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));if(c!='paint'&&c!='glass'&&c!='lens')g.setAttribute('tint',new THREE.BufferAttribute(C,3));g.setAttribute('pbr',new THREE.BufferAttribute(M,4));if(E)g.setAttribute('glow',new THREE.BufferAttribute(E,3));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();g.computeBoundingBox();res.geo[c]=g}
+    out.nodes[nd.name]=res}
+  return out}
+
+export function loadCar(id,lod,onBytes){const k=id+'-'+lod;if(!cache.has(k))cache.set(k,fetchBuf(`cars/${k}.json`,onBytes).then(unpack).then(b=>loader.parseAsync(b,'')).then(g=>bake(g.scene.children[0]?.children.length>3?g.scene.children[0]:g.scene)).catch(e=>{cache.delete(k);throw e}));return cache.get(k)}
+export const clearCars=()=>cache.clear();
+
+let shared;
+export function makeMaterials(){
+  const m=attribute('pbr','vec4'),t=attribute('tint','vec3'),ao=m.z;
+  const trim=new THREE.MeshStandardNodeMaterial();trim.colorNode=t.mul(ao.mul(.55).add(.45));trim.roughnessNode=m.x;trim.metalnessNode=m.y;trim.aoNode=ao;
+  const glass=new THREE.MeshPhysicalNodeMaterial({roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.01,ior:1.6});glass.colorNode=vec3(.004,.006,.009);glass.aoNode=ao.mul(.5).add(.5);
+  const lens=new THREE.MeshPhysicalNodeMaterial({transparent:true,opacity:.16,roughness:.03,color:0xdfe8f0,depthWrite:false});
+  const disc=new THREE.MeshBasicMaterial();shared={trim,glass,lens};return shared}
+
+export class CarModel{
+  constructor(id,color,{shadow=true}={}){this.id=id;this.root=new THREE.Group();this.chassis=new THREE.Group();this.root.add(this.chassis);this.lods={};this.spin=0;this.shadow=shadow;
+    this.uTail=uniform(1);this.uBrake=uniform(0);this.uFront=uniform(1);this.uBlur=uniform(0);
+    const m=attribute('pbr','vec4'),ao=m.z,nv=normalView.dot(positionViewDirection).clamp(0,1);this.col=uniform(lin(color));
+    const p=this.paint=new THREE.MeshPhysicalNodeMaterial({metalness:.42,roughness:.3,clearcoat:1,clearcoatRoughness:.025});
+    p.colorNode=mix(this.col.mul(.62),this.col.mul(1.12),nv.pow(1.3)).mul(ao.mul(.5).add(.5));p.aoNode=ao;
+    const l=this.light=new THREE.MeshStandardNodeMaterial(),g=m.w;l.colorNode=attribute('tint','vec3');l.roughnessNode=m.x.max(.12);l.metalnessNode=m.y;
+    const is=k=>float(1).sub(abs(g.sub(k)).mul(2).clamp(0,1));l.emissiveNode=attribute('glow','vec3').mul(is(1).mul(this.uFront).add(is(2).mul(this.uTail.add(this.uBrake.mul(3.2))))).add(vec3(5,.05,.02).mul(is(3).add(is(2).mul(.35))).mul(this.uBrake));
+    // sombra de contacto
+    const s=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-1});s.colorNode=vec3(.004,.004,.006);const q=uv().sub(.5).abs().mul(2),d=length(max(q.sub(vec2(.74,.56)),0).div(vec2(.26,.44)));s.opacityNode=float(1).sub(smoothstep(0,1,d)).mul(.62);
+    this.blob=new THREE.Mesh(new THREE.PlaneGeometry(5.7,2.9),s);this.blob.rotation.x=-Math.PI/2;this.blob.position.y=.016;this.blob.renderOrder=2;this.root.add(this.blob);
+    const b=this.blurMat=new THREE.MeshStandardNodeMaterial({transparent:true,depthWrite:false,metalness:.7,roughness:.45});const r=uv().sub(.5).length().mul(2);b.colorNode=mix(vec3(.02),vec3(.075),smoothstep(.25,.3,r).mul(float(1).sub(smoothstep(.3,.95,r).mul(.6)))).add(vec3(.12).mul(smoothstep(.93,.96,r)));b.opacityNode=this.uBlur.mul(.78)}
+  setColor(c){this.col.value.copy(lin(c))}
+  setEnv(tex){this.paint.envMap=tex;this.paint.needsUpdate=true}
+  add(lod,data){
+    const G=new THREE.Group(),W={},cast=this.shadow,mk=(geo,par)=>{for(const c in geo){const m=c=='paint'?this.paint:c=='light'?this.light:shared[c],q=new THREE.Mesh(geo[c],m);q.castShadow=cast&&c!='lens'&&c!='light';q.receiveShadow=c!='lens';if(c=='lens')q.renderOrder=3;par.add(q)}};
+    this.wingData=data.extras.wing||{};
+    for(const n in data.nodes){const d=data.nodes[n],k=n.slice(-2);
+      if(/^(wheel|caliper)_/.test(n)){const w=W[k]??={steer:new THREE.Group(),spin:new THREE.Group()};if(!w.steer.parent){w.steer.position.copy(d.pos);w.steer.add(w.spin);G.add(w.steer);w.r=data.extras.wheels[k][3]}
+        if(n[0]=='w'){mk(d.geo,w.spin);const bb=d.geo.trim.boundingBox,sd=Math.sign(d.pos.z)||1,q=new THREE.Mesh(new THREE.CircleGeometry(w.r*.765,28),this.blurMat);q.position.z=sd*((sd>0?bb.max.z:-bb.min.z)-.012);if(sd<0)q.rotation.y=Math.PI;q.renderOrder=2;w.steer.add(q);w.disc=q}else mk(d.geo,w.steer)}
+      else{const g=new THREE.Group();g.position.copy(d.pos);mk(d.geo,g);if(/Wing/.test(n))(this.wings??={},this.wings[lod]??={})[n]=g;
+        (G.userData.body??=new THREE.Group()).add(g)}}
+    G.add(G.userData.body);G.userData.wheels=W;G.visible=false;this.root.add(G);this.lods[lod]=G;return this}
+  show(l){if(!this.lods[l])l=this.lods.medium?'medium':this.lods.low?'low':'high';if(this.cur===l)return;this.cur=l;for(const k in this.lods)this.lods[k].visible=k===l}
+  // Coloca el auto según la física. El modelo mira hacia -X.
+  sync(b){const r=this.root;r.position.set(b.x,b.surface==1?.03:0,-b.y);r.rotation.y=b.h+Math.PI;const G=this.lods[this.cur];if(!G)return;
+    const B=G.userData.body;B.rotation.z=b.pitch;B.rotation.x=b.roll;B.position.y=(b.heave||0);
+    for(const k in G.userData.wheels){const w=G.userData.wheels[k];if(k[0]=='F')w.steer.rotation.y=b.delta;w.spin.rotation.z=(b.wheel*.343/w.r)%6.28318;w.disc.visible=this.uBlur.value>.02}
+    const v=Math.abs(b.vx);this.uBlur.value=Math.min(1,Math.max(0,(v-9)/14));this.uBrake.value+=((b.brk>.08&&!b.rev?1:0)-this.uBrake.value)*.4;
+    if(this.wings?.[this.cur]){const s=b.wingPos,i=Math.min(1,Math.floor(s)),f=s-i;for(const n in this.wings[this.cur]){const d=this.wingData[n],g=this.wings[this.cur][n];if(!d)continue;for(const [j,a] of[[0,'x'],[1,'y'],[2,'z']])g.position[a]=d.pos[i][j]*(1-f)+d.pos[i+1][j]*f;g.rotation.z=-(d.tilt[i]*(1-f)+d.tilt[i+1]*f)}}}
+}
