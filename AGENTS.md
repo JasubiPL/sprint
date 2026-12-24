@@ -22,7 +22,7 @@
 5. **Un cuadro fijo primero.** No se anima ni se hacen variantes hasta que el usuario apruebe una fija que pase por foto.
 6. **Ninguna pieza se aprueba sin pasar las puertas obligatorias** de la skill `realism-iteration`. Nunca entregues el primer intento.
 7. **Alcance.** Empieza por el exterior con cristales polarizados. Interior, animación y exportación son fases separadas. Diseña las tres formas juntas solo cuando la tarea incluya transformación.
-8. **Rama de vehículos.** Trabaja en `modeling/autos-realistas` salvo instrucción expresa. Respeta las reservas y comprueba el último commit antes de publicar.
+8. **Ramas.** Crea una rama nueva desde `main` para cada tarea y bórrala al unirla, salvo instrucción expresa. Respeta las reservas y comprueba el último commit antes de publicar.
 9. **Decisiones del usuario:** no cambies `decisions.md` sin preguntarle.
 10. **Licencias:** solo recursos propios, CC0 o CC-BY compatibles. Anota fuente y autor en `learnings.md`.
 11. **El repo es público.** Nunca subas contraseñas, llaves, contratos, datos personales ni fotos sin licencia libre.
