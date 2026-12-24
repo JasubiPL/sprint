@@ -5,11 +5,15 @@ description: Ciclo obligatorio de render, crítica y corrección para vehículos
 
 # Iterar hasta que pase por foto
 
+## Alcance del exterior
+
+Para autos reales usa las fotos y cotas de la versión elegida. Registra cada pasada en la carpeta del vehículo. Mantén fijas las cámaras y añade perfil, planta, frente y trasera ortográficos. Compara las líneas de techo, cintura y cristales y los centros de rueda antes de evaluar acabados. Revisa el vidrio polarizado por su curvatura, sellos y reflejos. Piloto, cabina visible, movimiento y cámara de juego se revisan cuando formen parte del encargo.
+
 ## 0. Antes
 
 1. **Referencia fotográfica.** 3–6 fotos reales de la misma situación (hora, lente, material). Los bocetos mandan en el diseño, no en el realismo.
 2. **Criterios.** 5–8, concretos y comprobables, en `iterations.md` de la pieza.
-3. **Cámaras de control fijas:** frente ¾, atrás ¾, perfil, detalle a 1 m y la cámara del jugador.
+3. **Cámaras de control fijas:** frente ¾, atrás ¾, perfil, detalle a 1 m y, si existe, la cámara del jugador.
 
 ## 1. Ciclo
 
@@ -23,7 +27,7 @@ description: Ciclo obligatorio de render, crítica y corrección para vehículos
 
 La pieza no se aprueba si falla alguna que le aplique:
 
-1. **Formas y movimiento (vehículos).** Se revisan auto, lancha, avión **y al menos dos momentos intermedios**. Mide choques entre piezas con `BVHTree.overlap` sobre las mallas evaluadas en toda la transformación: ningún par nuevo debe cruzarse. Suspensión al máximo y dirección a tope también cuentan.
+1. **Formas y movimiento (solo transformables).** Se revisan auto, lancha, avión **y al menos dos momentos intermedios**. Mide choques entre piezas con `BVHTree.overlap` sobre las mallas evaluadas en toda la transformación: ningún par nuevo debe cruzarse. Suspensión al máximo y dirección a tope también cuentan.
 2. **Tres escalas, calificadas por separado:**
    - **grande:** proporción, postura y silueta
    - **media:** juntas, biseles, bisagras, bordes de toma de aire

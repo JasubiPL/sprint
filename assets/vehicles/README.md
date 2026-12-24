@@ -1,0 +1,38 @@
+# Catálogo de vehículos
+
+[![MUST DH 2026](ford/mustang-dark-horse-sc-2026/renders/hero.webp)](ford/mustang-dark-horse-sc-2026/README.md)
+
+[MUST DH 2026](ford/mustang-dark-horse-sc-2026/README.md), basado en el Ford Mustang Dark Horse SC 2026 · Exterior editable, pendiente de integración.
+
+[![Ferri 488 GTB](ferrari/488-gtb-2015/renders/hero.webp)](ferrari/488-gtb-2015/README.md)
+
+[Ferri 488 GTB](ferrari/488-gtb-2015/README.md), basado en el Ferrari 488 GTB de 2015 · Exterior editable, pendiente de integración.
+
+[![Ferri 458 Italia](ferrari/458-italia-2010/renders/hero.webp)](ferrari/458-italia-2010/README.md)
+
+[Ferri 458 Italia](ferrari/458-italia-2010/README.md), basado en el Ferrari 458 Italia de 2010 · Exterior editable, pendiente de integración.
+
+[![Claren 720S](mclaren/720s-2017/renders/hero.webp)](mclaren/720s-2017/README.md)
+
+[Claren 720S](mclaren/720s-2017/README.md), basado en el McLaren 720S de 2017 · Exterior editable, pendiente de integración.
+
+[![Claren 750S](mclaren/750s-2023/renders/hero.webp)](mclaren/750s-2023/README.md)
+
+[Claren 750S](mclaren/750s-2023/README.md), basado en el McLaren 750S de 2023 · Exterior editable, pendiente de integración.
+
+## Cómo añadir un auto
+
+Crea `assets/vehicles/<marca>/<modelo-año>/` en minúsculas con guiones. Si hay dos versiones del mismo año, incluye la variante en el nombre. Sigue la [guía de modelado](../../knowledge/vehicles.md) y añade una entrada al catálogo con su mejor render.
+
+| Ruta | Contenido |
+| --- | --- |
+| vehicle.json | Identidad, versión, etapa, cotas en metros, estimaciones, generador, portada y exportaciones verificadas |
+| references/ | Fuentes, ángulo, versión y derechos de uso de archivos incluidos |
+| blueprints/ | Planos autorizados, cotas y proyecciones propias identificadas como tales |
+| blender/model.py | Generador ejecutable desde la raíz |
+| textures/ | Recetas procedurales o inventario de mapas |
+| renders/ | Vistas de revisión ligeras y portada |
+| exports/high, medium, low | Estado y validación de cada nivel de detalle |
+| README.md, iterations.md | Reproducción, galería y registro de correcciones |
+
+Usa [el Mustang](ford/mustang-dark-horse-sc-2026/vehicle.json) como ejemplo de datos. Sustituye todas sus medidas y referencias. Coloca las utilidades independientes del vehículo en [tools/blender/shared](../../tools/blender/shared/). Conserva los binarios pesados bajo `$SPRINT_HEAVY/assets/vehicles/<marca>/<modelo-año>/`. Cada generador debe escribir en su propia carpeta.

@@ -1,5 +1,57 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Alerón activo de los Claren
+
+- **Piezas que se mueven:** `tools/blender/shared/active_wing.py` mueve ala, brazos y cilindros con una propiedad de la escena, igual que las luces. La geometría se modela en reposo y se cuelga de articulaciones.
+- **Probar todo el recorrido:** se revisó el choque entre mallas en 41 posiciones, no solo en las tres principales. Así aparecieron roces de milímetros en el borde delantero.
+- **Actualizar la escena:** al cambiar la propiedad por código hay que llamar a `update_tag`, `frame_set` y `view_layer.update`. Si no, la medición sale con la posición anterior.
+- **Fotos con el ala levantada:** la altura en reposo se había medido en ellas y quedó unos 4 cm arriba. Antes de medir una pieza móvil hay que confirmar en qué posición está.
+
+## 2026-12-23 · Claude Code · Exteriores Claren 720S y Claren 750S
+
+- **Ajustar varias fotos a la vez:** calcular las cámaras juntas, con puntos que aparecen en más de una foto, da medidas más firmes que ajustar cada foto por separado. Las dos cámaras traseras del 750S salieron giradas hasta que se fijaron con la tapa de gasolina y la placa.
+- **Aberturas exactas:** `tools/blender/shared/skin.py` proyecta cualquier contorno sobre la carrocería sin cortar y ajusta los vértices del borde a ese contorno. Evita bordes dentados y piezas flotando.
+- **Curvar las esquinas en planta:** la curvatura debe empezar después de los arcos. Si los toca, los deforma y la llanta atraviesa la defensa.
+- **Dos versiones, un generador:** la carrocería común está en `assets/vehicles/mclaren/shared/super_series.py` y cada auto cambia solo sus piezas. Al agregar el 750S se comparó el 720S malla por malla para confirmar que no cambió.
+- **Panal:** se corta donde pasa el escape. Si no, se ve a través del tubo.
+
+## 2026-12-23 · Claude Code · Exterior del Ferri 458 Italia
+
+- **Encimar el modelo en varias fotos:** con seis u ocho puntos conocidos (ruedas, techo, piso, calaveras) se calcula la cámara de cada foto por mínimos cuadrados. Después se renderiza el modelo con esa cámara y se compara el contorno. Mostró errores de 3 a 10 cm que a ojo no se notaban.
+- **Medir piezas:** lanzar rayos desde esa cámara por el contorno de un faro o una rejilla da sus coordenadas sobre la carrocería.
+- **Cuidado con el ajuste:** si los puntos usan medidas supuestas, la cámara sale mal y todo se ve corrido. Conviene apoyarse en ruedas y altura del techo.
+- **Nariz y cofre:** la nariz debe terminar con la misma pendiente que el cofre. Si no, aparece una línea oscura en la unión.
+- **Placa:** `tools/blender/shared/plate.py` pone el nombre de `vehicle.json` en relieve. Usa Inter, de licencia SIL OFL, incluida en Blender.
+- **Tiempo del generador:** probar puntos contra polígonos con NumPy y descartar por caja bajó de 86 a 21 s.
+- **Compartido:** curvas, huecos, mallas y mica están en `tools/blender/shared/body_tools.py`.
+
+## 2026-12-23 · Claude Code · Exterior del Ferri 488 GTB
+
+- **Medir una foto lateral:** corregir la escala por la distancia de la cámara a cada plano. Con 4.4 m a las ruedas la suma dio 4.570 m contra 4.568 m reales.
+- **Reflejos ondulados:** la interpolación monótona cambia de curvatura en cada punto. Suavizar las curvas largas con un núcleo gaussiano los limpió.
+- **Esquinas:** el costado debe terminar en elipse para empatar con la defensa. El quiebre bajó de 28° a menos de 2°.
+- **Tomas de aire y difusor:** los paneles pegados se ven planos de día. Abrir la malla y añadir paredes y fondo fue lo que más acercó el auto a las fotos.
+- **Faros:** el interior negro los hace ver falsos. En el auto real casi todo es metal satinado con LED blancos y solo el sello es negro. Hay que comparar el faro con un acercamiento de la foto, no solo el auto completo.
+- **Mica:** transparencia recta con reflejo Fresnel. Deja ver el interior sin el ruido de un vidrio con refracción.
+- **Escudo en superficies inclinadas:** proyectarlo por longitud de arco. Con la altura como parámetro se deforma.
+
+## 2026-12-23 · Claude Code · Luces, escudo y luz real en el Mustang
+
+- **Luces:** los materiales y focos leen propiedades de la escena con drivers de expresión simple, que funcionan sin habilitar Python en Blender. Código en `tools/blender/shared/vehicle_lights.py`.
+- **Haz de los faros:** un cono redondo dejaba una mancha recortada junto a la defensa. Aplanar el foco en vertical la eliminó.
+- **Escudo:** se vectoriza con `tools/branding/trace_shield.py` y se proyecta sobre la carrocería con `tools/blender/shared/badge.py`. Los trazos del águila se engrosaron para leerse a distancia. En la parrilla necesita 24 mm de separación para librar la malla.
+- **Realismo:** cambiar el estudio por un cielo fotografiado y asfalto escaneado fue lo que más sumó. El barniz necesita rugosidad baja (0.018) para reflejar nítido.
+- **Recursos de Poly Haven, CC0:** *Driving School* de Sergej Majboroda y *Asphalt Track* de Dimitrios Savva.
+- **Tiempo:** unos 45 s por vista en Full HD y 5 min en 4K con una Apple M1. El primer render tarda 2 min más mientras Blender prepara la GPU.
+
+## 2026-12-22 · Codex · Catálogo por vehículo
+
+Resolver la ficha a partir de la ubicación del generador permite abrir Blender desde otras carpetas. Separar las salidas por marca y modelo evita sobrescribir vistas con nombres iguales. Tras el traslado se revisaron perfil y tres cuartos y se reabrieron las nueve colecciones del Mustang.
+
+## 2026-12-22 · Codex · Perfil de carrocería
+
+Fijar primero la batalla y las vías permite comparar el arco del techo y los voladizos sin alterar el tamaño de las ruedas. La cámara ortográfica evita el acortamiento del cofre por perspectiva. Revisar también en tres cuartos para detectar piezas que sobresalen, como las salidas del escape. [Vistas](../assets/vehicles/ford/mustang-dark-horse-sc-2026/iterations.md)
+
 ## 2026-12-22 · Claude (chat) · Cuadro de referencia de los dos autos
 
 - **Qué se probó:** dos autos originales en una curva, solo con Blender 5.3.1 y Cycles, sin modelos descargados ni IA de imagen. Código en `tools/blender/example/`.

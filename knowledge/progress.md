@@ -7,13 +7,19 @@
 
 ## Siguientes pasos
 
-1. El usuario responde las preguntas abiertas de `decisions.md`.
-2. Primer vehículo: ficha y tres formas en gris.
-3. Una fija del auto que pase por foto.
-4. Tramo piloto de pista con un portal.
+1. Usar el Mustang como referencia de calidad para el siguiente exterior.
+2. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude Code | [Claren 750S](../assets/vehicles/mclaren/750s-2023/README.md): variante del mismo generador con frente, faros, escape, panal, difusor y rines propios. |
+| 2026-12-23 | Claude Code | [Claren 720S](../assets/vehicles/mclaren/720s-2017/README.md): exterior encimado en cinco fotos reales, luces, escudo y placa con su nombre. |
+| 2026-12-23 | Claude Code | [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/README.md): exterior encimado en fotos reales, faros con LED por celdas, luces, escudo y placa con su nombre. Aprobado por el usuario. |
+| 2026-12-23 | Claude Code | Placa con el nombre de cada auto en MUST DH 2026, Ferri 488 GTB y Ferri 458 Italia. |
+| 2026-12-23 | Claude Code | [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/README.md): exterior medido sobre foto, faros con interior completo, luces y escudo. Aprobado por el usuario. |
+| 2026-12-23 | Claude Code | [MUST DH 2026](../assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md): luces encendibles, escudo de JasubiP iluminado y renders en exterior. Aprobado por el usuario. |
+| 2026-12-22 | Codex | [Catálogo por marca](../assets/vehicles/README.md), geometría compartida y guía de exteriores. Regeneración comprobada en Blender. |
+| 2026-12-22 | Codex | [Estudio exterior del Mustang SC](../assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) en rama independiente, sin integración en el juego. |
 | 2026-12-22 | Claude (chat) | Reglas, skills, guías y ejemplo del cuadro de referencia |
