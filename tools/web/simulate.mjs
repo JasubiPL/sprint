@@ -1,0 +1,9 @@
+// Corre carreras completas sin graficos para revisar tiempos, choques e IA. uso: node tools/web/simulate.mjs
+import {Track} from '../../web/js/track.js';import {Race} from '../../web/js/race.js';import {CARS} from '../../web/js/physics.js';
+let t0=performance.now();const t=new Track();console.log('L',t.length.toFixed(1),'n',t.n,'setup ms',(performance.now()-t0)|0,'line d',Math.min(...t.line.d).toFixed(1),Math.max(...t.line.d).toFixed(1),'kmax',Math.max(...t.line.k.map(Math.abs)).toFixed(4));
+for(const id in CARS){const r=new Race(t,{player:id,rivals:0});r.start();let vm=0,hits=0,t100=0,lat=0;for(let i=0;i<120*200&&!r.player.done;i++){r.step(1/120,{},true);const c=r.player;vm=Math.max(vm,c.speed);lat=Math.max(lat,Math.abs(c.ay));if(!t100&&c.speed>27.8)t100=r.time;if(c.impact>.5){hits++;c.impact=0}}
+ console.log(id,r.player.lapTimes.map(x=>x.toFixed(2)).join(' '),'vmax',(vm*3.6)|0,'0-100',t100.toFixed(2),'g',(lat/9.81).toFixed(2),'hits',hits)}
+for(const lv of ['facil','normal','dificil']){const r=new Race(t,{player:'f458',rivals:7,level:lv});r.start();let hits=0,mx=0;for(let i=0;i<120*220&&!r.cars.every(c=>c.done);i++){r.step(1/120,{},true);for(const c of r.cars){if(c.impact>1.5)hits++;mx=Math.max(mx,c.impact);c.impact=0}}
+ console.log(lv,r.order.map(c=>c.place+c.id+(c.isPlayer?'*':'')+' '+c.finishTime.toFixed(1)+'/'+c.best.toFixed(1)).join(' | '),'hits',hits,'max',mx.toFixed(1))}
+// jugador con teclado simulado: gas a fondo, giro todo o nada
+{const r=new Race(t,{player:'c750',rivals:0});r.start();const d=r.player.driver;let hits=0;for(let i=0;i<120*200&&!r.player.done;i++){const q=d.update(1/120,r.cars,r.time);const s=Math.abs(q.steer)>.25?Math.sign(q.steer):0;r.step(1/120,{thr:q.thr>.4?1:0,brk:q.brk>.3?1:0,steer:s});if(r.player.impact>1){hits++;r.player.impact=0}}console.log('teclado',r.player.lapTimes.map(x=>x.toFixed(2)).join(' '),'hits',hits)}
