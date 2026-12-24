@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Intro de carrera con Cycles
+
+- **Por qué el video se veía menos real que los autos:** `render_sides.py` aplica la pintura buena solo en memoria. Los `.blend` de los autos guardan la básica, y esa fue la que llegó a la carrera. Además, la escena no tenía ninguna textura de imagen.
+- **Ruedas en Cycles:** con el desenfoque normal salían fuera de su sitio, porque giran más de media vuelta por cuadro. Se corrige con `obj.cycles.motion_steps = 5` en los pivotes y en las piezas de cada rueda. En un cuadro parado no se nota: hay que probar cuadros en movimiento.
+- **Luces que no se apagan:** los `.blend` guardados con Blender 5.3 y abiertos con 5.2 tienen los drivers de emisión en otra entrada (`Thin Film IOR`), porque la ruta va por número. Los haces sí responden.
+- **Tiempo en Apple M1, Full HD:** 46 a 71 s por cuadro con 48 muestras. La primera ejecución suma cerca de 2 min mientras se prepara la GPU.
+- **Recursos de Poly Haven, CC0:** *Zwartkops Start Sunset* de Dimitrios Savva y Jarod Guest, *Jacaranda Tree* de Rico Cilliers y Rob Tuytel, y *Asphalt Track* de Dimitrios Savva.
+
 ## 2026-12-23 · Claude Code · Intro de carrera
 
 - **Vista previa barata:** Workbench a 1280×720 con `use_persistent_data` y `render(animation=True)` tardó unos 0,13 s por cuadro. Cuadro a cuadro y con sombras eran 2,4 s. Permite revisar 30 s de movimiento en 2 min.

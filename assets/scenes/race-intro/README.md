@@ -24,6 +24,20 @@ Cuadros sueltos en Full HD con la luz de atardecer de `race_lighting.py`. El usu
 | ![Freno de aire](renders/air-brake.webp) Alerones como freno de aire | ![Mano a mano](renders/side-by-side.webp) Tres en paralelo |
 | ![Meta](renders/finish.webp) Cruce de meta | ![Final](renders/winner.webp) Plano final |
 
+## Prueba realista con Cycles
+
+![Salida con Cycles](renders/realism-start.webp)
+
+Un solo cuadro, pendiente de la aprobación del usuario. Conserva movimiento y cámaras. Cambia el motor, la pintura de los autos, el cielo, el asfalto, los árboles y los boxes. De día los autos van con las luces apagadas (pedido del usuario). [Vueltas y puntos débiles](iterations.md).
+
+Necesita en `$SPRINT_HEAVY/polyhaven/` (o `_out/polyhaven/`) los recursos CC0 que lista `race_realism.py`.
+
+```bash
+blender -b $RACE --python-exit-code 1 --python $R/render_still.py -- _out/still.png --frames 1 --samples 128
+```
+
+Tiempo en una Apple M1, Full HD: 46 a 71 s por cuadro en movimiento con 48 muestras, unas 12 h para los 720 cuadros. Con 128 muestras, unas 22 h (estimado).
+
 ## Reconstruir en otra computadora
 
 Hacen falta Blender 5.2, Python 3.9 o posterior y este repo. No se usa ningún `.blend` previo ni se descarga nada. Desde la raíz:
@@ -61,6 +75,8 @@ Están en `blender/`, en el orden en que los usa `rebuild.py`.
 | `camera_fixes.py` | Corrige las tomas 171-245 y 546-620 |
 | `race_lighting.py` | Sol y cielo de atardecer, brillo de las luces y calidad del render |
 | `preview_720p.py`, `render_final.py` | Vídeos de revisión y final |
+| `race_realism.py` | Acabado fotográfico para Cycles, en memoria; no lo usa `rebuild.py` |
+| `render_still.py` | Cuadros sueltos con ese acabado, con el tiempo de cada uno |
 
 La reconstrucción se comparó con la escena aprobada en ocho cuadros: las mismas 7121 piezas, con una diferencia máxima de 0,4 mm, y las mismas cámaras.
 
