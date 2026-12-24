@@ -20,6 +20,14 @@
 
 [Claren 750S](mclaren/750s-2023/README.md), basado en el McLaren 750S de 2023 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
+[![VYD Yangwang U9](byd/yangwang-u9-2024/renders/hero.webp)](byd/yangwang-u9-2024/README.md)
+
+[VYD Yangwang U9](byd/yangwang-u9-2024/README.md), basado en el Yangwang U9 de 2024 · Exterior editable.
+
+[![VYD Seal](byd/seal-2022/renders/hero.webp)](byd/seal-2022/README.md)
+
+[VYD Seal](byd/seal-2022/README.md), basado en el BYD Seal de 2022 · Exterior editable.
+
 ## Cómo añadir un auto
 
 Crea `assets/vehicles/<marca>/<modelo-año>/` en minúsculas con guiones. Si hay dos versiones del mismo año, incluye la variante en el nombre. Sigue la [guía de modelado](../../knowledge/vehicles.md) y añade una entrada al catálogo con su mejor render.
