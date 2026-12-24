@@ -4,16 +4,19 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Prueba realista de la intro con Cycles | Claude Code | `feat/race-intro` | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
 ## Siguientes pasos
 
-1. Usar el Mustang como referencia de calidad para el siguiente exterior.
-2. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
+1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
+2. Usar el Mustang como referencia de calidad para el siguiente exterior.
+3. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude Code | [Intro de carrera](../assets/scenes/race-intro/README.md) en `feat/race-intro`: 30 s con cinco autos, diez tomas, ruedas, alerones y gradas con público. Movimiento aprobado por el usuario. [Video final](../assets/scenes/race-intro/renders/race-intro-1080p.mp4) en Full HD. |
 | 2026-12-23 | Claude Code | [Claren 750S](../assets/vehicles/mclaren/750s-2023/README.md): variante del mismo generador con frente, faros, escape, panal, difusor y rines propios. |
 | 2026-12-23 | Claude Code | [Claren 720S](../assets/vehicles/mclaren/720s-2017/README.md): exterior encimado en cinco fotos reales, luces, escudo y placa con su nombre. |
 | 2026-12-23 | Claude Code | [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/README.md): exterior encimado en fotos reales, faros con LED por celdas, luces, escudo y placa con su nombre. Aprobado por el usuario. |

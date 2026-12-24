@@ -1,5 +1,22 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Intro de carrera con Cycles
+
+- **Por qué el video se veía menos real que los autos:** `render_sides.py` aplica la pintura buena solo en memoria. Los `.blend` de los autos guardan la básica, y esa fue la que llegó a la carrera. Además, la escena no tenía ninguna textura de imagen.
+- **Ruedas en Cycles:** con el desenfoque normal salían fuera de su sitio, porque giran más de media vuelta por cuadro. Se corrige con `obj.cycles.motion_steps = 5` en los pivotes y en las piezas de cada rueda. En un cuadro parado no se nota: hay que probar cuadros en movimiento.
+- **Luces que no se apagan:** los `.blend` guardados con Blender 5.3 y abiertos con 5.2 tienen los drivers de emisión en otra entrada (`Thin Film IOR`), porque la ruta va por número. Los haces sí responden.
+- **Tiempo en Apple M1, Full HD:** 46 a 71 s por cuadro con 48 muestras. La primera ejecución suma cerca de 2 min mientras se prepara la GPU.
+- **Recursos de Poly Haven, CC0:** *Zwartkops Start Sunset* de Dimitrios Savva y Jarod Guest, *Jacaranda Tree* de Rico Cilliers y Rob Tuytel, y *Asphalt Track* de Dimitrios Savva.
+
+## 2026-12-23 · Claude Code · Intro de carrera
+
+- **Vista previa barata:** Workbench a 1280×720 con `use_persistent_data` y `render(animation=True)` tardó unos 0,13 s por cuadro. Cuadro a cuadro y con sombras eran 2,4 s. Permite revisar 30 s de movimiento en 2 min.
+- **EEVEE es lento en esta escena:** 75 a 94 s por cuadro a 960×540 con 64 muestras en una Apple M1. Con 8 muestras a 720p, unos 10 s. Hay que medir y ajustar antes del render final.
+- **Ver el movimiento, no solo los cálculos:** las comprobaciones de colisión y cámara pasaban, pero la vista previa enseñó que el semáforo tapaba los autos en 603-606 y que el 750S salía cortado en la persecución.
+- **Luz de toda la recta:** los focos de estudio del auto solo iluminaban la parrilla. Un sol bajo, casi en la dirección de la pista para que las gradas no la tapen, y un cielo con nubes para los reflejos funcionan igual en todas las tomas. Los reflejos trazados de EEVEE no aportaron nada visible.
+- **Tiempo real en EEVEE:** con `use_persistent_data` y render de animación, un cuadro Full HD con 32 muestras tarda de 20 a 27 s. La cifra de 75 a 94 s incluía reconstruir la escena en cada cuadro.
+- **Ruedas y cortes:** el giro sale del avance real y descuenta el salto de cada corte. Si cambia la coreografía hay que recalcularlo.
+
 ## 2026-12-23 · Claude Code · Alerón activo de los Claren
 
 - **Piezas que se mueven:** `tools/blender/shared/active_wing.py` mueve ala, brazos y cilindros con una propiedad de la escena, igual que las luces. La geometría se modela en reposo y se cuelga de articulaciones.
