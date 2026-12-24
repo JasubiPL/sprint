@@ -4,6 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Juego web instalable y botones táctiles más chicos | Claude (chat) | `feat/web-race` | `web/`, `tools/web/` | En curso | 2026-12-23 |
 
 ## Siguientes pasos
 
