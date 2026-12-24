@@ -79,9 +79,9 @@ La versión 1.0.0 es la primera jugable, con una pista y autos en tierra. La ide
 
 El motor de esa versión sigue abierto. Consulta las [decisiones](knowledge/decisions.md) y los [avances](knowledge/progress.md).
 
-## Para colaborar
+## Derechos
 
-Lee [`AGENTS.md`](AGENTS.md) antes de empezar, seas persona o agente de IA. Para añadir un auto, sigue la [guía de modelado](knowledge/vehicles.md).
+**© 2026 JasubiPL. Todos los derechos reservados.** El código es público solo para consulta: no es de código abierto y no se puede copiar, modificar ni distribuir sin permiso por escrito. Los recursos de terceros conservan sus licencias. Consulta [`LICENSE`](LICENSE).
 
 ## Aviso
 
