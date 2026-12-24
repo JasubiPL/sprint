@@ -28,6 +28,14 @@ export function engineLoop(kind,rpm,load,secs=1.15){
   let m=0;for(const v of out)m+=v;m/=L;let e=0;for(let i=0;i<L;i++){out[i]-=m;e+=out[i]**2}e=Math.sqrt(e/L)||1;const dr=K.drive*(load?1:.6);let p=0;for(let i=0;i<L;i++){out[i]=Math.tanh(out[i]/e*.62*dr);p=Math.max(p,Math.abs(out[i]))}for(let i=0;i<L;i++)out[i]*=.8/p;
   return out}
 
+// Motor eléctrico: tonos limpios del rotor y del engranaje más un poco de rodadura. Los órdenes son múltiplos de .5 y el ciclo dura vueltas pares, para que el bucle cierre.
+export function electricLoop(rpm,load,secs=1.2){
+  const rev=60/rpm,N=Math.max(2,Math.round(secs/rev/2)*2),L=Math.round(N*rev*SR),o=new Float32Array(L),r=rng(((rpm*3+load*631)|0)+5);
+  const ord=[[1,.10],[4,.34],[6,.26],[8,.46],[12,.20],[16.5,.17],[24,.15],[36,.05]].filter(q=>q[0]*rpm/60<SR*.42).map(([k,g])=>[k,g*(load?1:k>10?.35:.7),r()*T]);
+  let n=0;for(let i=0;i<L;i++){const t=i/L*N,w=T*t/N;let s=0;for(const [k,g,p] of ord)s+=g*Math.sin(T*k*t+p+.35*Math.sin(w*2+k));o[i]=s*(1+.05*Math.sin(w*3))}
+  const nz=noiseLoop(L/SR,900,.5,9,.4);for(let i=0;i<L;i++)o[i]+=(nz[i]||0)*(load?.10:.06);
+  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<L;i++)o[i]*=.55/m;return o}
+
 export function noiseLoop(secs,f0,q,seed=5,lp=1){const L=secs*SR|0,o=new Float32Array(L),r=rng(seed),c=bp(f0,q);let a=0,b=0,x1=0,x2=0,l=0;for(let p=0;p<2;p++){const R=rng(seed);for(let i=0;i<L;i++){const s=R()*2-1,v=c[0]*(s-x2)-c[1]*a-c[2]*b;x2=x1;x1=s;b=a;a=v;l+=(v-l)*lp;o[i]=l}}let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<L;i++)o[i]*=.8/m;return o}
 
 export function squeal(){const L=SR*1.6|0,o=new Float32Array(L),r=rng(77);let p1=0,p2=0,n=0,n2=0;for(let k=0;k<2;k++)for(let i=0;i<L;i++){const w=T*i/L;n+=((r()*2-1)-n)*.02;n2+=((r()*2-1)-n2)*.5;const f=880+60*Math.sin(w*3)+40*Math.sin(w*7)+n*900;p1+=f/SR;p2+=f*1.503/SR;const s=2*(p1%1)-1,s2=Math.sin(T*p2);o[i]=(s*.34+s2*.3+n2*.55)*(.75+.25*Math.sin(w*11+Math.sin(w*5)))}

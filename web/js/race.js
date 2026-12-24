@@ -15,15 +15,15 @@ class Driver{ // piloto automático sobre la trazada
     // Rebase y espacio
     let want=0,slow=1;
     for(const o of cars){if(o===c)continue;const ds=mod(o.pr.s-c.pr.s+t.length/2,t.length)-t.length/2,dd=o.pr.d-c.pr.d;
-      if(ds>1&&ds<9+v*.55&&o.speed<v+2){const lane=o.pr.d,side=lane>0?-1:1;const goal=lane+side*3.1;if(Math.abs(dd)<2.6){want=goal-t.line.d[i];if(ds<6.2&&Math.abs(dd)<1.9)slow=Math.min(slow,clamp((o.speed-1)/Math.max(v,1),.4,1))}}
+      if(ds>1&&ds<9+v*.55&&o.speed<v+2){const lane=o.pr.d,side=lane>0?-1:1;const goal=lane+side*3.1;if(Math.abs(dd)<2.6&&this.v[(i+Math.round(v*.9/t.step))%n]>v*.86){want=goal-t.line.d[i];const cl=Math.max(0,v-o.speed);if(ds<6.4+cl*cl/12+cl*.25&&Math.abs(dd)<2.3)slow=Math.min(slow,clamp((o.speed-1+Math.max(0,ds-6.4))/Math.max(v,1),.3,1))}}
       else if(Math.abs(ds)<5.2&&Math.abs(dd)<3.1)want+=-Math.sign(dd||1)*1.6}
     this.offT=clamp(want,-9,9);this.off+=clamp(this.offT-this.off,-dt*3.4,dt*3.4);
-    const look=5+v*.36,j=Math.round(i+look/t.step)%n,p=t.P[j],wob=Math.sin(time*.7+this.wob)*.25*(1.05-this.skill)*6,d=clamp(t.line.d[j]+this.off+wob,-7,7);
+    const look=5+v*.36,j=Math.round(i+look/t.step)%n,p=t.P[j],wob=Math.sin(time*.7+this.wob)*.25*(1.05-this.skill)*6,go=clamp((c.progress-c.start0-110)/130,0,1),d=clamp((t.line.d[j]+this.off)*go+(c.lane+this.off)*(1-go)+wob*go,-7,7);
     const gx=p.x+p.ty*d-c.x,gy=p.y-p.tx*d-c.y,ang=mod(Math.atan2(gy,gx)-c.h+Math.PI,Math.PI*2)-Math.PI,L=c.spec.wheelbase;
     const dl=Math.atan(2*L*Math.sin(ang)/Math.hypot(gx,gy)*(1+.0016*v*v)),dm=Math.min(.56,Math.atan(L*c.spec.mu*G*1.12/Math.max(v,4)**2)+.075);
     this.inp.steer=clamp(dl/dm,-1,1);
-    const a=this.v[(i+Math.round(v*.10/t.step))%n]*scale*slow,offPen=1-Math.min(.12,Math.abs(this.off)*.012),vt=a*offPen,e=vt-v;
-    this.inp.thr=clamp(e*.55+.25,0,1);this.inp.brk=e<-1?clamp(-e*.22,0,1):0;if(this.inp.brk)this.inp.thr=0;
+    const a=this.v[(i+Math.round(v*.10/t.step))%n]*scale*slow,offPen=1-Math.min(.16,Math.abs(this.off)*.022),vt=a*offPen,e=vt-v;
+    this.inp.thr=clamp(e*.55+.25,0,1);this.inp.brk=e<-1?clamp(-e*.34,0,1):0;if(this.inp.brk)this.inp.thr=0;
     this.stuck=v<1.5?this.stuck+dt:0;if(this.stuck>2.5){c.reset(c.pr.s,clamp(t.line.d[i],-6,6));c.vx=8;this.stuck=0}
     return this.inp;
   }
@@ -32,7 +32,9 @@ class Driver{ // piloto automático sobre la trazada
 export class Race{
   constructor(track,{player='f458',rivals=4,level='normal',laps=4,assists=true,color}={}){
     this.track=track;this.laps=laps;this.level=LEVELS[level];this.time=0;this.state='grid';this.cars=[];this.finished=0;
-    const ids=Object.keys(CARS).filter(k=>k!==player),order=[];for(let i=0;i<rivals;i++)order.push(ids[i%ids.length]);
+    const ids=Object.keys(CARS).filter(k=>k!==player).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+    // Rivales al azar, sin repetir mientras alcancen; en la parrilla conservan el orden de CARS.
+    const all=Object.keys(CARS),order=Array.from({length:rivals},(_,i)=>ids[i%ids.length]).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
     const pos=Math.floor(rivals*.75);                       // el jugador sale atrás
     order.splice(pos,0,player);
     order.forEach((id,k)=>{
@@ -44,7 +46,7 @@ export class Race{
     this.order=[...this.cars];
   }
   gridSlot(k){return{s:this.track.startS-1-k*7.5-2.4,d:(k%2?3:-3)}}
-  place(c,k){const g=this.gridSlot(k);c.reset(g.s,g.d);c.prevS=g.s;c.progress=g.s-this.track.finishS}
+  place(c,k){const g=this.gridSlot(k);c.reset(g.s,g.d);c.prevS=g.s;c.progress=c.start0=g.s-this.track.finishS;c.lane=g.d}
   start(){this.state='race';this.time=0;for(const c of this.cars)c.lapStart=0}
   step(dt,input,auto=false){
     const hold=this.state==='grid';if(!hold)this.time+=dt;
