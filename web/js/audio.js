@@ -1,4 +1,4 @@
-import {SR,engineLoop,noiseLoop,squeal,crowd,impact,pop,blowoff,reverbIR} from './synth.js';
+import {SR,engineLoop,electricLoop,noiseLoop,squeal,crowd,impact,pop,blowoff,reverbIR} from './synth.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,pause=()=>new Promise(r=>setTimeout(r));
 const BANDS=[950,2100,3500,5000,6600,8300];
 
@@ -7,6 +7,7 @@ export class Audio{
   async #synth(){ // se prepara durante la carga, antes de tener permiso para sonar
     const R=this.raw;let t=performance.now();const put=async(k,f)=>{R[k]=f();if(performance.now()-t>14){await pause();t=performance.now()}};
     for(const k of['cross','flat','flatT','flatT2'])for(const b of BANDS)for(const l of[1,0])await put(`${k}-${b}-${l}`,()=>engineLoop(k,b,l));
+    for(const b of BANDS)for(const l of[1,0])await put(`electric-${b}-${l}`,()=>electricLoop(b,l));
     await put('squeal',squeal);await put('wind',()=>noiseLoop(3,420,.35,5,.35));await put('road',()=>noiseLoop(2,140,.6,8,.5));await put('scrape',()=>noiseLoop(1.5,2100,.8,14));
     await put('murmur',()=>crowd(false));await put('cheer',()=>crowd(true));await put('impact',impact);await put('pop',pop);await put('bov',blowoff);await put('ir',reverbIR)}
   async start(){
@@ -27,18 +28,18 @@ export class Audio{
   setCars(cars){if(!this.loops)return;this.clearCars();const c=this.ctx;
     for(const b of cars){const K=b.spec.engine,pl=b.isPlayer,bus=c.createGain(),lp=c.createBiquadFilter(),pn=c.createStereoPanner?.();bus.gain.value=0;lp.type='lowpass';lp.frequency.value=9000;bus.connect(lp);if(pn){lp.connect(pn);pn.connect(this.out);pn.connect(this.wet)}else{lp.connect(this.out);lp.connect(this.wet)}
       const bands=pl?BANDS:BANDS.filter((_,i)=>i%2),L=[];for(const r of bands)for(const l of pl?[1,0]:[1])L.push({...this.#loop(this.buf[`${K}-${r}-${l}`],bus,false),r,l});
-      let w=null,wg=null;if(pl&&K!='flat'){w=c.createOscillator();w.type=K=='cross'?'sawtooth':'triangle';wg=c.createGain();wg.gain.value=0;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;w.connect(f).connect(wg).connect(bus);w.start()}
+      let w=null,wg=null;if(pl&&K!='flat'&&K!='electric'){w=c.createOscillator();w.type=K=='cross'?'sawtooth':'triangle';wg=c.createGain();wg.gain.value=0;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;w.connect(f).connect(wg).connect(bus);w.start()}
       this.cars.push({b,bus,lp,pn,L,w,wg,bands,thr:0,boost:0,dist:0,rate:1})}}
   // cam: {x,z,rx,rz} posición y vector derecho; stands: gradas; cheer: 0..1
   update(dt,race,cam,stands,o){
     if(!this.loops)return;const t=this.ctx.currentTime,set=(p,v,k=.05)=>p.setTargetAtTime(v,t,k);
     for(const e of this.cars){const b=e.b,dx=b.x-cam.x,dz=-b.y-cam.z,d=Math.hypot(dx,dz),rel=dt>0?clamp((d-e.dist)/dt,-90,90):0;e.dist=d;const dop=b.isPlayer?1:340/(340+rel);e.rate+=(dop-e.rate)*Math.min(1,dt*7);
-      const rpm=Math.max(b.rpm,800),q=e.bands;let i=0;while(i<q.length-2&&rpm>q[i+1])i++;const x=clamp((rpm-q[i])/(q[i+1]-q[i]),0,1);e.thr+=((b.shiftT>0?.15:b.thr)-e.thr)*Math.min(1,dt*14);const on=b.isPlayer?.12+.88*e.thr:1;
+      const ev=b.spec.ev,rpm=Math.max(b.rpm,ev?280:800),q=e.bands;let i=0;while(i<q.length-2&&rpm>q[i+1])i++;const x=clamp((rpm-q[i])/(q[i+1]-q[i]),0,1);e.thr+=((b.shiftT>0?.15:b.thr)-e.thr)*Math.min(1,dt*14);const on=b.isPlayer?.12+.88*e.thr:1;
       for(const l of e.L){const k=q.indexOf(l.r),w=k==i?Math.cos(x*Math.PI/2):k==i+1?Math.sin(x*Math.PI/2):0,a=b.isPlayer?(l.l?Math.sqrt(on):Math.sqrt(1-on)*.75):.45+.55*e.thr;set(l.g.gain,w*a,.025);if(w>0)set(l.s.playbackRate,clamp(rpm/l.r,.3,3)*e.rate,.02)}
-      const lim=b.limiter&&b.thr>.5?.55+.45*Math.sin(t*140):1,near=b.isPlayer?(o.outside?.55*Math.min(1,9/d):.50):.62/(1+Math.pow(d/8.5,1.45));set(e.bus.gain,near*(.62+.38*rpm/b.spec.redline)*lim*(o.mute??1),.04);
+      const lim=b.limiter&&b.thr>.5?.55+.45*Math.sin(t*140):1,near=b.isPlayer?(o.outside?.55*Math.min(1,9/d):.50):.62/(1+Math.pow(d/8.5,1.45));set(e.bus.gain,near*(ev?.8*Math.min(1,b.rpm/b.spec.redline*2.2):.62+.38*rpm/b.spec.redline)*lim*(o.mute??1),.04);
       set(e.lp.frequency,b.isPlayer?2600+e.thr*9000+rpm*.5:clamp(15000/(1+d/28),500,15000),.05);if(e.pn&&d>.1)set(e.pn.pan,b.isPlayer?0:clamp((dx*cam.rx+dz*cam.rz)/Math.max(d,6),-1,1)*.85,.05);
       if(e.w){const s=b.spec.engine=='cross';set(e.w.frequency,s?rpm/60*13:2400+b.boost*5200+rpm*.35,.05);set(e.wg.gain,s?.05*b.thr*rpm/b.spec.redline:.016*b.boost,.05)}
-      if(b.isPlayer){if(b.boost<e.boost-.0&&e.boost>.62&&b.thr<.2&&!e.vent&&b.spec.engine.startsWith('flatT')){this.shot('bov',.20,.95+Math.random()*.15);e.vent=1}if(b.thr>.6)e.vent=0;if(b.thr<.1&&rpm>b.spec.redline*.52&&b.speed>12&&Math.random()<dt*(b.spec.engine=='cross'?9:6))this.shot('pop',.10+Math.random()*.16,.7+Math.random()*.6);e.boost=b.boost}}
+      if(b.isPlayer){if(b.boost<e.boost-.0&&e.boost>.62&&b.thr<.2&&!e.vent&&b.spec.engine.startsWith('flatT')){this.shot('bov',.20,.95+Math.random()*.15);e.vent=1}if(b.thr>.6)e.vent=0;if(!ev&&b.thr<.1&&rpm>b.spec.redline*.52&&b.speed>12&&Math.random()<dt*(b.spec.engine=='cross'?9:6))this.shot('pop',.10+Math.random()*.16,.7+Math.random()*.6);e.boost=b.boost}}
     const p=race?.player,L=this.loops,m=o.mute??1;if(p){const v=p.speed,sl=clamp((Math.max(p.slipR,p.slipF*.8)-.085)/.14,0,1)*clamp(v/9,0,1);const sq=Math.max(sl,p.spin>.15?.5:0,p.lock&&v>4?.8:0);
       set(L.squeal.g.gain,sq*.17*m);set(L.squeal.s.playbackRate,.82+sq*.22+clamp(v/120,0,.25));set(L.wind.g.gain,clamp(v/80,0,1)**2*.34*m);set(L.wind.s.playbackRate,.7+v/85);set(L.road.g.gain,(clamp(v/60,0,1)*.10+(p.surface==1?.55:p.surface==2?.22:0)*clamp(v/15,0,1))*m);set(L.road.s.playbackRate,p.surface==1?.7+v/55:.9+v/90);set(L.scrape.g.gain,p.scrape*.30*clamp(v/12,0,1)*m,.02)}
     let g=0,pan=0;for(const s of stands){const dx=s.x-cam.x,dz=-s.y-cam.z,d=Math.max(0,Math.hypot(Math.max(0,Math.abs(dx)-s.w/2),dz)-8),k=1/(1+(d/26)**1.7);g+=k;pan+=k*clamp((dx*cam.rx+dz*cam.rz)/Math.max(12,Math.hypot(dx,dz)),-1,1)}g=clamp(g,0,1.6);if(g)pan=clamp(pan/g,-1,1)*.6;

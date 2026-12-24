@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-23 · Claude Code · Cifras reales y autos eléctricos en el juego web
+
+- **Cifras:** con la potencia y el peso publicados, la física ya quedaba cerca de los tiempos reales. Solo hubo que ajustar por auto la tracción al arrancar (`trac`), la forma del par (`pull`) y la resistencia del aire (`drag`). `tools/web/bench.mjs` detecta si un cambio de física los desvía.
+- **Agarre de salida aparte del de curva:** subir el agarre general para cumplir el 0 a 100 aceleraba también las curvas. `trac` solo cuenta al empujar.
+- **Choques al arrancar:** con arranques tan distintos, los rivales se cruzaban hacia la trazada ideal y chocaban. Conservan su carril los primeros 110 m, frenan según la velocidad con que se acercan y no rebasan al entrar a una curva. Los golpes fuertes por carrera bajaron de 7.5 a 1.1 en nivel normal con ocho autos. En difícil siguen en 4.4, contra 1.7 de la versión anterior.
+- **Rivales:** se tomaban siempre los primeros autos de la lista y los nuevos casi no aparecían. Ahora se eligen al azar.
+- **Caché al probar:** `python3 -m http.server` no manda `Cache-Control` y Chrome puede mezclar HTML viejo con código nuevo. Prueba con `no-store` o con un perfil limpio. En producción no pasa.
+
 ## 2026-12-23 · Claude Code · VYD Yangwang U9 y VYD Seal
 
 - **Carrocería por líneas medidas:** `assets/vehicles/byd/shared/loft.py` hace pasar la superficie por líneas reales del auto (hombro, cintura, techo). Corregir una zona es mover un punto, sin tocar el resto.

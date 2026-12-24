@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Sprint</title>
-<meta name="claude:search" content="Juego de carreras en 3D para navegador, llamado Sprint. Se elige uno de cinco autos deportivos y se corren cuatro vueltas contra rivales en un circuito con gradas llenas al atardecer. Se juega con teclado, control o pantalla táctil. Racing game, simulador arcade, WebGPU.">
+<meta name="claude:search" content="Juego de carreras en 3D para navegador, llamado Sprint. Se elige uno de siete autos y se corren cuatro vueltas contra rivales en un circuito con gradas llenas al atardecer. Se juega con teclado, control o pantalla táctil. Racing game, simulador arcade, WebGPU.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121318">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
@@ -47,11 +47,11 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .row{display:flex;gap:8px;align-items:center}
 .arrow{width:52px;height:48px;background:var(--pap);color:var(--ink);display:grid;place-items:center}.arrow svg{width:22px}.arrow:hover{background:var(--yel)}
 .sw{width:44px;height:44px;padding:7px}.sw i{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(246,243,236,.45)}.sw[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--pap)}
-.stat{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;margin:5px 0;font-size:16px}.stat b{height:9px;background:rgba(246,243,236,.22);display:block}.stat b i{display:block;height:100%;background:var(--pap);transition:width .35s}
+.stat em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.stat{display:grid;grid-template-columns:78px 1fr 76px;gap:10px;align-items:center;margin:5px 0;font-size:16px}.stat b{height:9px;background:rgba(246,243,236,.22);display:block}.stat b i{display:block;height:100%;background:var(--pap);transition:width .35s}
 #go{background:var(--red);font-size:clamp(34px,4.4vw,62px);padding:.2em .62em .24em;clip-path:polygon(.36em 0,100% 0,calc(100% - .36em) 100%,0 100%)}#go:hover{background:#f02a30}#go:disabled{opacity:.55}
 #keys{font-size:14px;font-weight:500;color:var(--dim);margin-top:8px;text-align:right}
-@media(max-width:820px){#pick{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}#pick .st{grid-column:1;grid-row:2}#pick .id{grid-column:1/-1}#keys{display:none}.stat{margin:2px 0;grid-template-columns:78px 1fr}#cnote{margin:4px 0 8px}}
-@media(max-height:460px){#cnote,#menu .stat:nth-child(n+4){display:none}#cname{font-size:44px}#menu{padding:10px 14px}#pick{grid-template-columns:1.2fr .8fr auto}#pick .id,#pick .st{grid-column:auto;grid-row:auto}.opt{padding:4px 10px}}
+@media(max-width:820px){#pick{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}#pick .st{grid-column:1;grid-row:2}#pick .id{grid-column:1/-1}#keys{display:none}.stat{margin:2px 0;grid-template-columns:66px 1fr 72px}#cnote{margin:4px 0 8px}}
+@media(max-height:460px){#cnote{display:none}#cname{font-size:44px}#menu{padding:10px 14px}#pick{grid-template-columns:1.2fr .8fr auto}#pick .id,#pick .st{grid-column:auto;grid-row:auto}.opt{padding:4px 10px}}
 </style>
 <div id="menu" class="layer hide">
   <header><div class="logo big">Sprint</div><div class="opts">

@@ -16,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-23 | Claude Code | [Juego web](../web/README.md) v1.1.0: VYD Yangwang U9 y VYD Seal jugables, y potencia, peso, velocidad máxima y 0 a 100 [reales](../web/README.md#cifras-reales) en los siete autos. |
 | 2026-12-23 | Claude Code | [VYD Yangwang U9](../assets/vehicles/byd/yangwang-u9-2024/README.md) y [VYD Seal](../assets/vehicles/byd/seal-2022/README.md): exteriores encimados en fotos reales, luces, escudo y placa con su nombre. Aprobados por el usuario. |
 | 2026-12-23 | Claude Code | Autos, intro y juego web unidos en `main`, README nuevo y versión v1.0.0, jugable en [sprint.jasubip.com](https://sprint.jasubip.com). |
 | 2026-12-23 | Claude (chat) | [Juego web](../web/README.md): aplicación instalable, pantalla completa desde el menú y botones táctiles 22 % más chicos con ajuste de tamaño. |

@@ -3,14 +3,18 @@
 import {WALL} from './track.js';
 const G=9.81, clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 
-// Valores de juego inspirados en el carácter de cada auto; no son fichas oficiales.
+// Potencia, peso, velocidad máxima y 0 a 100 son datos publicados (fuentes en web/README.md). `pull`, `trac` y `drag`
+// están calibrados para que el auto los cumpla en recta; agarre, carga y marchas son valores de juego.
 export const CARS={
-  mustang:{id:'mustang',name:'MUST DH 2026',kind:'V8 5.2 supercargado',color:'#0b3f9c',mass:1800,power:560,redline:7500,idle:850,mu:1.29,aero:1.15,drag:.44,engine:'cross',wheelbase:2.7178,front:.53,len:4.84,wid:1.94,torque:.86,gears:[3.1,2.12,1.58,1.22,.96,.76],top:81,note:'Empuja desde abajo y se deja cruzar. Pesa más en las curvas.'},
-  f458:{id:'f458',name:'Ferri 458 Italia',kind:'V8 4.5 atmosférico',color:'#a80b10',mass:1485,power:425,redline:9000,idle:950,mu:1.34,aero:1.05,drag:.40,engine:'flat',wheelbase:2.65,front:.43,len:4.527,wid:1.937,torque:.66,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],top:83,note:'Gira a 9,000 rpm. Ligero, preciso y muy noble.'},
-  f488:{id:'f488',name:'Ferri 488 GTB',kind:'V8 3.9 biturbo',color:'#a80b10',mass:1475,power:485,redline:8000,idle:900,mu:1.35,aero:1.25,drag:.42,engine:'flatT',wheelbase:2.65,front:.43,len:4.568,wid:1.952,torque:.80,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],top:85,note:'Equilibrado: salida fuerte y mucho agarre.'},
-  c720:{id:'c720',name:'Claren 720S',kind:'V8 4.0 biturbo',color:'#d6d9de',mass:1420,power:515,redline:8200,idle:900,mu:1.36,aero:1.3,drag:.40,engine:'flatT2',wheelbase:2.67,front:.42,len:4.543,wid:1.93,torque:.74,gears:[3.98,2.61,1.91,1.48,1.16,.91,.69],top:88,wing:1,note:'Alerón activo que frena contigo. Rapidísimo en recta.'},
-  c750:{id:'c750',name:'Claren 750S',kind:'V8 4.0 biturbo',color:'#f2620f',mass:1389,power:535,redline:8500,idle:900,mu:1.37,aero:1.4,drag:.42,engine:'flatT2',wheelbase:2.67,front:.42,len:4.569,wid:1.93,torque:.76,gears:[3.98,2.61,1.95,1.53,1.21,.96,.74],top:87,wing:1,note:'El más ligero y el ganador de la intro. Exige manos.'}
+  mustang:{id:'mustang',name:'MUST DH 2026',kind:'V8 5.2 supercargado',color:'#0b3f9c',mass:1859,power:593,hp:806,kmh:290,t100:3.2,redline:7500,idle:850,mu:1.29,aero:1.15,drag:0.653,trac:1.39,pull:0.86,engine:'cross',wheelbase:2.7178,front:.53,len:4.84,wid:1.94,gears:[3.1,2.12,1.58,1.22,.96,.76],note:'Empuja desde abajo y se deja cruzar. Pesa más en las curvas.'},
+  f458:{id:'f458',name:'Ferri 458 Italia',kind:'V8 4.5 atmosférico',color:'#a80b10',mass:1485,power:419,hp:570,kmh:325,t100:3.4,redline:9000,idle:950,mu:1.34,aero:1.05,drag:0.4,trac:1.09,pull:0.66,engine:'flat',wheelbase:2.65,front:.43,len:4.527,wid:1.937,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],note:'Gira a 9,000 rpm. Ligero, preciso y muy noble.'},
+  f488:{id:'f488',name:'Ferri 488 GTB',kind:'V8 3.9 biturbo',color:'#a80b10',mass:1475,power:493,hp:670,kmh:330,t100:3.0,t200:8.3,redline:8000,idle:900,mu:1.35,aero:1.25,drag:0.517,trac:1.2,pull:0.753,engine:'flatT',wheelbase:2.65,front:.43,len:4.568,wid:1.952,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],note:'Equilibrado: salida fuerte y mucho agarre.'},
+  c720:{id:'c720',name:'Claren 720S',kind:'V8 4.0 biturbo',color:'#d6d9de',mass:1419,power:530,hp:720,kmh:341,t100:2.9,t200:7.8,redline:8200,idle:900,mu:1.36,aero:1.3,drag:0.354,trac:1.238,pull:0.74,engine:'flatT2',wheelbase:2.67,front:.42,len:4.543,wid:1.93,gears:[3.98,2.61,1.91,1.48,1.16,.91,.69],wing:1,note:'Alerón activo que frena contigo. Rapidísimo en recta.'},
+  c750:{id:'c750',name:'Claren 750S',kind:'V8 4.0 biturbo',color:'#f2620f',mass:1389,power:552,hp:750,kmh:332,t100:2.8,t200:7.2,redline:8500,idle:900,mu:1.37,aero:1.4,drag:0.352,trac:1.265,pull:0.769,engine:'flatT2',wheelbase:2.67,front:.42,len:4.569,wid:1.93,gears:[3.98,2.61,1.95,1.53,1.21,.96,.74],wing:1,note:'El más ligero y el ganador de la intro. Exige manos.'},
+  u9:{id:'u9',name:'VYD Yangwang U9',kind:'Eléctrico, cuatro motores',color:'#7d8db4',mass:2475,power:960,hp:1306,kmh:309,t100:2.36,redline:16000,idle:0,mu:1.35,aero:1.35,drag:0.759,trac:1.3,pull:3.095,engine:'electric',ev:1,awd:.45,wheelbase:2.90,front:.50,len:4.966,wid:2.029,gears:[1],note:'El que mejor arranca. Frena antes: pesa casi 2.5 toneladas.'},
+  seal:{id:'seal',name:'VYD Seal',kind:'Eléctrico, dos motores',color:'#9db9cb',mass:2185,power:390,hp:530,kmh:180,t100:3.8,redline:15500,idle:0,mu:1.34,aero:.95,drag:0.36,trac:1.1,pull:2.228,engine:'electric',ev:1,awd:.40,wheelbase:2.92,front:.50,len:4.80,wid:1.875,gears:[1],note:'Sedán de calle entre superdeportivos. Arranca fuerte y llega a 180 km/h.'}
 };
+for(const c of Object.values(CARS))c.top=c.kmh/3.6;
 
 export class CarBody{
   constructor(spec,track){
@@ -27,7 +31,8 @@ export class CarBody{
   }
   get speed(){return Math.hypot(this.vx,this.vy)}
   // Fuerza de motor normalizada según régimen
-  torqueAt(rpm){const q=clamp(rpm/this.spec.redline,0,1.02),t=this.spec.torque;
+  torqueAt(rpm){const q=clamp(rpm/this.spec.redline,0,1.02),t=this.spec.pull;
+    if(this.spec.ev)return Math.min(t,.9/Math.max(q,.01)); // eléctrico: par constante y luego potencia constante
     const shape=q<.35?lerp(t*.72,t+.06,q/.35):q<.72?lerp(t+.06,1,(q-.35)/.37):lerp(1,.87,(q-.72)/.3);return shape}
   step(dt,inp){
     const S=this.spec,m=S.mass,as=this.assist;let {vx,vy,r}=this;
@@ -61,26 +66,31 @@ export class CarBody{
     }
     const launch=S.idle+(S.redline*.62-S.idle)*thr,slipRpm=this.spin*1400;
     let rpmT=Math.max(wheelRpm+slipRpm,v<14&&this.gear<2?launch*(1-v/16):0,S.idle);
-    if(inp.hold)rpmT=S.idle+(S.redline*.72-S.idle)*thr;
+    if(S.ev)rpmT=inp.hold?0:wheelRpm+slipRpm;
+    else if(inp.hold)rpmT=S.idle+(S.redline*.72-S.idle)*thr;
     this.limiter=Math.max(0,this.limiter-dt);if(rpmT>S.redline){rpmT=S.redline;this.limiter=.05}
     this.rpm+=(rpmT-this.rpm)*Math.min(1,dt*(this.shiftT>0?22:16));
     this.boost+=((thr>.5?1:0)*clamp(this.rpm/S.redline*1.4,0,1)-this.boost)*Math.min(1,dt*(thr>.5?4:9));
     const Tmax=S.power*1000*this.powerScale/(S.redline*.9*Math.PI/30);
     let Fd=this.shiftT>0||(this.limiter&&thr>.5&&wheelRpm>S.redline)?0:thr*Tmax*this.torqueAt(this.rpm)*ratio()/this.R*.9;
     if(this.rev)Fd=vx<-9?0:-Fd*.55;
+    // Tracción total: una parte del empuje va adelante.
+    const FdF=S.awd?clamp(Fd*S.awd,-grip*Ff*.8*S.trac,grip*Ff*.8*S.trac):0;if(S.awd)Fd*=1-S.awd;
     const eb=thr<.05&&v>4&&!this.rev?m*.55*(this.rpm/S.redline):0;
     // Frenos
-    const capF=grip*Ff,capR=grip*Fr,B=brk*m*G*1.55,sg=Math.sign(vx)||0;
+    // `trac`: agarre extra solo para empujar, el de una llanta cargada y caliente al arrancar.
+    const capF=grip*Ff,capR=grip*Fr,capD=capR*S.trac,B=brk*m*G*1.55,sg=Math.sign(vx)||0;
     let FxF=-sg*B*.62,FxR=-sg*(B*.38+eb)+Fd;this.lock=0;this.spin=0;
     if(as.abs){FxF=clamp(FxF,-capF*.93,capF*.93)}else if(Math.abs(FxF)>capF){this.lock=1;FxF=Math.sign(FxF)*capF*.82}
+    if(FdF)FxF=clamp(FxF+FdF,-capF*.93,capF*.93*S.trac);
     let rearLat=1;
     if(inp.hb&&v>2){FxR=-sg*capR*.55;rearLat=.42;this.spin=0;this.lock=.8}
-    else if(Fd!==0&&Math.abs(FxR)>capR*(as.tc?.86:1)){if(as.tc){const ex=Math.abs(FxR)/capR;FxR=Math.sign(FxR)*capR*.86;if(v<12)this.spin=clamp((ex-1)*.35,0,.35)}else{this.spin=clamp((Math.abs(FxR)/capR-1)*2,0,1.4);FxR=Math.sign(FxR)*capR*.84;rearLat=lerp(.8,.45,Math.min(1,this.spin))}}
-    else FxR=clamp(FxR,-capR*.9,capR*.95);
+    else if(Fd!==0&&Math.abs(FxR)>capD*(as.tc?.86:1)){if(as.tc){const ex=Math.abs(FxR)/capD;FxR=Math.sign(FxR)*capD*.86;if(v<12)this.spin=clamp((ex-1)*.35,0,.35)}else{this.spin=clamp((Math.abs(FxR)/capD-1)*2,0,1.4);FxR=Math.sign(FxR)*capD*.84;rearLat=lerp(.8,.45,Math.min(1,this.spin))}}
+    else FxR=clamp(FxR,-capR*.9,Fd>0?capD:capR*.95);
     // Llantas: fuerza lateral con pico y caída, dentro de la elipse de agarre
     const den=Math.max(Math.abs(vx),3),af=Math.atan2(vy+this.a*r,den)-dl*(sg||1),ar=Math.atan2(vy-this.b*r,den);
     const C=1.45,Bf=13.5,Br=15,el=(cap,fx)=>Math.sqrt(Math.max(.12,1-(fx/cap)**2));
-    const FyF=-capF*el(capF,FxF)*Math.sin(C*Math.atan(Bf*af)),FyR=-capR*1.035*el(capR,FxR)*rearLat*Math.sin(C*Math.atan(Br*ar));
+    const FyF=-capF*el(FxF>0?capF*S.trac:capF,FxF)*Math.sin(C*Math.atan(Bf*af)),FyR=-capR*1.035*el(FxR>0?capD:capR,FxR)*rearLat*Math.sin(C*Math.atan(Br*ar));
     this.slipF=Math.abs(af);this.slipR=Math.abs(ar);
     const cd=Math.cos(dl),sd=Math.sin(dl),dragF=S.drag*(1-.35*this.draft)*(1+this.wingPos*.5)*v*vx+(v>.2?sg*m*G*.012:0);
     const Fx=FxF*cd-FyF*sd+FxR-dragF,Fy=FyF*cd+FxF*sd+FyR;

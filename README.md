@@ -17,7 +17,8 @@ Gratis, sin descargas ni registro · Computadora y celular
 ## Qué trae
 
 - **Carreras de 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
-- **Cinco autos** con peso, potencia, agarre y sonido propios.
+- **Siete autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
+- **Sonido propio** para cada tipo de motor.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción y estabilidad.
 - **Teclado, control o pantalla táctil**, con botones y sensibilidad ajustables en celular.
 - **Instalable** como aplicación. Después de la primera carga abre sin internet.
@@ -41,7 +42,8 @@ Gratis, sin descargas ni registro · Computadora y celular
 | --- | --- |
 | [![MUST DH 2026](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/hero.webp)](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) **MUST DH 2026** | [![Ferri 458 Italia](assets/vehicles/ferrari/458-italia-2010/renders/hero.webp)](assets/vehicles/ferrari/458-italia-2010/README.md) **Ferri 458 Italia** |
 | [![Ferri 488 GTB](assets/vehicles/ferrari/488-gtb-2015/renders/hero.webp)](assets/vehicles/ferrari/488-gtb-2015/README.md) **Ferri 488 GTB** | [![Claren 720S](assets/vehicles/mclaren/720s-2017/renders/hero.webp)](assets/vehicles/mclaren/720s-2017/README.md) **Claren 720S** |
-| [![Claren 750S](assets/vehicles/mclaren/750s-2023/renders/hero.webp)](assets/vehicles/mclaren/750s-2023/README.md) **Claren 750S** | Cada auto se genera por código en Blender a partir de medidas y fotos. Haz clic en uno para ver su galería, sus fuentes y cómo reproducirlo. |
+| [![Claren 750S](assets/vehicles/mclaren/750s-2023/renders/hero.webp)](assets/vehicles/mclaren/750s-2023/README.md) **Claren 750S** | [![VYD Yangwang U9](assets/vehicles/byd/yangwang-u9-2024/renders/hero.webp)](assets/vehicles/byd/yangwang-u9-2024/README.md) **VYD Yangwang U9** |
+| [![VYD Seal](assets/vehicles/byd/seal-2022/renders/hero.webp)](assets/vehicles/byd/seal-2022/README.md) **VYD Seal** | Cada auto se genera por código en Blender a partir de medidas y fotos. Haz clic en uno para ver su galería, sus fuentes y cómo reproducirlo. |
 
 ## La intro
 
@@ -75,7 +77,7 @@ Los detalles y la publicación en Vercel están en la [guía del juego web](web/
 
 ## Hacia dónde va
 
-La versión 1.0.0 es la primera jugable, con una pista y autos en tierra. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
+Las versiones 1.x son la carrera web: una pista y autos en tierra. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
 
 El motor de esa versión sigue abierto. Consulta las [decisiones](knowledge/decisions.md) y los [avances](knowledge/progress.md).
 
@@ -85,4 +87,4 @@ El motor de esa versión sigue abierto. Consulta las [decisiones](knowledge/deci
 
 ## Aviso
 
-Proyecto independiente, sin relación con los fabricantes ni con los juegos mencionados. Los autos se inspiran en modelos reales, y sus datos de juego no son fichas oficiales.
+Proyecto independiente, sin relación con los fabricantes ni con los juegos mencionados. Los autos se inspiran en modelos reales. Sus cifras vienen de [fuentes públicas](web/README.md#cifras-reales) y no son fichas oficiales.

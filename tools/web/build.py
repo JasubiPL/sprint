@@ -27,6 +27,8 @@ CARS = {
     "f488": ("ferrari/488-gtb-2015", "Ferrari-488-GTB-2015.blend", "Ferri_488_GTB"),
     "c720": ("mclaren/720s-2017", "McLaren-720S-2017.blend", "Claren_720S"),
     "c750": ("mclaren/750s-2023", "McLaren-750S-2023.blend", "Claren_750S"),
+    "u9": ("byd/yangwang-u9-2024", "Yangwang-U9-2024.blend", "VYD_Yangwang_U9"),
+    "seal": ("byd/seal-2022", "Seal-2022.blend", "VYD_Seal"),
 }
 # nivel: (sufijo, error maximo en mm, rayos de oclusion)
 LEVELS = {"high": ("hi", 1.1, 128), "medium": ("md", 4.5, 96), "low": ("lo", 14, 64)}
