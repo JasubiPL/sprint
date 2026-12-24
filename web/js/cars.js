@@ -60,20 +60,22 @@ export class CarModel{
     const b=this.blurMat=new THREE.MeshStandardNodeMaterial({transparent:true,depthWrite:false,metalness:.7,roughness:.45});const r=uv().sub(.5).length().mul(2);b.colorNode=mix(vec3(.02),vec3(.075),smoothstep(.25,.3,r).mul(float(1).sub(smoothstep(.3,.95,r).mul(.6)))).add(vec3(.12).mul(smoothstep(.93,.96,r)));b.opacityNode=this.uBlur.mul(.78)}
   setColor(c){this.col.value.copy(lin(c))}
   setEnv(tex){this.paint.envMap=tex;this.paint.needsUpdate=true}
+  // hace visible todo lo que aparece más tarde, para compilarlo antes de correr
+  warm(){this.show(this.cur);for(const G of Object.values(this.lods))for(const w of Object.values(G.userData.wheels))w.disc.visible=true}
   add(lod,data){
-    const G=new THREE.Group(),W={},cast=this.shadow,mk=(geo,par)=>{for(const c in geo){const m=c=='paint'?this.paint:c=='light'?this.light:shared[c],q=new THREE.Mesh(geo[c],m);q.castShadow=cast&&c!='lens'&&c!='light';q.receiveShadow=c!='lens';if(c=='lens')q.renderOrder=3;par.add(q)}};
+    const G=new THREE.Group(),W={},cast=this.shadow,mk=(geo,par,all)=>{for(const c in geo){const m=c=='paint'?this.paint:c=='light'?this.light:shared[c],q=new THREE.Mesh(geo[c],m);q.castShadow=cast&&(all?c=='trim':c=='paint'||c=='glass');q.receiveShadow=c!='lens';if(c=='lens')q.renderOrder=3;par.add(q)}};
     this.wingData=data.extras.wing||{};
     for(const n in data.nodes){const d=data.nodes[n],k=n.slice(-2);
       if(/^(wheel|caliper)_/.test(n)){const w=W[k]??={steer:new THREE.Group(),spin:new THREE.Group()};if(!w.steer.parent){w.steer.position.copy(d.pos);w.steer.add(w.spin);G.add(w.steer);w.r=data.extras.wheels[k][3]}
-        if(n[0]=='w'){mk(d.geo,w.spin);const bb=d.geo.trim.boundingBox,sd=Math.sign(d.pos.z)||1,q=new THREE.Mesh(new THREE.CircleGeometry(w.r*.765,28),this.blurMat);q.position.z=sd*((sd>0?bb.max.z:-bb.min.z)-.012);if(sd<0)q.rotation.y=Math.PI;q.renderOrder=2;w.steer.add(q);w.disc=q}else mk(d.geo,w.steer)}
+        if(n[0]=='w'){mk(d.geo,w.spin,1);const bb=d.geo.trim.boundingBox,sd=Math.sign(d.pos.z)||1,q=new THREE.Mesh(new THREE.CircleGeometry(w.r*.765,28),this.blurMat);q.position.z=sd*((sd>0?bb.max.z:-bb.min.z)-.012);if(sd<0)q.rotation.y=Math.PI;q.renderOrder=2;w.steer.add(q);w.disc=q}else mk(d.geo,w.steer)}
       else{const g=new THREE.Group();g.position.copy(d.pos);mk(d.geo,g);if(/Wing/.test(n))(this.wings??={},this.wings[lod]??={})[n]=g;
         (G.userData.body??=new THREE.Group()).add(g)}}
     G.add(G.userData.body);G.userData.wheels=W;G.visible=false;this.root.add(G);this.lods[lod]=G;return this}
   show(l){if(!this.lods[l])l=this.lods.medium?'medium':this.lods.low?'low':'high';if(this.cur===l)return;this.cur=l;for(const k in this.lods)this.lods[k].visible=k===l}
   // Coloca el auto según la física. El modelo mira hacia -X.
-  sync(b){const r=this.root;r.position.set(b.x,b.surface==1?.03:0,-b.y);r.rotation.y=b.h+Math.PI;const G=this.lods[this.cur];if(!G)return;
+  sync(b){const r=this.root,X=b.rx??b.x,Y=b.ry??b.y,H=b.rh??b.h,wh=b.rw??b.wheel;r.position.set(X,b.surface==1?.03:0,-Y);r.rotation.y=H+Math.PI;const G=this.lods[this.cur];if(!G)return;
     const B=G.userData.body;B.rotation.z=b.pitch;B.rotation.x=b.roll;B.position.y=(b.heave||0);
-    for(const k in G.userData.wheels){const w=G.userData.wheels[k];if(k[0]=='F')w.steer.rotation.y=b.delta;w.spin.rotation.z=(b.wheel*.343/w.r)%6.28318;w.disc.visible=this.uBlur.value>.02}
+    for(const k in G.userData.wheels){const w=G.userData.wheels[k];if(k[0]=='F')w.steer.rotation.y=b.delta;w.spin.rotation.z=(wh*.343/w.r)%6.28318;w.disc.visible=this.uBlur.value>.02}
     const v=Math.abs(b.vx);this.uBlur.value=Math.min(1,Math.max(0,(v-9)/14));this.uBrake.value+=((b.brk>.08&&!b.rev?1:0)-this.uBrake.value)*.4;
     if(this.wings?.[this.cur]){const s=b.wingPos,i=Math.min(1,Math.floor(s)),f=s-i;for(const n in this.wings[this.cur]){const d=this.wingData[n],g=this.wings[this.cur][n];if(!d)continue;for(const [j,a] of[[0,'x'],[1,'y'],[2,'z']])g.position[a]=d.pos[i][j]*(1-f)+d.pos[i+1][j]*f;g.rotation.z=-(d.tilt[i]*(1-f)+d.tilt[i+1]*f)}}}
 }

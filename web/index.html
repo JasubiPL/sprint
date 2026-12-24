@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <button class="opt" id="oLevel"><small>Rivales</small><span></span></button><button class="opt" id="oCount"><small>Parrilla</small><span></span></button><button class="opt" id="oAssist"><small>Ayudas</small><span></span></button><button class="opt" id="oQual"><small>Gráficos</small><span></span></button><button class="opt hide" id="oCtl"><small>Controles</small><span></span></button><button class="opt" id="oSound"><small>Sonido</small><span></span></button></div></header>
   <div id="pick"><div class="id"><div id="ckind"></div><div id="cname" class="big"></div><p id="cnote"></p>
       <div class="row"><button class="arrow" id="prev" aria-label="Auto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M16 3 7 12l9 9"/></svg></button><button class="arrow" id="next" aria-label="Auto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m8 3 9 9-9 9"/></svg></button><div class="row" id="sws" style="gap:0;margin-left:8px"></div></div></div>
-    <div class="st" id="stats"></div><div><button id="go" class="big">Correr</button><div id="keys">Flechas o WASD, espacio: freno de mano<br>C: cámara, R: volver a pista, P: pausa</div></div></div>
+    <div class="st" id="stats"></div><div><button id="go" class="big">Correr</button><div id="keys">Flechas o WASD, espacio: freno de mano<br>C: cámara, R: volver a pista, P: pausa, F: fps</div></div></div>
 </div>
 
 <style>
@@ -70,27 +70,34 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #toast{left:0;right:0;top:23%;text-align:center}#toast .big{font-size:clamp(46px,9vw,130px)}#toast p{margin:6px 0 0;font-size:clamp(18px,2.2vw,28px)}
 #tl{right:clamp(12px,2vw,28px);top:clamp(10px,1.4vw,20px);display:flex;gap:8px}#hud #tl{pointer-events:auto}.ic{width:46px;height:44px;background:rgba(18,19,24,.6);display:grid;place-items:center}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
 #lights{left:50%;top:15%;transform:translateX(-50%);display:flex;gap:9px;background:var(--ink);padding:11px 14px}#lights i{width:clamp(30px,5vw,54px);aspect-ratio:1;border-radius:50%;background:#2b1214}#lights i.on{background:#ff2a22;box-shadow:0 0 28px #ff2a22}
-#touch{--m:clamp(12px,3vw,30px);--b:clamp(16px,4.5vh,38px)}
+#touch{--m:clamp(12px,3.4vw,34px);--b:clamp(16px,5vh,40px);--a:clamp(82px,11vw,104px)}
 #touch>*{position:absolute;pointer-events:auto!important;touch-action:none}
-#steer{left:0;bottom:0;width:50%;height:66%}#pads{right:0;bottom:0;width:50%;height:66%}
-#steer .base{position:absolute;left:var(--m);bottom:var(--b);width:min(236px,44vw);height:84px;border-radius:42px;background:rgba(18,19,24,.38);border:2px solid rgba(246,243,236,.5);display:flex;justify-content:space-between;align-items:center;padding:0 14px;transition:opacity .2s}
-#steer .base svg,.ped svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-#steer .knob{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--pap);box-shadow:0 3px 14px rgba(0,0,0,.45)}
-#steer.held .base{background:rgba(18,19,24,.55);border-color:var(--pap)}
-.ped{position:absolute;background:rgba(18,19,24,.46);border:2px solid rgba(246,243,236,.55);border-radius:18px;font-size:17px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none}
-.ped.on{background:var(--pap);color:var(--ink);border-color:var(--pap)}#brk.on{background:var(--red);color:#fff;border-color:var(--red)}#hb.on{background:var(--yel);border-color:var(--yel)}
-#gas{right:var(--m);bottom:var(--b);width:92px;height:148px}#brk{right:calc(var(--m) + 102px);bottom:var(--b);width:92px;height:112px}#hb{right:calc(var(--m) + 102px);bottom:calc(var(--b) + 122px);width:92px;height:66px}
-.auto #gas{display:none}.auto #brk{right:var(--m);width:118px;height:132px}.auto #hb{right:calc(var(--m) + 128px);bottom:var(--b);width:88px;height:88px;border-radius:50%;font-size:15px;gap:5px}
-#sl,#sr{display:none;bottom:var(--b);width:min(92px,21vw);height:124px}#sl{left:var(--m)}#sr{left:calc(var(--m) + min(92px,21vw) + 10px)}
-.btns #steer .base{display:none}.btns #sl,.btns #sr{display:flex}#sl svg,#sr svg{width:38px;height:38px}
-.zurdo #steer{left:50%}.zurdo #pads{right:50%}
-.zurdo #steer .base{left:auto;right:var(--m)}.zurdo #sr{left:auto;right:var(--m)}.zurdo #sl{left:auto;right:calc(var(--m) + min(92px,21vw) + 10px)}
-.zurdo #gas{right:auto;left:var(--m)}.zurdo #brk,.zurdo #hb{right:auto;left:calc(var(--m) + 102px)}.zurdo.auto #brk{left:var(--m)}.zurdo.auto #hb{left:calc(var(--m) + 128px)}
-@media(orientation:portrait){.auto #hb{right:calc(var(--m) + 15px);bottom:calc(var(--b) + 144px)}.zurdo.auto #hb{left:calc(var(--m) + 15px)}#gas,#brk,#hb{width:80px}#brk,#hb{right:calc(var(--m) + 88px)}.zurdo #brk,.zurdo #hb{left:calc(var(--m) + 88px)}.auto #brk{width:118px}}
+#steer{left:0;bottom:0;width:50%;height:66%}#pads{right:0;bottom:0;width:50%;height:80%}
+.ped{position:absolute;pointer-events:none;display:grid;place-items:center;color:var(--pap);background:linear-gradient(rgba(246,243,236,.24),rgba(246,243,236,.12));border:2px solid rgba(246,243,236,.62);box-shadow:0 2px 12px rgba(0,0,0,.28);font-size:14px;font-weight:700;line-height:1;text-shadow:0 1px 4px rgba(0,0,0,.6);transition:transform .07s}
+.ped svg{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.ped.on{background:rgba(246,243,236,.88);color:var(--ink);border-color:var(--pap);text-shadow:none;transform:scale(.95)}.ped.on svg{filter:none}
+#brk.on{background:var(--red);color:#fff;border-color:#fff}#hb.on{background:var(--yel);border-color:var(--yel)}
+/* flechas */
+#sl,#sr{display:none;border-radius:50%;width:var(--a);height:var(--a);bottom:var(--b)}#sl svg,#sr svg{width:54%}#sl{left:var(--m)}#sr{left:calc(var(--m) + var(--a) + 12px)}
+.d-btns #sl,.d-btns #sr{display:grid}
+/* volante */
+#wheel{display:none;position:absolute;left:var(--m);bottom:var(--b);width:min(168px,43vw);aspect-ratio:1;color:var(--pap);opacity:.82}#wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}.d-wheel #wheel{display:block}.held #wheel{opacity:1}
+/* deslizar */
+#steer .base{display:none;position:absolute;left:var(--m);bottom:var(--b);width:min(226px,44vw);height:84px;border-radius:42px;background:rgba(18,19,24,.32);border:2px solid rgba(246,243,236,.55);justify-content:space-between;align-items:center;padding:0 14px}.d-slide #steer .base{display:flex}
+#steer .base>svg{width:26px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#steer .knob{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--pap);box-shadow:0 3px 14px rgba(0,0,0,.45)}
+/* pedales */
+#gas{right:var(--m);bottom:var(--b);width:84px;height:144px;border-radius:16px 16px 22px 22px;padding:10px 0;align-content:space-between}#gas svg{width:46px}
+#brk{right:calc(var(--m) + 96px);bottom:var(--b);width:98px;height:90px;border-radius:18px 18px 14px 14px;align-content:center;gap:9px}#brk svg{width:58px}
+#hb{right:calc(var(--m) + 4px);bottom:calc(var(--b) + 156px);width:76px;height:76px;border-radius:50%;align-content:center;gap:3px;font-size:13px}#hb svg{width:36px}
+.auto #gas{display:none}.auto #brk{right:var(--m);width:118px;height:108px}.auto #hb{right:calc(var(--m) + 21px);bottom:calc(var(--b) + 120px)}
+@media(max-height:460px){#gas{height:132px}#hb{bottom:calc(var(--b) + 142px);width:70px;height:70px}}
+@media(orientation:portrait){#touch{--a:clamp(76px,21vw,92px)}#gas{width:78px;height:150px}#brk{right:calc(var(--m) + 86px);width:84px}#hb{bottom:calc(var(--b) + 162px)}#sr{left:calc(var(--m) + var(--a) + 8px)}}
+.zurdo #steer{left:50%}.zurdo #pads{right:50%}.zurdo #steer .base,.zurdo #wheel{left:auto;right:var(--m)}.zurdo #sr{left:auto;right:var(--m)}.zurdo #sl{left:auto;right:calc(var(--m) + var(--a) + 10px)}
+.zurdo #gas{right:auto;left:var(--m)}.zurdo #brk{right:auto;left:calc(var(--m) + 90px)}.zurdo #hb{right:auto;left:calc(var(--m) + 4px)}.zurdo.auto #brk{left:var(--m)}
 .tonly{display:none!important}.touch .tonly{display:grid!important}.touch #bFull{display:none}
 #sheet .set{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;margin:4px 0 16px;font-size:18px}#sheet .set>span small{display:block;font-weight:500;font-size:14px;color:rgba(18,19,24,.7)}#sheet .seg{display:flex}#sheet .seg button{min-height:44px;padding:6px 13px;font-size:16px;background:rgba(18,19,24,.09)}#sheet .seg button[aria-pressed=true]{background:var(--ink);color:var(--pap)}
 @media(max-width:480px){#sheet .set{grid-template-columns:1fr;gap:3px}#sheet .seg{margin-bottom:9px}#sheet .seg button{flex:1}}
-.touch #speed{right:auto;left:50%;transform:translateX(-50%);width:170px;text-align:center;bottom:8px}.touch #speed .big{font-size:50px}.touch #speed #gear{font-size:32px}.touch #speed .u{font-size:14px}.touch #map{bottom:auto;top:clamp(96px,17vh,150px);width:104px}.touch #order{display:none}
+.touch #speed{right:auto;left:50%;transform:translateX(-50%);width:176px;text-align:center;bottom:auto;top:8px}.touch #speed .big{font-size:46px}.touch #speed #gear{font-size:30px}.touch #speed .u{font-size:14px}.touch #rpm{margin-top:3px;height:9px}.touch #map{bottom:auto;top:clamp(74px,18vh,120px);width:112px}.touch #order{display:none}
 @media(orientation:portrait){.touch #speed{left:auto;right:12px;transform:none;bottom:auto;top:66px;width:158px}.opt{padding:5px 9px;font-size:16px;min-height:44px}.opt small{font-size:13px}.opts{gap:6px}#order{display:none}}
 @media(max-height:460px){#order{display:none}#sheet{padding:8px}#sheet .in{padding:12px 20px}#sheet h2{font-size:40px}#sheet .set{gap:3px 14px;margin:8px 0}}
 </style>
@@ -100,9 +107,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div id="times" class="num"></div><div id="order" class="num"></div><canvas id="map" width="420" height="330"></canvas>
   <div id="speed"><div class="ln"><span id="gear" class="big num">N</span><span class="big num" id="kmh">0</span><span class="u">km/h</span></div><div id="rpm"><i></i></div></div>
   <div id="lights" class="hide"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="fps" class="num hide" style="left:0;right:0;bottom:6px;text-align:center;font-size:15px"></div>
   <div id="toast" class="hide"><div class="big"></div><p></p></div>
 </div>
-<div id="touch" class="layer hide"><div id="steer"><div class="base"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg><div class="knob"></div><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></div><div class="ped" id="sl"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></div><div class="ped" id="sr"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></div></div><div id="pads"><div class="ped" id="hb"><svg viewBox="0 0 24 24"><path d="M4 18c5 0 5-6 9-6h7M16 8l4 4-4 4"/></svg>Derrape</div><div class="ped" id="brk"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>Freno</div><div class="ped" id="gas"><svg viewBox="0 0 24 24"><path d="m5 13 7-7 7 7M5 20l7-7 7 7"/></svg>Gas</div></div></div>
+<div id="touch" class="layer hide"><div id="steer"><div class="base"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg><div class="knob"></div><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></div><div id="wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(18,19,24,.22)" stroke="currentColor" stroke-width="11"/><path d="M12 45h26l5-6h14l5 6h26v12H64l-7 9v22H43V66l-7-9H12z" fill="currentColor"/><path d="M46 4h8v9h-8z" fill="#d3171f"/></svg></div><div class="ped" id="sl"><svg viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M20 5l-7 7 7 7"/></svg></div><div class="ped" id="sr"><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7M4 5l7 7-7 7"/></svg></div></div><div id="pads"><div class="ped" id="hb"><svg viewBox="0 0 24 24"><path d="M4 20h13M8 20l2-5M9 15l9-10 2 2-9 9z"/></svg>Derrape</div><div class="ped" id="brk"><svg viewBox="0 0 36 22"><path d="M3 4h30M3 11h30M3 18h30"/></svg>Freno</div><div class="ped" id="gas"><svg viewBox="0 0 36 41"><path d="m4 13 14-9 14 9M4 25l14-9 14 9M4 37l14-9 14 9"/></svg>Gas</div></div></div>
 
 <style>
 #sheet{display:grid;place-items:center;background:rgba(18,19,24,.55);padding:16px;z-index:10}

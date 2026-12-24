@@ -9,7 +9,10 @@
 - **WebGPU:** admite 8 buffers de vértices por malla; el público pedía 9. Conviene empaquetar atributos.
 - **Captura sin pantalla:** leer el canvas de WebGPU devuelve negro. Hay que renderizar a una textura y leerla.
 - **Audio:** la respuesta de un `ConvolverNode` debe tener la misma frecuencia de muestreo que el contexto.
-- **Táctil:** la dirección debe medirse desde donde se apoya el dedo; con un centro fijo el auto da un tirón al tocar.
+- **Tirones en PC:** la física a 120 pasos por segundo necesita interpolar al dibujar; a 144 Hz algunos cuadros no avanzaban. Los reflejos del cubo cada tres cuadros sumaban un pico de 35 %.
+- **Instancias sin recorte:** las pilas de llantas gastaban 760 mil triángulos aunque no se vieran. Una malla por curva y por tribuna deja que se descarten.
+- **Acelerador automático en celular:** el usuario lo sintió inestable. El modo normal es con pedales.
+- **Táctil:** en el modo de deslizar, la dirección debe medirse desde donde se apoya el dedo; con un centro fijo el auto da un tirón al tocar.
 
 ## 2026-12-23 · Claude Code · Intro de carrera
 

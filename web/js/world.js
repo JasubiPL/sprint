@@ -104,18 +104,18 @@ export async function buildWorld(scene,track,Q){
     const [x2,y2]=track.point((i+4)*track.step,sd*FENCE);for(const z of[1.35,3.2])B.beam([x,y,z],[x2,y2,z],.022,met,PM)}
 
   // --- llantas en las curvas
-  {const pts=[];for(const c of track.curves)for(let s=c.s0-6;s<c.s1+8;s+=.66)pts.push(track.point(s,c.sign*(WALL-.36)));
-    // El choque ocurre en el muro: las pilas van pegadas y son decorativas.
-    const t=new THREE.TorusGeometry(.225,.105,Q.mobile?5:8,Q.mobile?10:16);t.rotateX(Math.PI/2);const m=new THREE.MeshStandardNodeMaterial({roughness:.82});m.colorNode=attribute('icol','vec3').mul(noiseAt(positionWorld.xz.add(positionWorld.y).div(2)).g.mul(.8).add(.6));
-    const im=new THREE.InstancedMesh(t,m,pts.length*4),M=new THREE.Matrix4(),ic=new Float32Array(pts.length*12);let k=0;pts.forEach(([x,y],i)=>{for(let f=0;f<4;f++){M.makeTranslation(x,.09+f*.205,-y);im.setMatrixAt(k,M);const c=f==2&&Math.floor(i/4)%2?[.7,.7,.68]:f==3&&Math.floor(i/4)%2?[.55,.02,.02]:[.022,.022,.024];ic.set(c,k*3);k++}});
-    t.setAttribute('icol',new THREE.InstancedBufferAttribute(ic,3));im.receiveShadow=true;im.castShadow=!Q.mobile;im.frustumCulled=false;G.add(im)}
+  // Las pilas van pegadas al muro y son decorativas. Una malla por curva, para no dibujar las que no se ven.
+  {const m=new THREE.MeshStandardNodeMaterial({roughness:.82});m.colorNode=attribute('icol','vec3').mul(noiseAt(positionWorld.xz.add(positionWorld.y).div(2)).g.mul(.8).add(.6));const base=new THREE.TorusGeometry(.225,.105,Q.ao?7:5,Q.ao?14:10);base.rotateX(Math.PI/2);
+    for(const c of track.curves){const pts=[];for(let s=c.s0-6;s<c.s1+8;s+=.66)pts.push(track.point(s,c.sign*(WALL-.36)));const t=base.clone(),im=new THREE.InstancedMesh(t,m,pts.length*4),M=new THREE.Matrix4(),ic=new Float32Array(pts.length*12);let k=0;
+      pts.forEach(([x,y],i)=>{for(let f=0;f<4;f++){M.makeTranslation(x,.09+f*.205,-y);im.setMatrixAt(k,M);ic.set(f==2&&Math.floor(i/4)%2?[.7,.7,.68]:f==3&&Math.floor(i/4)%2?[.55,.02,.02]:[.022,.022,.024],k*3);k++}});
+      t.setAttribute('icol',new THREE.InstancedBufferAttribute(ic,3));im.receiveShadow=true;im.computeBoundingSphere();G.add(im)}}
 
   // --- gradas y público
   const seats=[],red=[.52,.03,.03],blue=[.03,.11,.36],yel=[.72,.42,.03],wht=[.72,.72,.70],SC=[red,wht,blue,yel],roof=[.62,.63,.63],dark=[.035,.038,.045];
-  const stand=(x0,x1,sd,rows=10)=>{const F=15,dp=.8,up=.45,sec=Math.round((x1-x0)/10),w=(x1-x0)/sec;
+  const stands=[];const stand=(x0,x1,sd,rows=10)=>{const F=15,Sb=new Builder(),si=stands.length;stands.push(Sb);const dp=.8,up=.45,sec=Math.round((x1-x0)/10),w=(x1-x0)/sec;
     W.stands.push({x:(x0+x1)/2,y:sd*19,w:x1-x0});B.box(x0,x1,sd*(F-.25),sd*F,GROUND,1.85,con);
     for(let f=0;f<rows;f++){const y=F+f*dp,z=1.2+f*up;B.box(x0,x1,sd*y,sd*(y+dp),z-.6,z,con);
-      for(let k=0;k<sec;k++){const a=x0+k*w+.55,b=x0+(k+1)*w-.55;const c=SC[k%4];for(let p=0;p<Math.floor((b-a)/.58);p++){const x=a+.29+p*.58;if(!Q.mobile||p%2==0)B.box(x-.21*(Q.mobile?2:1),x+.21*(Q.mobile?2:1),sd*(y+.42),sd*(y+.48),z+.38,z+.78,c,[.45,0,0]);B.box(x-.21,x+.21,sd*(y+.12),sd*(y+.44),z+.34,z+.40,c,[.45,0,0]);if(rnd()<.84)seats.push([x+rnd(-.05,.05),sd*(y+.27),z,sd])}}}
+      for(let k=0;k<sec;k++){const a=x0+k*w+.55,b=x0+(k+1)*w-.55;const c=SC[k%4];for(let p=0;p<Math.floor((b-a)/.58);p++){const x=a+.29+p*.58;if(!Q.mobile||p%2==0)Sb.box(x-.21*(Q.mobile?2:1),x+.21*(Q.mobile?2:1),sd*(y+.42),sd*(y+.48),z+.38,z+.78,c,[.45,0,0]);Sb.box(x-.21,x+.21,sd*(y+.12),sd*(y+.44),z+.34,z+.40,c,[.45,0,0]);if(rnd()<.84)seats.push([x+rnd(-.05,.05),sd*(y+.27),z,sd,si])}}}
     const bk=F+rows*dp,H=1.2+rows*up+3.2;B.box(x0,x1,sd*bk,sd*(bk+.3),GROUND,H,blue,[.5,0,0]);B.box(x0,x1,sd*(bk-.02),sd*bk,1.2+rows*up+1.1,1.2+rows*up+1.7,wht,[.5,0,0]);
     B.box(x0-.4,x1+.4,sd*(F+1.2),sd*(bk+.6),H,H+.18,roof,[.55,.2,0]);B.box(x0-.4,x1+.4,sd*(F+1.1),sd*(F+1.2),H-.25,H+.42,red,[.4,0,0]);
     for(let k=0;k<=sec;k++){const x=x0+k*w;B.beam([x,sd*(bk-.15),1.2+rows*up],[x,sd*(bk-.15),H],.09,met,PM);B.beam([x,sd*(bk-.1),H-1.6],[x,sd*(F+1.4),H-.08],.06,met,PM);B.beam([x,sd*(bk-.1),H-.12],[x,sd*(F+1.4),H-.12],.07,met,PM);
@@ -126,19 +126,20 @@ export async function buildWorld(scene,track,Q){
 
   // persona: torso, cabeza, brazos y piernas
   {const V=[],N=[],P=[],R=[],I=[];const bx=(x0,x1,y0,y1,z0,z1,part,lift=0,tp=1)=>{const g=new THREE.BoxGeometry(1,1,1),p=g.attributes.position,n=g.attributes.normal,b=V.length/3;for(let i=0;i<p.count;i++){const top=p.getY(i)>0,s=top?tp:1,cx=(x0+x1)/2,cz=(z0+z1)/2;V.push(cx+p.getX(i)*(x1-x0)*s,top?y1:y0,cz+p.getZ(i)*(z1-z0)*s);N.push(n.getX(i),n.getY(i),n.getZ(i));P.push(part);R.push(top?0:lift)}for(const i of g.index.array)I.push(b+i)};
-    bx(-.19,.19,.36,.92,-.11,.11,0,0,.86);const hd=new THREE.IcosahedronGeometry(.115,Q.mobile?0:1),hp=hd.attributes.position,b0=V.length/3;for(let i=0;i<hp.count;i++){V.push(hp.getX(i)*.9,1.06+hp.getY(i)*1.15,hp.getZ(i));const l=Math.hypot(hp.getX(i),hp.getY(i),hp.getZ(i));N.push(hp.getX(i)/l,hp.getY(i)/l,hp.getZ(i)/l);P.push(hp.getY(i)>.035||hp.getZ(i)<-.03?2:1);R.push(0);I.push(b0+i)}
+    bx(-.19,.19,.36,.92,-.11,.11,0,0,.86);const hd=new THREE.IcosahedronGeometry(.115,Q.ao?1:0),hp=hd.attributes.position,b0=V.length/3;for(let i=0;i<hp.count;i++){V.push(hp.getX(i)*.9,1.06+hp.getY(i)*1.15,hp.getZ(i));const l=Math.hypot(hp.getX(i),hp.getY(i),hp.getZ(i));N.push(hp.getX(i)/l,hp.getY(i)/l,hp.getZ(i)/l);P.push(hp.getY(i)>.035||hp.getZ(i)<-.03?2:1);R.push(0);I.push(b0+i)}
     for(const s of[-1,1])bx(s*.19-(s<0?.09:0),s*.19+(s>0?.09:0),.42,.86,-.06,.05,0,1);
     bx(-.17,.17,0,.38,-.02,.3,3);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('pl',new THREE.Float32BufferAttribute(P.flatMap((v,i)=>[v,R[i]]),2));g.setIndex(I);
     const cloth=['#b11f22','#ece9e2','#1c3f86','#e5a516','#23252b','#2d7a5b','#d86a1d','#7e8894','#e9d8b4','#5b2f6e','#79a7c9','#c3161c'].map(lin),skin=['#c99a7c','#a3734f','#8a5a3c','#5f3e2c','#dab08e'].map(lin),hair=['#17130f','#2b1d14','#3b281b','#86683f','#8d8a85','#c3161c','#f1efe8'].map(lin);
-    const L=Q.mobile?seats.filter((_,i)=>i%5<3):seats,n=L.length,c1=new Float32Array(n*4),c2=new Float32Array(n*4),c3=new Float32Array(n*3),im=new THREE.InstancedMesh(g,null,n),M=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),sc=new THREE.Vector3(),ps=new THREE.Vector3();
-    L.forEach(([x,y,z,sd],i)=>{q.setFromAxisAngle(up,(sd>0?0:Math.PI)+rnd(-.5,.5));const s=rnd(.88,1.1);im.setMatrixAt(i,M.compose(ps.set(x,z+.02,-y),q,sc.set(s*rnd(.9,1.15),s,s)));const k=.75+rnd()*.35;c1.set([...pick(cloth).map(v=>v*k),rnd()],i*4);c2.set([...pick(skin),rnd()],i*4);c3.set(pick(hair),i*3)});
-    for(const [k,a,s] of[['cl',c1,4],['sk',c2,4],['hr',c3,3]])g.setAttribute(k,new THREE.InstancedBufferAttribute(a,s));
     const m=new THREE.MeshStandardNodeMaterial({roughness:.85});const pt=attribute('pl','vec2').x,cl=attribute('cl','vec4'),sk=attribute('sk','vec4'),c=mix(mix(cl.rgb,sk.rgb,tstep(.5,pt)),mix(attribute('hr','vec3'),vec3(.045,.06,.1),tstep(2.5,pt)),tstep(1.5,pt));
     m.colorNode=varying(c);const f=vec2(cl.a,sk.a),pos=positionLocal,near=exp(pos.sub(W.uFocus).length().div(-34)),ex=W.uExcite.max(near.mul(.95)).mul(smoothstep(.0,.55,f.y.add(W.uExcite.mul(.5)).add(near.mul(.45)))).clamp(0,1);
     const j=abs(sin(time.mul(f.x.mul(3).add(5)).add(f.x.mul(40)))),up2=attribute('pl','vec2').y.mul(ex).mul(sin(time.mul(7).add(f.x.mul(60))).mul(.12).add(.85));
     m.positionNode=pos.add(vec3(sin(time.mul(1.3).add(f.x.mul(50))).mul(.02),j.mul(ex).mul(.16).add(up2.mul(.95)),0));
-    im.material=m;im.receiveShadow=true;im.frustumCulled=false;G.add(im);W.people=n}
+    // una malla por tribuna: las que quedan fuera de cámara no se dibujan
+    const base=g;W.crowd=[];stands.forEach((_,si)=>{const g=base.clone();const L=seats.filter((q,i)=>q[4]===si&&(!Q.mobile||i%5<3)).sort(()=>rnd()-.5),n=L.length,c1=new Float32Array(n*4),c2=new Float32Array(n*4),c3=new Float32Array(n*3),im=new THREE.InstancedMesh(g,null,n),M=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),sc=new THREE.Vector3(),ps=new THREE.Vector3();
+    L.forEach(([x,y,z,sd],i)=>{q.setFromAxisAngle(up,(sd>0?0:Math.PI)+rnd(-.5,.5));const s=rnd(.88,1.1);im.setMatrixAt(i,M.compose(ps.set(x,z+.02,-y),q,sc.set(s*rnd(.9,1.15),s,s)));const k=.75+rnd()*.35;c1.set([...pick(cloth).map(v=>v*k),rnd()],i*4);c2.set([...pick(skin),rnd()],i*4);c3.set(pick(hair),i*3)});
+    for(const [k,a,s] of[['cl',c1,4],['sk',c2,4],['hr',c3,3]])g.setAttribute(k,new THREE.InstancedBufferAttribute(a,s));
+    im.material=m;im.receiveShadow=true;im.computeBoundingSphere();im.boundingSphere.radius+=1;W.crowd.push(im);G.add(im)})}
 
   // --- boxes
   {const x0=-12,x1=40,y0=16,y1=28,cols=[red,[.02,.36,.38],[.75,.18,.02],blue,yel];B.box(x0,x1,y0+3.2,y1,GROUND,7,wht,[.7,0,0]);B.box(x0,x1,y0,y0+3.2,4.1,7,wht,[.7,0,0]);
@@ -170,7 +171,7 @@ export async function buildWorld(scene,track,Q){
 
   // material único de estructuras
   const bmat=new THREE.MeshStandardNodeMaterial();{const t=attribute('tint','vec3'),m=attribute('pbr','vec3'),p=uv(),c=texture(T.concrete,p.div(3.6)).r,n=noiseAt(p.div(vec2(5,9))).g,low=smoothstep(1.6,-.1,positionWorld.y).mul(.28);bmat.colorNode=t.mul(c.mul(1.05).add(.36)).mul(n.mul(.35).add(.83)).mul(float(1).sub(low));bmat.roughnessNode=m.x;bmat.metalnessNode=m.y;bmat.emissiveNode=t.mul(m.z)}
-  add(B.geo(),bmat,{cast:true,name:'structures'});
+  add(B.geo(),bmat,{cast:true,name:'structures'});for(const q of stands)add(q.geo(),bmat).layers.set(1);
 
   // --- césped y cerros
   const gm=new THREE.MeshStandardNodeMaterial({roughness:1});{const p=positionWorld.xz,g=texture(T.grass,p.div(2.6)).rgb,g2=texture(T.grass,p.div(17)).rgb,m=noiseAt(p.div(130)).r,m2=noiseAt(p.div(31)).g,far=smoothstep(20,140,positionWorld.sub(W.uFocus).length()),st=smoothstep(-.12,.12,sin(p.x.mul(.55))).mul(.16).add(.92);

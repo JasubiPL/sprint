@@ -24,12 +24,14 @@ Tarda unos 5 min la primera vez. `--only f458` construye un solo auto y `--force
 
 | Acción | Teclado | Control | Táctil |
 | --- | --- | --- | --- |
-| Girar | Flechas o A y D | Palanca izquierda | Deslizar con el pulgar izquierdo, o botones |
-| Acelerar y frenar | Flechas o W y S | Gatillos | Automático o pedal, y freno |
-| Derrape | Espacio | B | Botón Derrape |
+| Girar | Flechas o A y D | Palanca izquierda | Flechas, volante o deslizar |
+| Acelerar y frenar | Flechas o W y S | Gatillos | Pedales de gas y freno |
+| Derrape | Espacio | B | Botón Derrape; deslizar de Gas a Derrape mantiene el gas |
 | Cámara, volver a pista, pausa | C, R, P | Y, Select, Start | Iconos de arriba |
 
 En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad y mano, desde el menú o la pausa.
+
+En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o WebGL 2.
 
 ## Código
 
@@ -48,7 +50,7 @@ En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad y ma
 
 ## Límites conocidos
 
-- Probado en Chromium con render por software. Falta medir cuadros por segundo en celulares y tarjetas gráficas reales.
+- Probado en Chromium con render por software. El usuario lo jugó en celular y PC; falta registrar cuadros por segundo.
 - El sonido se revisó por espectro, no de oído.
 - `build.py` se probó con el módulo `bpy`; falta probarlo con el ejecutable de Blender.
 - Potencia, peso y agarre son valores de juego, no fichas oficiales.
