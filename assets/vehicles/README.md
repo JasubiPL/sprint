@@ -22,11 +22,11 @@
 
 [![VYD Yangwang U9](byd/yangwang-u9-2024/renders/hero.webp)](byd/yangwang-u9-2024/README.md)
 
-[VYD Yangwang U9](byd/yangwang-u9-2024/README.md), basado en el Yangwang U9 de 2024 · Exterior editable.
+[VYD Yangwang U9](byd/yangwang-u9-2024/README.md), basado en el Yangwang U9 de 2024 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
 [![VYD Seal](byd/seal-2022/renders/hero.webp)](byd/seal-2022/README.md)
 
-[VYD Seal](byd/seal-2022/README.md), basado en el BYD Seal de 2022 · Exterior editable.
+[VYD Seal](byd/seal-2022/README.md), basado en el BYD Seal de 2022 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
 ## Cómo añadir un auto
 

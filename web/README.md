@@ -2,7 +2,7 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los cinco autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los siete autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
 | Menú | Controles táctiles |
 | --- | --- |
@@ -19,6 +19,25 @@ python3 -m http.server -d web 8000
 ```
 
 Tarda unos 5 min la primera vez. `--only f458` construye un solo auto y `--force` lo rehace todo. Los GLB quedan en `_out/web/glb/` (o en `$SPRINT_HEAVY`) para usarlos en otros proyectos.
+
+## Cifras reales
+
+El menú muestra estos datos y la física los cumple en una recta infinita. `node tools/web/bench.mjs` lo comprueba auto por auto.
+
+| Auto | Potencia | 0 a 100 km/h | Velocidad máxima | Peso | Fuente |
+| --- | --- | --- | --- | --- | --- |
+| MUST DH 2026 | 806 cv (795 hp) | 3.2 s, estimado | 290 km/h, limitada | 1,859 kg | [Prueba de Car and Driver](https://www.gumtree.com/news/cars/ford-mustang-dark-horse-sc-test) |
+| Ferri 458 Italia | 570 cv | 3.4 s | 325 km/h | 1,485 kg | [cars-data](https://cars-data.com/en/ferrari/458/2010/italia--57410/specs), [Ultimate Specs](https://www.ultimatespecs.com/car-specs/Ferrari/35710/Ferrari-458-Italia-.html) |
+| Ferri 488 GTB | 670 cv | 3.0 s | 330 km/h | 1,475 kg | [Ferrari](https://www.ferrari.com/en-US/auto/488-gtb), [Ultimate Specs](https://www.ultimatespecs.com/car-specs/Ferrari/71232/Ferrari-488-GTB.html) |
+| Claren 720S | 720 cv | 2.9 s | 341 km/h | 1,419 kg | [McLaren](https://720s.mclaren.com) |
+| Claren 750S | 750 cv | 2.8 s | 332 km/h | 1,389 kg | [McLaren](https://cars.mclaren.com/en/750s), [ZigWheels](https://zigwheels.com/mclaren-cars/750s/specifications) para el peso |
+| VYD Yangwang U9 | 1,306 cv (960 kW) | 2.36 s | 309 km/h | 2,475 kg | [CarNewsChina](https://db.carnewschina.com/yangwang/yangwang-u9/2024/params), [Wikipedia](https://en.wikipedia.org/wiki/Yangwang_U9) |
+| VYD Seal | 530 cv (390 kW) | 3.8 s | 180 km/h | 2,185 kg | [EVKX](https://evkx.net/models/byd/seal/seal_awd/specifications/), versión AWD |
+
+- El 0 a 100 del Mustang se estima a partir de su 0 a 60 mph medido en 3.0 s; no hay una cifra publicada en km/h.
+- El agarre, la carga aerodinámica y las marchas sí son valores de juego.
+- En este circuito, corto y con muchas curvas, los autos llegan a entre 172 y 201 km/h. La velocidad máxima no se alcanza.
+- Los rivales usan la misma física, con la potencia ajustada según la dificultad.
 
 ## Controles
 
@@ -57,13 +76,12 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 | `js/main.js` | Render, cámaras, interfaz y controles |
 | `sw.js` | Copia local para abrir rápido y sin internet |
 
-`track.js`, `physics.js` y `race.js` no dependen de gráficos. `node tools/web/simulate.mjs` corre carreras completas y muestra tiempos, choques y posiciones.
+`track.js`, `physics.js` y `race.js` no dependen de gráficos. `node tools/web/simulate.mjs` corre carreras completas y muestra tiempos, choques y posiciones. `node tools/web/bench.mjs` compara cada auto con sus cifras reales.
 
 ## Límites conocidos
 
-- Probado en Chromium con render por software. El usuario lo jugó en celular y PC; falta registrar cuadros por segundo.
+- Medido en Chrome sobre una Apple M1: 60 cuadros por segundo con ocho autos. Falta medirlo en celulares reales.
+- Con gráficos de móvil, Chrome registra avisos de WebGPU al arrancar; la imagen sale bien. Falta corregirlos.
 - El sonido se revisó por espectro, no de oído.
-- `build.py` se probó con el módulo `bpy`; falta probarlo con el ejecutable de Blender.
-- Potencia, peso y agarre son valores de juego, no fichas oficiales.
 - Solo la forma de auto; lancha y avión no están.
 - Three.js y la tipografía se cargan de internet.
