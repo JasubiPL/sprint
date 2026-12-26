@@ -38,7 +38,7 @@ export class Race{
     if(grid){
       grid.forEach((g,k)=>{const body=new CarBody(CARS[g.car],track);
         Object.assign(body,{id:g.car,pid:g.id,nick:g.name,isPlayer:!!g.me,slot:k,laps:0,lap:0,progress:0,lapStart:0,lapTimes:[],best:Infinity,done:false,gone:false,finishTime:0,place:k+1,color:g.color||null,variant:grid.slice(0,k).filter(q=>q.car===g.car).length});
-        this.place(body,k);if(g.me){this.player=body;body.assist={abs:assists,tc:assists,esp:assists,steer:true};body.driver=new Driver(body,track,.95)}else body.remote=new Ghost();this.cars.push(body)});
+        this.place(body,k);if(g.me){this.player=body;body.assist={abs:assists,tc:assists,esp:assists,steer:true,turn:assists};body.driver=new Driver(body,track,.95)}else body.remote=new Ghost();this.cars.push(body)});
       this.order=[...this.cars];return}
     const ids=Object.keys(CARS).filter(k=>k!==player).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
     // Rivales al azar, sin repetir mientras alcancen; en la parrilla conservan el orden de CARS.
@@ -48,7 +48,7 @@ export class Race{
     order.forEach((id,k)=>{
       const body=new CarBody(CARS[id],track),isP=k===pos;
       Object.assign(body,{id,isPlayer:isP,slot:k,laps:0,lap:0,progress:0,lapStart:0,lapTimes:[],best:Infinity,done:false,finishTime:0,place:k+1,color:isP&&color||null,gone:false,variant:order.slice(0,k).filter(q=>q===id).length});
-      this.place(body,k);if(isP){this.player=body;const a=assists;body.assist={abs:a,tc:a,esp:a,steer:true}}
+      this.place(body,k);if(isP){this.player=body;const a=assists;body.assist={abs:a,tc:a,esp:a,steer:true,turn:a}}
       body.driver=new Driver(body,track,isP?.95:this.level.skill*(1-.012*((k*7)%5)*.6));this.cars.push(body);
     });
     this.order=[...this.cars];
