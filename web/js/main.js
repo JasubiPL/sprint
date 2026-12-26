@@ -83,7 +83,10 @@ function buildPipe(){
   const N=Q.mobile?6:11;
   const blur=Fn(()=>{const p=screenUV,c=vec2(.5,.47),d=p.sub(c),r=length(d.mul(vec2(1.25,1))),k=smoothstep(.2,.78,r).mul(U.blur),j=interleavedGradientNoise(screenCoordinate),acc=vec3(0).toVar();for(let i=0;i<N;i++)acc.addAssign(col.sample(p.sub(d.mul(k).mul(j.add(i).div(N)))).rgb);return vec4(acc.div(N),1)});
   let c=blur();if(col.aoN){const a=col.aoN.sample(screenUV).r;c=vec4(c.rgb.mul(mix(float(1),a,.75)),1)}
-  const bl=bloom(col,Q.mobile?.22:.26,.55,1.05);c=c.add(bl);
+  // Acota la luz HDR antes del desenfoque para que un reflejo extremo
+  // no contamine todas las escalas de bloom. La imagen base conserva su rango.
+  const highlights=vec4(col.rgb.clamp(0,32),1);
+  const bl=bloom(highlights,Q.mobile?.22:.26,.55,1.05);c=c.add(bl);
   const g=Fn(()=>{const x=renderOutput(vec4(c.rgb,1),THREE.ACESFilmicToneMapping,THREE.SRGBColorSpace).rgb,l=luminance(x),v=smoothstep(.95,.3,length(screenUV.sub(.5))).mul(.26).add(.74);const y=mix(vec3(l),x,U.sat).mul(v),t=mix(y,y.mul(y).mul(float(3).sub(y.mul(2))),.18);return vec4(t.add(interleavedGradientNoise(screenCoordinate).sub(.5).mul(.012)).add(U.flash),1)});
   R.toneMappingExposure=1.02;pipe.outputNode=Q.mobile?g():fxaa(g());
 }

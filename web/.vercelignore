@@ -1,0 +1,5 @@
+.env*
+.gitignore
+README.md
+iterations.md
+renders/
