@@ -16,6 +16,8 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Claude Code | [Juego web](../web/README.md) v2.0.0: menús nuevos con [taller](../web/README.md#menús), sala de amigos, carrera limpia y pausa lateral, elegidos por el usuario entre [varias opciones](../art/ui/menu-options/README.md). También [ayuda de giro](../web/README.md#ayuda-de-giro) y el Arger Redeye jugable. Falta probarlo en celulares reales. |
+| 2026-12-26 | Claude Code | [Arger Redeye](../assets/vehicles/dodge/charger-srt-hellcat-redeye-2023/README.md): exterior morado encimado en fotos reales, luces, escudo y placa con su nombre. |
 | 2026-12-26 | Claude (chat) | [Juego web](../web/README.md): Ferri SF90 XX, Maro ZL1 1LE y Chaleger Demon 170 jugables, también en línea. |
 | 2026-12-26 | Claude (chat) | [Multijugador web](../web/README.md#con-amigos) en `feat/web-multiplayer`: cuentas, salas de 4 y carrera en línea con Supabase. Falta probarlo en equipos reales. |
 | 2026-12-26 | Claude Code | [Chaleger Demon 170](../assets/vehicles/dodge/challenger-srt-demon-170-2023/README.md): exterior plata encimado en cinco fotos, luces, escudo y placa con su nombre. Aprobado por el usuario. |

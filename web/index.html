@@ -19,11 +19,11 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #stage,#stage canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .layer{position:fixed;inset:0;pointer-events:none}.layer>*,.pe{pointer-events:auto}
 :root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
-#hud.layer,#touch.layer{inset:var(--st) var(--sr) var(--sb) var(--sl)}#menu.layer,#load.layer,#sheet.layer{border:solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background-clip:border-box;background-origin:border-box}
+#hud.layer,#touch.layer{inset:var(--st) var(--sr) var(--sb) var(--sl)}#load.layer,#sheet.layer{border:solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background-clip:border-box;background-origin:border-box}
 .big{font-weight:900;font-style:italic;line-height:.9;text-transform:uppercase}
 .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css"><link rel="preload" as="image" href="garage/lut.png"></head><body>
 <div id="stage"></div>
 
 <style>
@@ -35,33 +35,14 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 <div id="load" class="layer"><div class="flag"></div><div><div class="big">Sprint</div><div id="bar"><i></i></div><div id="msg" role="status">Preparando la pista</div></div></div>
 
-<style>
-#menu{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,2.6vw,34px);background:linear-gradient(180deg,rgba(18,19,24,.5),transparent 24%,transparent 46%,rgba(18,19,24,.86))}
-#menu header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;pointer-events:none}#menu header>*{pointer-events:auto}
-#menu .logo{flex:none;font-size:clamp(30px,4.4vw,52px)}
-.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.opt{background:rgba(18,19,24,.78);padding:7px 13px;min-height:44px;text-align:left;line-height:1.1;font-size:18px}.opt small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
-.opt:hover{background:#262933}
-#pick{pointer-events:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.7fr) auto;gap:clamp(14px,3vw,48px);align-items:end}#pick>*{pointer-events:auto}
-#cname{font-size:clamp(42px,7.4vw,112px);text-wrap:balance}#ckind{font-size:clamp(16px,1.6vw,21px);color:var(--yel);font-weight:700}#cnote{color:var(--pap);max-width:44ch;margin:6px 0 12px}
-.row{display:flex;gap:8px;align-items:center}
-.arrow{flex:none;width:52px;height:48px;background:var(--pap);color:var(--ink);display:grid;place-items:center}.arrow svg{width:22px}.arrow:hover{background:var(--yel)}
-#sws{gap:0;margin-left:8px;flex-wrap:wrap}.sw{flex:none;width:44px;height:44px;padding:7px}.sw i{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(246,243,236,.45)}.sw[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--pap)}
-.stat em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.stat{display:grid;grid-template-columns:78px 1fr 76px;gap:10px;align-items:center;margin:5px 0;font-size:16px}.stat b{height:9px;background:rgba(246,243,236,.22);display:block}.stat b i{display:block;height:100%;background:var(--pap);transition:width .35s}
-#go{background:var(--red);font-size:clamp(34px,4.4vw,62px);padding:.2em .62em .24em;clip-path:polygon(.36em 0,100% 0,calc(100% - .36em) 100%,0 100%)}#go:hover{background:#f02a30}#go:disabled{opacity:.55}
-#friends{display:block;width:100%;min-height:44px;margin-top:8px;background:rgba(18,19,24,.78);font-size:19px;font-weight:700}#friends:hover{background:#262933}.insala #friends,.insala #oLevel,.insala #oCount{display:none}
-#keys{font-size:14px;font-weight:500;color:var(--dim);margin-top:8px;text-align:right}
-@media(max-width:820px){#pick{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}#pick .st{grid-column:1;grid-row:2}#pick .id{grid-column:1/-1}#keys{display:none}.stat{margin:2px 0;grid-template-columns:66px 1fr 72px}#cnote{margin:4px 0 8px}}
-@media(max-width:520px){.arrow{width:44px}.stat b{display:none}.stat{grid-template-columns:1fr auto;gap:6px}#go{font-size:29px}}
-@media(max-height:460px){.arrow{width:44px}.sw{width:38px;height:38px;padding:6px}#cnote{display:none}#cname{font-size:44px}#menu{padding:10px 14px}#pick{grid-template-columns:1.2fr .8fr auto}#pick .id,#pick .st{grid-column:auto;grid-row:auto}.opt{padding:4px 10px}}
-</style>
 <div id="menu" class="layer hide">
-  <header><div class="logo big">Sprint</div><div class="opts">
-    <button class="opt hide" id="oFull"><small>Pantalla</small><span>Normal</span></button><button class="opt hide" id="oInst"><small>Como app</small><span>Instalar</span></button>
-    <button class="opt" id="route"><small>Pista</small><span></span></button><button class="opt" id="oLevel"><small>Rivales</small><span></span></button><button class="opt" id="oCount"><small>Parrilla</small><span></span></button><button class="opt" id="oAssist"><small>Ayudas</small><span></span></button><button class="opt" id="oQual"><small>Gráficos</small><span></span></button><button class="opt hide" id="oCtl"><small>Controles</small><span></span></button><button class="opt" id="oSound"><small>Sonido</small><span></span></button></div></header>
-  <div id="pick"><div class="id"><div id="ckind"></div><div id="cname" class="big"></div><p id="cnote"></p>
-      <div class="row"><button class="arrow" id="prev" aria-label="Auto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M16 3 7 12l9 9"/></svg></button><button class="arrow" id="next" aria-label="Auto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="m8 3 9 9-9 9"/></svg></button><div class="row" id="sws"></div></div></div>
-    <div class="st" id="stats"></div><div><button id="go" class="big">Correr</button><button id="friends">Con amigos</button><div id="keys">Flechas o WASD, espacio: freno de mano<br>C: cámara, R: volver a pista, P: pausa, F: fps</div></div></div>
+  <canvas id="bay" class="bay" aria-hidden="true"></canvas><div class="dim"></div>
+  <div id="top"><button id="friends"></button><button id="oSet" aria-label="Ajustes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h7M17 18h3"/><circle cx="16" cy="6" r="2.4"/><circle cx="8" cy="12" r="2.4"/><circle cx="14" cy="18" r="2.4"/></svg></button></div>
+  <div id="info"><div id="ckind"></div><div id="cname" class="big"></div><div id="stats"></div></div>
+  <div id="sws" role="group" aria-label="Color"></div>
+  <div id="cars" class="strip" role="group" aria-label="Autos"></div>
+  <button id="race" class="cut"></button>
+  <button id="go" class="big cut"><span>Correr</span></button>
 </div>
 
 <style>
@@ -105,13 +86,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .zurdo #steer{left:50%}.zurdo #pads{right:50%}.zurdo #steer .base,.zurdo #wheel{left:auto;right:var(--m)}.zurdo #sr{left:auto;right:var(--m)}.zurdo #sl{left:auto;right:calc(var(--m) + var(--a) + 10px)}
 .zurdo #gas{right:auto;left:var(--m)}.zurdo #brk{right:auto;left:calc(var(--m) + calc(90px*var(--k,.78)))}.zurdo #hb{right:auto;left:calc(var(--m) + 4px)}.zurdo.auto #brk{left:var(--m)}
 .k-s{--k:.64}.k-m{--k:.78}.k-l{--k:1}#hb{font-size:0!important;gap:0!important}#hb svg{width:54%!important}.k-s #gas,.k-s #brk{font-size:13px}.k-s #brk{gap:5px}
-.tonly{display:none!important}.touch .tonly{display:grid!important}.app #bFull{display:none!important}.touch .ic{width:40px;height:40px}.touch #tl{gap:6px}
-#sheet ol{margin:8px 0 18px;padding-left:22px;font-size:18px}#sheet li{margin:6px 0}
-#sheet .set{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;margin:4px 0 16px;font-size:18px}#sheet .set>span small{display:block;font-weight:500;font-size:14px;color:rgba(18,19,24,.7)}#sheet .seg{display:flex}#sheet .seg button{min-height:44px;padding:6px 13px;font-size:16px;background:rgba(18,19,24,.09)}#sheet .seg button[aria-pressed=true]{background:var(--ink);color:var(--pap)}
-@media(max-width:480px){#sheet .set{grid-template-columns:1fr;gap:3px}#sheet .seg{margin-bottom:9px}#sheet .seg button{flex:1}}
-.touch #speed{right:auto;left:50%;transform:translateX(-50%);width:176px;text-align:center;bottom:auto;top:8px}.touch #speed .big{font-size:46px}.touch #speed #gear{font-size:30px}.touch #speed .u{font-size:14px}.touch #rpm{margin-top:3px;height:9px}.touch #map{bottom:auto;top:clamp(74px,18vh,120px);width:112px}.touch #order{display:none}
-@media(orientation:portrait){.touch #speed{left:auto;right:12px;transform:none;bottom:auto;top:66px;width:158px}.opt{padding:5px 9px;font-size:16px;min-height:44px}.opt small{font-size:13px}.opts{gap:6px}#order{display:none}}
-@media(max-height:460px){#order{display:none}#sheet{padding:8px}#sheet .in{padding:12px 20px}#sheet h2{font-size:40px}#sheet .set{gap:3px 14px;margin:8px 0}}
+.tonly{display:none!important}.touch .tonly{display:grid!important}.app #bFull{display:none!important}.touch .ic{width:46px;height:44px}.touch #tl{gap:4px}.touch #times,.touch #bFull{display:none!important}.touch #pos{gap:10px}.touch #pos .big{font-size:44px}.touch #lap{font-size:17px;padding-top:2px}
+.touch #speed{right:auto;left:50%;transform:translateX(-50%);width:176px;text-align:center;bottom:auto;top:8px}.touch #speed .big{font-size:46px}.touch #speed #gear{font-size:30px}.touch #speed .u{font-size:14px}.touch #rpm{margin-top:3px;height:9px}.touch #map{bottom:auto;top:62px;width:104px}.touch #order{display:none}
+@media(orientation:portrait){.touch #speed{left:auto;right:12px;transform:none;bottom:auto;top:66px;width:158px}#order{display:none}#lights{top:22%}}
+@media(max-height:460px){#order{display:none}}
 </style>
 <div id="hud" class="layer hide">
   <div id="tags"></div>
@@ -125,15 +103,6 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </div>
 <div id="touch" class="layer hide"><div id="steer"><div class="base"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg><div class="knob"></div><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></div><div id="wheel"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(18,19,24,.22)" stroke="currentColor" stroke-width="11"/><path d="M12 45h26l5-6h14l5 6h26v12H64l-7 9v22H43V66l-7-9H12z" fill="currentColor"/><path d="M46 4h8v9h-8z" fill="#d3171f"/></svg></div><div class="ped" id="sl"><svg viewBox="0 0 24 24"><path d="m11 5-7 7 7 7M20 5l-7 7 7 7"/></svg></div><div class="ped" id="sr"><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7M4 5l7 7-7 7"/></svg></div></div><div id="pads"><div class="ped" id="hb"><svg viewBox="0 0 24 24"><path d="M4 20h13M8 20l2-5M9 15l9-10 2 2-9 9z"/></svg>Derrape</div><div class="ped" id="brk"><svg viewBox="0 0 36 22"><path d="M3 4h30M3 11h30M3 18h30"/></svg>Freno</div><div class="ped" id="gas"><svg viewBox="0 0 36 41"><path d="m4 13 14-9 14 9M4 25l14-9 14 9M4 37l14-9 14 9"/></svg>Gas</div></div></div>
 
-<style>
-#sheet{display:grid;place-items:center;background:rgba(18,19,24,.55);padding:16px;z-index:10}
-#sheet .in{background:var(--pap);color:var(--ink);width:min(620px,100%);max-height:100%;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:clamp(18px,3.4vw,36px)}
-#sheet h2{margin:0;font-size:clamp(44px,8vw,84px);font-weight:900;font-style:italic;line-height:.92;text-transform:uppercase}#sheet p{margin:8px 0 14px;font-size:18px}
-#sheet table{width:100%;border-collapse:collapse;font-size:18px;margin:6px 0 18px}#sheet td{padding:6px 4px;border-top:2px solid rgba(18,19,24,.14)}#sheet td:last-child,#sheet td:nth-child(3){text-align:right}#sheet tr.me{background:var(--yel)}
-#sheet .bt{display:flex;flex-wrap:wrap;gap:10px}#sheet .bt button{background:var(--ink);color:var(--pap);padding:10px 20px;min-height:48px;font-size:20px;font-weight:700}#sheet .bt button:first-child{background:var(--red)}
-#sheet .fld{display:block;font-size:16px;margin:12px 0}#sheet #aMsg{color:var(--red);font-weight:700;min-height:1.4em;margin:6px 0}#sheet .fine{font-size:15px;font-weight:500;margin:14px 0 0}#sheet form button:first-child{margin:0}#sheet #fJoin .bt button:first-child{background:var(--ink)}#sheet input{display:block;width:100%;max-width:300px;min-height:46px;margin-top:3px;padding:6px 12px;font:700 20px var(--f);color:var(--ink);background:rgba(18,19,24,.08);border:0;border-bottom:3px solid var(--ink);border-radius:0;user-select:text;-webkit-user-select:text;touch-action:manipulation}
-#sheet input:focus{outline:3px solid var(--yel)}#sheet small{font-weight:500;font-size:14px}#sheet .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--c);box-shadow:0 0 0 1px rgba(18,19,24,.4)}#sheet button:disabled{opacity:.45}
-</style>
 <div id="sheet" class="layer hide" role="dialog" aria-modal="true"><div class="in"></div></div>
 <script type="module" src="js/main.js"></script>
 </body></html>

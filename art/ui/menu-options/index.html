@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Menús de Sprint</title>
+<meta name="claude:search" content="Prototipo para elegir la interfaz de Sprint, un juego de carreras para celular. Se prueban tres menús, tres pantallas de carrera y dos pausas dentro de un celular en horizontal, con diez autos en un taller y dos pistas. Racing game UI mockup, menu options.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"></head><body>
+<div class="wrap">
+<header class="top"><h1>Menús de Sprint</h1><p>Toca todo: cada menú funciona. Elige uno de cada fila y corre para ver cómo se conectan.</p></header>
+<div class="pick">
+<div><b>Menú</b><div class="seg"><button data-o="menu" data-v="A">A. Taller</button><button data-o="menu" data-v="B">B. Tres pasos</button><button data-o="menu" data-v="C">C. Mosaico</button></div></div>
+<div><b>En carrera</b><div class="seg"><button data-o="hud" data-v="1">1. Limpia</button><button data-o="hud" data-v="2">2. Tacómetro</button><button data-o="hud" data-v="3">3. Dos pulgares</button></div></div>
+<div><b>Pausa</b><div class="seg"><button data-o="pause" data-v="1">1. Lateral</button><button data-o="pause" data-v="2">2. Botonera</button></div></div>
+</div>
+<div id="hold"><div id="st"></div><button id="out">Cerrar</button></div>
+<div class="bar"><button class="go" id="fs">Ver a pantalla completa</button><button id="menu">Ir al menú</button><button id="res">Ver resultados</button><button id="copy">Copiar mi elección</button><span id="say" role="status"></span></div>
+</div>
+<section class="low"><div class="wrap"><h2>Qué cambia entre los tres menús</h2><div class="three">
+<div><h3>A. Taller</h3><p>Una sola pantalla. El auto está en el taller y los diez se ven en la tira de abajo. Al tocar uno, cambia ahí mismo.</p><p>Pista y rivales se abren en un panel, sin salir del taller.</p><dl><dt>Para correr</dt><dd>1 toque</dd><dt>Cambiar de auto</dt><dd>1 toque</dd><dt>Cambiar de pista</dt><dd>2 toques</dd><dt>Se parece a</dt><dd>CarX Street, Need for Speed</dd></dl></div>
+<div><h3>B. Tres pasos</h3><p>Portada grande y luego pista, auto y rivales, una decisión por pantalla con fotos grandes.</p><p>Es el más fácil para alguien nuevo y el más largo para quien ya sabe qué quiere. Por eso la portada permite repetir la última carrera.</p><dl><dt>Para correr</dt><dd>1 toque si repites, 4 si eliges</dd><dt>Cambiar de auto</dt><dd>3 toques</dd><dt>Cambiar de pista</dt><dd>2 toques</dd><dt>Se parece a</dt><dd>Burnout, Asphalt</dd></dl></div>
+<div><h3>C. Mosaico</h3><p>Pestañas arriba y bloques grandes. Los autos se ven en cuadrícula, con filtros.</p><p>Es el que mejor crece si luego hay copas, retos o multijugador. Hoy, con dos pistas, se siente grande.</p><dl><dt>Para correr</dt><dd>1 toque</dd><dt>Cambiar de auto</dt><dd>2 toques</dd><dt>Cambiar de pista</dt><dd>2 toques</dd><dt>Se parece a</dt><dd>Forza Horizon</dd></dl></div>
+</div></div></section>
+<section class="rec"><div class="wrap"><h2>Mi recomendación: A + 1 + 1</h2><p>El taller resuelve lo que te molestaba: ves todas las opciones antes de elegir y nada recarga la página. Con diez autos la tira se recorre de una pasada. La pantalla de carrera 1 deja la pista libre y pone cada botón bajo un pulgar. La pausa lateral te deja ajustar los controles sin salir de la carrera.</p><p>Para quien juega por primera vez, la carrera 3 acelera sola: puede quedar como modo fácil dentro de Controles.</p></div></section>
+<section class="low"><div class="wrap"><h2>Qué copié y de dónde</h2><ul>
+<li>El auto ocupa la pantalla, la lista completa va abajo, las cifras a la derecha y el botón para correr abajo a la derecha. Lo vi en las capturas de CarX Street y Disney Speedstorm en App Store.</li>
+<li>Gameloft despejó el menú principal de Asphalt 8 para dar más espacio al auto y pasó la navegación a los lados, porque los celulares son más alargados: <a href="https://www.gameloft.com/blog/players/modernizing-asphalt-8-airborne-uiux">artículo de Gameloft</a>.</li>
+<li>Los botones de apoyo van arriba, las flechas a la izquierda y los pedales a la derecha, como en Wreckfest para celular. Real Racing 3 y F1 Mobile Racing también dejan elegir entre volante, botones y gas automático.</li>
+<li>La botonera de la pausa 2 sigue la idea de Easy Drive, de Burnout Paradise: pocas opciones y a un toque.</li>
+<li>En un celular de 844 puntos de ancho, cada botón mide al menos 44 puntos, el mínimo que pide Apple.</li>
+</ul><p style="margin-top:16px;max-width:76ch">Los autos son los del juego, renderizados en un taller hecho para esto. Las pistas son capturas del juego, siempre con el Claren 750S. Los tiempos y posiciones de carrera son de ejemplo, y en este prototipo el color no repinta la foto; en el juego sí lo hará.</p></div></section>
+<script src="data.js"></script><script src="app.js"></script></body></html>

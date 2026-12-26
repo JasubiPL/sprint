@@ -2,15 +2,31 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los once autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los once autos del catálogo en dos pistas: el circuito de la [intro](../assets/scenes/race-intro/README.md) y Sierra Alta. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
-| Menú | Controles táctiles |
+| Taller | Pista y carrera |
 | --- | --- |
-| ![Selección de auto](renders/menu.webp) | ![Celular en horizontal](renders/touch.webp) |
+| ![Selección de auto](renders/menu.webp) | ![Selección de pista](renders/tracks.webp) |
+| **En carrera, en celular** | **Pausa** |
+| ![Celular en horizontal](renders/touch.webp) | ![Menú de pausa](renders/pause.webp) |
+
+## Menús
+
+Todo ocurre en el taller y sin recargar la página. Se ven todos los autos, colores y pistas a la vez.
+
+- **Taller:** autos en la tira de abajo y colores encima. El auto cambia de pintura al instante, con sus reflejos en el piso.
+- **Pista y carrera:** las dos pistas con foto y trazado, rivales, parrilla y ayudas.
+- **Con amigos:** cuenta, crear sala, entrar con código y sala con cuatro lugares.
+- **Ajustes:** controles, gráficos, pantalla completa, instalar y sonido.
+- **Pausa:** seguir, reiniciar, controles y salir. En línea la carrera no se detiene.
+
+El menú aparece primero y la pista se prepara detrás; la línea amarilla de Correr muestra el avance. En el menú no se dibuja la escena 3D.
+
+Las imágenes del taller están en `garage/` y salen de Blender con `python3 tools/web/garage.py` (`--only f458` para un solo auto). Cada auto se renderiza con pintura negra y blanca; `js/garage.js` mezcla las dos por canal para obtener cualquier color. Antes de agregar un auto al juego, genera también estas imágenes.
 
 ## Con amigos
 
-Hasta 4 jugadores por sala. Toca **Con amigos**, entra con tu cuenta, crea una sala y manda el enlace o el código. Cada quien elige auto, el anfitrión elige pista y da la salida. No hay choques entre jugadores ni rivales de la máquina.
+Hasta 4 jugadores por sala. Toca **Con amigos**, entra con tu cuenta, crea una sala y manda el enlace o el código. Cada quien elige auto y color en el taller sin salir de la sala, el anfitrión elige pista y da la salida. No hay choques entre jugadores ni rivales de la máquina.
 
 - **Cuentas:** usuario y contraseña, sin correo. Supabase exige uno, así que se usa `usuario@usuarios.sprint.jasubip.com`, que nadie recibe. No hay recuperación automática: la contraseña se cambia desde el panel de Supabase, en Authentication.
 - **Sala:** la función `sala` de la base decide lugares, anfitrión, salida y resultados. Las tablas están en el esquema `private`, que la API no expone.
@@ -21,9 +37,9 @@ El proyecto de Supabase es `sprint`. Su SQL está en [`supabase/migrations`](../
 
 ## Sierra Alta
 
-Al ganar las cuatro vueltas del circuito original, los resultados muestran una cuenta regresiva de cinco segundos. El botón Sierra Alta permite avanzar antes y Cambiar de auto cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. En Sierra Alta la carrera termina en la tabla de resultados.
+Al ganar las cuatro vueltas del circuito original, los resultados muestran una cuenta regresiva de cinco segundos. El botón Sierra Alta permite avanzar antes y cualquier otra opción cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. En Sierra Alta la carrera termina en la tabla de resultados.
 
-El botón Pista cambia entre el circuito original y `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
+Se elige en **Pista y carrera** o con `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
 
 Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin generar los autos. Exporta GLB en metros con Y vertical. El importador debe admitir EXT_mesh_gpu_instancing. En el motor de PC habrá que configurar colisiones, niveles de detalle, iluminación y física. El visor usa asfalto convencional para exportarlo y el juego conserva su material procedural.
 
@@ -37,7 +53,7 @@ python3 tools/web/build.py
 python3 -m http.server -d web 8000
 ```
 
-Tarda unos 5 min la primera vez. `--only f458` construye un solo auto y `--force` lo rehace todo. Los GLB quedan en `_out/web/glb/` (o en `$SPRINT_HEAVY`) para usarlos en otros proyectos.
+Tarda unos 5 min la primera vez. `--only f458` construye un solo auto y `--force` lo rehace todo. `orient.py` voltea las piezas que miran hacia adentro, que se ven en Blender y faltan en el juego. Los GLB quedan en `_out/web/glb/` (o en `$SPRINT_HEAVY`) para usarlos en otros proyectos.
 
 ## Cifras reales
 
@@ -87,9 +103,9 @@ Con **Ayudas** activadas, el auto del jugador dobla más fácil que en la físic
 
 ## Pantalla completa e instalación
 
-- El menú tiene el botón **Pantalla**. En celular, Correr también la activa, salvo que la persona haya elegido la vista normal.
-- Es una aplicación web instalable: `manifest.webmanifest`, `icons/` y `sw.js`. En Android aparece **Instalar** en el menú; en iPhone se usa Compartir y Agregar a inicio, porque Safari no permite la pantalla completa desde la página.
-- `sw.js` guarda modelos, texturas y librerías, y el juego abre sin internet. **Al cambiar modelos o texturas, sube el número de `ASSETS`** para que se descarguen de nuevo.
+- Se activa en **Ajustes, Imagen**. En celular, Correr también la activa, salvo que la persona haya elegido la vista normal.
+- Es una aplicación web instalable: `manifest.webmanifest`, `icons/` y `sw.js`. En Android aparece **Instalar** en Ajustes, Imagen; en iPhone se usa Compartir y Agregar a inicio, porque Safari no permite la pantalla completa desde la página.
+- `sw.js` guarda modelos, texturas y librerías, y el juego abre sin internet. **Al cambiar modelos o texturas, sube el número de `ASSETS`** (también con las imágenes de `garage/`) para que se descarguen de nuevo.
 
 ## Publicar en Vercel
 
@@ -109,7 +125,9 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 | `js/cars.js` | Arma los GLB: pintura, luces, ruedas y alerón activo |
 | `js/effects.js` | Humo, chispas y marcas de llanta |
 | `js/synth.js`, `js/audio.js` | Síntesis de motores, público y mezcla |
-| `js/main.js` | Render, cámaras, interfaz y controles |
+| `js/garage.js` | Taller del menú: mezcla las dos fotos de cada auto en el color elegido |
+| `js/menu.js`, `ui.css` | Piezas y estilo de menús, pausa y resultados |
+| `js/main.js` | Render, cámaras, lógica de menús y controles |
 | `sw.js` | Copia local para abrir rápido y sin internet |
 
 `track.js`, `physics.js` y `race.js` no dependen de gráficos. `node tools/web/simulate.mjs` corre carreras completas y muestra tiempos, choques y posiciones. `node tools/web/bench.mjs` compara cada auto con sus cifras reales.

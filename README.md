@@ -6,7 +6,7 @@
 
 ### [▶ Jugar ahora](https://sprint.jasubip.com)
 
-Gratis, sin descargas ni registro · Computadora y celular
+Gratis y sin descargas · Computadora y celular
 
 [![Carrera con el Ferri 458 Italia](web/renders/race.webp)](https://sprint.jasubip.com)
 
@@ -17,15 +17,17 @@ Gratis, sin descargas ni registro · Computadora y celular
 ## Qué trae
 
 - **Carreras de 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
+- **Con amigos:** salas de hasta 4 jugadores con un enlace o un código. Solo esto necesita cuenta, con usuario y contraseña.
+- **Dos pistas:** un circuito con gradas y Sierra Alta, una carretera de montaña con 51 m de desnivel.
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
 - **Sonido propio** para cada tipo de motor.
-- **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción y estabilidad.
+- **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción, estabilidad y giro.
 - **Teclado, control o pantalla táctil**, con botones y sensibilidad ajustables en celular.
 - **Instalable** como aplicación. Después de la primera carga abre sin internet.
 
-| Elige tu auto | Juega en el celular |
+| Elige tu auto en el taller | Juega en el celular |
 | --- | --- |
-| ![Menú de selección](web/renders/menu.webp) | ![Controles táctiles](web/renders/touch.webp) |
+| ![Taller con los autos](web/renders/menu.webp) | ![Controles táctiles](web/renders/touch.webp) |
 
 ## Controles
 
@@ -79,7 +81,7 @@ Los detalles y la publicación en Vercel están en la [guía del juego web](web/
 
 ## Hacia dónde va
 
-Las versiones 1.x son la carrera web: una pista y autos en tierra. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
+Las versiones 1.x y 2.x son la carrera web, con autos en tierra. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
 
 El motor de esa versión sigue abierto. Consulta las [decisiones](knowledge/decisions.md) y los [avances](knowledge/progress.md).
 
