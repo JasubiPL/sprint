@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex y Claude Code · Apagones en carrera
+
+En Chrome con WebGPU, un reflejo HDR extremo entraba al bloom y sus escalas de desenfoque teñían de negro toda la imagen 3D durante varios segundos, mientras el HUD seguía visible. Acotar a 32 la luz que entra al bloom lo eliminó sin cambiar el rango de la imagen base. Para medirlo sirve Chrome sin interfaz por CDP con `--enable-unsafe-webgpu`, `self.__sprint={auto:true}` y capturas cada 0.1 s del brillo de la franja central. Sin el arreglo, el circuito original dio 446 cuadros negros en 100 s; con él, ninguno en 3 vueltas del circuito ni en 2 de Sierra Alta.
+
 ## 2026-12-26 · Codex · Reflejos del 750S
 
 En Chrome con WebGPU, el mapa de entorno de CubeCamera oscurecía la pintura hasta el negro. Al retirar el mapa del material, el mismo 750S recuperó el color con el entorno prefiltrado. Probado en Alta y Ultra. En WebGL se mantiene la captura dinámica.
