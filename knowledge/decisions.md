@@ -14,6 +14,7 @@
 - **2026-12-23 · Nombre del BYD Seal:** VYD Seal.
 - **2026-12-23 · Placa:** todos los autos llevan su nombre donde va la placa.
 - **2026-12-23 · Repositorio:** un commit por auto. Suben los scripts de regeneración y los renders, nunca los modelos.
+- **2026-12-26 · Multijugador web:** con Supabase, máximo 4 jugadores por sala, cuentas con usuario y contraseña, sin correo.
 
 ## Preguntas abiertas
 

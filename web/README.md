@@ -8,6 +8,17 @@ Carrera jugable de 4 vueltas con los siete autos del catálogo y el circuito de 
 | --- | --- |
 | ![Selección de auto](renders/menu.webp) | ![Celular en horizontal](renders/touch.webp) |
 
+## Con amigos
+
+Hasta 4 jugadores por sala. Toca **Con amigos**, entra con tu cuenta, crea una sala y manda el enlace o el código. Cada quien elige auto, el anfitrión elige pista y da la salida. No hay choques entre jugadores ni rivales de la máquina.
+
+- **Cuentas:** usuario y contraseña, sin correo. Supabase exige uno, así que se usa `usuario@usuarios.sprint.jasubip.com`, que nadie recibe. No hay recuperación automática: la contraseña se cambia desde el panel de Supabase, en Authentication.
+- **Sala:** la función `sala` de la base decide lugares, anfitrión, salida y resultados. Las tablas están en el esquema `private`, que la API no expone.
+- **Posiciones:** directo entre jugadores por WebRTC, 30 veces por segundo. Si no hay conexión directa pasan por Supabase Realtime, con menos envíos para caber en el plan gratis.
+- **Rivales:** `Ghost`, en `js/net.js`, calcula dónde va cada auto en este momento a partir de su último dato.
+
+El proyecto de Supabase es `sprint`. Su SQL está en [`supabase/migrations`](../supabase/migrations) y la función que crea cuentas en [`supabase/functions/cuenta`](../supabase/functions/cuenta). Esa función solo responde a `sprint.jasubip.com` y a `localhost:8000`. `node tools/web/net-test.mjs` mide el error de posición con distintas redes.
+
 ## Sierra Alta
 
 Al ganar las cuatro vueltas del circuito original, los resultados muestran una cuenta regresiva de cinco segundos. El botón Sierra Alta permite avanzar antes y Cambiar de auto cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. En Sierra Alta la carrera termina en la tabla de resultados.
@@ -77,6 +88,9 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 | `js/track.js` | Trazado de `f1_track.py`, proyección sobre el eje y trazada ideal |
 | `js/physics.js` | Física de dos ejes, motor, caja, ayudas y choques |
 | `js/race.js` | Parrilla, IA, vueltas y posiciones |
+| `js/net.js` | Sala, conexión entre jugadores y autos de los demás |
+| `js/account.js` | Crear cuenta y entrar |
+| `js/supabase.js` | Librería de Supabase empacada con `tools/web/supabase.sh` |
 | `js/world.js` | Pista, gradas, público, boxes, árboles, cielo y luz |
 | `js/cars.js` | Arma los GLB: pintura, luces, ruedas y alerón activo |
 | `js/effects.js` | Humo, chispas y marcas de llanta |
