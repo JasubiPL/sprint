@@ -22,7 +22,7 @@ Gratis y sin descargas · Computadora y celular
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
 - **Sonido propio** para cada tipo de motor.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción, estabilidad y giro.
-- **Teclado, control o pantalla táctil**, con botones y sensibilidad ajustables en celular.
+- **Teclado, control de PlayStation o Xbox, o pantalla táctil.** Con control se juega todo, también los menús. En celular se ajustan los botones y la sensibilidad.
 - **Instalable** como aplicación. Después de la primera carga abre sin internet.
 
 | Elige tu auto en el taller | Juega en el celular |
@@ -31,12 +31,18 @@ Gratis y sin descargas · Computadora y celular
 
 ## Controles
 
-| Acción | Teclado | Control | Táctil |
-| --- | --- | --- | --- |
-| Girar | Flechas o A y D | Palanca izquierda | Flechas, volante o deslizar |
-| Acelerar y frenar | Flechas o W y S | Gatillos | Pedales |
-| Derrapar | Espacio | B | Botón Derrape |
-| Cámara, volver a pista, pausa | C, R, P | Y, Select, Start | Iconos de arriba |
+| Acción | Teclado | PlayStation | Xbox | Táctil |
+| --- | --- | --- | --- | --- |
+| Girar | Flechas o A y D | Palanca izquierda | Palanca izquierda | Flechas, volante o deslizar |
+| Acelerar y frenar | Flechas o W y S | R2 y L2 | RT y LT | Pedales |
+| Derrapar | Espacio | ○ | B | Botón Derrape |
+| Cámara | C | △ | Y | Icono de arriba |
+| Volver a la pista | R | Create | Ver | Icono de arriba |
+| Pausa | P | Options | Menú | Icono de arriba |
+| Elegir y volver en menús | Mouse | ✕ y ○ | A y B | Tocar |
+| Cambiar de auto | Flechas | L1 y R1 | LB y RB | Tocar |
+
+**Usar un control en Mac o PC:** conéctalo por cable o Bluetooth, abre el juego y presiona cualquier botón. Para emparejar uno de PS5, mantén presionados Create y PS hasta que la luz parpadee y elígelo en los ajustes de Bluetooth.
 
 ## Los autos
 

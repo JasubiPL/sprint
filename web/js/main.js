@@ -15,6 +15,7 @@ import {Account} from './account.js';
 import {Net,CODE,newCode} from './net.js';
 import {Garage} from './garage.js';
 import * as M from './menu.js';
+import {pad,PadMenu} from './pad.js';
 
 const isT=()=>coarse||!!dbg.touch;
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,show=(e,v)=>$(e).classList.toggle('hide',!v);
@@ -230,11 +231,25 @@ zone($('pads'),['gas','brk','hb'],()=>true);zone($('steer'),['sl','sr'],()=>set.
 function curveHelp(){const p=race.player,v=p.speed;if(v<8||p.surface==2||p.wrong)return 0;const n=track.n,i=p.pr.i,j=(i+Math.round((4+v*.22)/track.step))%n,k=(track.P[i].k+track.P[j].k)/2,L=p.spec.wheelbase,dm=Math.min(.56,Math.atan(L*p.spec.mu*9.81*1.12/Math.max(v,4)**2)+.075);
   const t=track.P[j],e=((Math.atan2(t.ty,t.tx)-p.h+Math.PI)%6.28318+6.28318)%6.28318-Math.PI;return clamp((Math.atan(L*k*(1+.0016*v*v))*.45+clamp(e,-.3,.3)*.08)/dm,-.42,.42)}
 $('bReset').onclick=()=>resetP();
-let padPrev=[];
+// Botones del control. En carrera, gatillos y palanca se leen en readInput().
+const padMenu=new PadMenu({
+  root:()=>sheetOpen()?$('sheet').firstElementChild:mode=='menu'&&!waiting&&!$('menu').classList.contains('hide')?$('menu'):null,
+  start:r=>r.id=='menu'?padMenu.home&&r.querySelector(padMenu.home)||$('cars').querySelector('[aria-pressed=true]'):r.querySelector('[data-focus],.trk[aria-pressed=true],.tabs [aria-pressed=true],.red:not(:disabled)')||r.querySelector('.bd button,button'),
+  focus:e=>{if(e.matches('.car,.sw')&&e.getAttribute('aria-pressed')!='true')e.click()},
+  hello:g=>{const ps=/054c|dualsense|dualshock|playstation|wireless controller/i.test(g.id);$('padhint').innerHTML=[[ps?'✕':'A','Elegir'],[ps?'○':'B','Volver'],[ps?'L1 R1':'LB RB','Cambiar auto'],[ps?'Options':'Menú','Correr']].map(([k,t])=>`<b>${k}</b>${t}`).join('');document.body.classList.add('pad')},
+  press(i){
+    const r=this.root();
+    if(sheetOpen()){if(i==0)padMenu.click(r);else if(sheet=='pause'&&(i==1||i==9))pause(false);else if(i==1&&sheet!='results')closeSheet();
+      else if((i==4||i==5)&&sheet=='settings'){const T=[...r.querySelectorAll('[data-tab]')],n=T[T.findIndex(t=>t.dataset.tab==tab)+(i==5?1:-1)];if(n){n.click();padMenu.focus(r.querySelector(`[data-tab=${tab}]`))}}}
+    else if(r){if(i==0){const a=padMenu.at(r);a?.matches('.car,.sw')?padMenu.focus($('go')):padMenu.click(r)}else if(i==9)run();else if(i==4||i==5){turn(i==5?1:-1);padMenu.focus($('cars').querySelector('[aria-pressed=true]'))}}
+    else if(mode=='race'){if(phase=='intro'&&(i==0||i==9))phaseT=99;else if(i==9)pause();else if(i==3)camMode=(camMode+1)%4;else if(i==8)resetP()}
+  }});
+// Un botón del control puede no contar como toque para el sonido: el primer clic o tecla lo activa.
+for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{if(audio.ctx?.state=='suspended')audio.ctx.resume().catch(()=>{})});
 function readInput(dt){
   let s=(kd('ArrowLeft','KeyA')?1:0)-(kd('ArrowRight','KeyD')?1:0),t=kd('ArrowUp','KeyW')?1:0,b=kd('ArrowDown','KeyS')?1:0,h=kd('Space'),an=false;
   const T=isT();if(T){if(touch.dir)s=touch.dir;if(touch.steer){s=Math.sign(touch.steer)*Math.pow(Math.abs(touch.steer),1.45);an=true}t=Math.max(t,touch.gas);b=Math.max(b,touch.brk);h=h||!!touch.hb;if(set.throttle=='auto'&&!b)t=phase=='go'?1:phase=='lights'?.5:0}
-  const g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected);if(g){const a=g.axes[0]||0,B=i=>g.buttons[i]?.value||0,hit=i=>g.buttons[i]?.pressed&&!padPrev[i];if(Math.abs(a)>.1){s=-Math.sign(a)*Math.pow((Math.abs(a)-.1)/.9,1.5);an=true}t=Math.max(t,B(7),B(0));b=Math.max(b,B(6),B(2));h=h||B(1)>.5;if(hit(3))camMode=(camMode+1)%4;if(hit(9))pause();if(hit(8))resetP();padPrev=g.buttons.map(x=>x.pressed)}
+  const g=pad();if(g){const a=g.axes[0]||0,B=i=>g.buttons[i]?.value||0;if(Math.abs(a)>.1){s=-Math.sign(a)*Math.pow((Math.abs(a)-.1)/.9,1.5);an=true}t=Math.max(t,B(7),B(0));b=Math.max(b,B(6),B(2));h=h||B(1)>.5}
   const soft=T&&touch.dir?[2.2,3.2,4.6][set.sens]*(1.15-.35*clamp((race?.player.speed||0)/60,0,1)):4.2,rate=an?14:s==0?6.5:Math.sign(s)!=Math.sign(inp.man)&&inp.man?9:soft;inp.man=(inp.man||0)+clamp(s-(inp.man||0),-dt*rate,dt*rate);inp.steer=T&&set.help&&phase=='go'?clamp(inp.man+curveHelp()*(1-Math.abs(inp.man)*.6),-1,1):inp.man;inp.thr=t;inp.brk=b;inp.hb=h;if(dbg.auto)Object.assign(inp,race.player.driver.update(dt,race.cars,race.time))}
 
 // ---------- pantallas y HUD
