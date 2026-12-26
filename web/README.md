@@ -10,6 +10,8 @@ Carrera jugable de 4 vueltas con los siete autos del catálogo y el circuito de 
 
 ## Sierra Alta
 
+Al ganar las cuatro vueltas del circuito original, los resultados muestran una cuenta regresiva de cinco segundos. El botón Sierra Alta permite avanzar antes y Cambiar de auto cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. En Sierra Alta la carrera termina en la tabla de resultados.
+
 El botón Pista cambia entre el circuito original y `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
 
 Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin generar los autos. Exporta GLB en metros con Y vertical. El importador debe admitir EXT_mesh_gpu_instancing. En el motor de PC habrá que configurar colisiones, niveles de detalle, iluminación y física. El visor usa asfalto convencional para exportarlo y el juego conserva su material procedural.
@@ -66,7 +68,7 @@ En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o Web
 
 ## Publicar en Vercel
 
-Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx vercel --prod` dentro de ella). Conectar el repo no basta: los modelos no están ahí. Como `.gitignore` está en la raíz, la terminal de Vercel sí sube `cars/` y `tex/` al trabajar desde `web/`.
+Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx vercel --prod` dentro de ella). Conectar el repo no basta: los modelos no están ahí. Como `.gitignore` está en la raíz, la terminal de Vercel sí sube `cars/`, `fans/` y `tex/` al trabajar desde `web/`.
 
 ## Código
 
@@ -93,8 +95,8 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 - Three.js y la tipografía se cargan de internet.
 En Sierra Alta, pulsa Público varias veces para visitar los 19 grupos. El atlas spectators.png se generó para Sprint. Los planos giran hacia la cámara en el navegador. Para PC hay que implementar esa orientación en el motor de destino.
 
-## P�blico de Sierra Alta
+## Público de Sierra Alta
 
-Pulsa P�blico para recorrer los grupos y �ngulo para cambiar la perspectiva. Los 182 espectadores usan 17 mallas est�ticas con texturas de [Mint](https://mint.gg/free-3d-everyday-people-models), bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Incluyen [fot�grafos](https://mint.gg/free-3d-models/photographer-character) y [aficionados](https://mint.gg/free-3d-models/cheering-soccer-fan). El manifiesto `web/js/fan-models.js` contiene los identificadores de las fichas en `https://mint.gg/free-3d-models/<id>`.
+Pulsa Público para recorrer los grupos y Ángulo para cambiar la perspectiva. Los 182 espectadores usan 17 mallas estáticas con texturas de [Mint](https://mint.gg/free-3d-everyday-people-models), bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Incluyen [fotógrafos](https://mint.gg/free-3d-models/photographer-character) y [aficionados](https://mint.gg/free-3d-models/cheering-soccer-fan). El manifiesto `web/js/fan-models.js` contiene los identificadores de las fichas en `https://mint.gg/free-3d-models/<id>`.
 
-El proceso de construcci�n ejecuta `python tools/web/fans.py`. Tambi�n se puede ejecutar por separado para el visor. Necesita curl y acceso a Mint la primera vez. A�ade los archivos locales de `web/fans/` al despliegue junto con las texturas y autos.
+El proceso de construcción ejecuta `python tools/web/fans.py`. También se puede ejecutar por separado para el visor. Necesita curl y acceso a Mint la primera vez. Añade los archivos locales de `web/fans/` al despliegue junto con las texturas y autos.

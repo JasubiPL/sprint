@@ -1,4 +1,4 @@
-import {mountain,elevation} from './track.js';
+import {mountain,elevation,selectCourse} from './track.js';
 import * as THREE from 'three/webgpu';
 import {pass,uniform,Fn,float,vec2,vec3,vec4,uv,screenUV,screenCoordinate,interleavedGradientNoise,mix,smoothstep,length,renderOutput,luminance,mrt,output,normalView,time,hash,fog,rangeFogFactor,color,positionWorld,cameraPosition,normalWorld} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
@@ -38,19 +38,21 @@ const fmt=t=>!isFinite(t)?'–':`${Math.floor(t/60)}:${(t%60).toFixed(2).padStar
 const route=$('route');
 route.lastElementChild.textContent=mountain?'Sierra Alta':'Circuito';
 route.onclick=()=>{const url=new URL(location.href);if(mountain)url.searchParams.delete('track');else url.searchParams.set('track','sierra');location.assign(url)};
-const track=new Track(),audio=new Audio(phone);
+let track=new Track();
+const audio=new Audio(phone);
+const recordKey=()=>mountain?'sierra:'+set.car:set.car;
 let R,scene,cam,W,pipe,Q,fx,skids,race=null,models=[],show3d,mode='load',camMode=0,paused=false,U,cubeCam,cubeRT,prScale=1,booted=false;
 
 // ---------- arranque del motor gráfico
 const total={n:0,of:1};function prog(t,f){if(t)$('msg').textContent=t;if(f!=null)$('bar').firstChild.style.width=clamp(f*100,0,100)+'%'}
-async function boot(){
-  touch.layout();mode='load';show('load',1);$('load').style.opacity=1;show('menu',0);prog('Preparando la pista',.04);
+async function boot(advance=false){
+  touch.layout();mode='load';show('load',1);$('load').style.opacity=1;show('menu',0);prog(advance?'Siguiente carrera · Sierra Alta':'Preparando la pista',.04);
   Q=QUAL[set.q];load=0;if(R){R.setAnimationLoop(null);pipe?.dispose?.();R.dispose();$('stage').replaceChildren();models=[];race=null;show3d=null;audio.clearCars()}
   R=new THREE.WebGPURenderer({antialias:false,powerPreference:'high-performance',forceWebGL:!!dbg.gl});await R.init();
   $('stage').append(R.domElement);R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(55,1,.12,2400);cam.layers.enable(1);cam.layers.enable(2);
   await document.fonts?.load?.('italic 900 40px "Saira Condensed"').catch(()=>{});
-  prog('Levantando gradas',.1);W=await buildWorld(scene,track,Q);await new Promise(r=>setTimeout(r));
+  prog(mountain?'Preparando Sierra Alta':'Levantando gradas',.1);W=await buildWorld(scene,track,Q);await new Promise(r=>setTimeout(r));
   // niebla cálida hacia el sol
   const dir=positionWorld.sub(cameraPosition),dist=dir.length(),s=dir.normalize().dot(vec3(-0.6370,0.5150,0.5736)).mul(.5).add(.5).pow(3),fc=mix(vec3(.42,.42,.50),vec3(1.0,.66,.40),s);scene.fogNode=fog(fc,float(1).sub(dist.div(1150).pow(1.25).negate().exp()).mul(.7));
   const pm=new THREE.PMREMGenerator(R),env=W.envScene();W.uSky.value=2.2;scene.environment=pm.fromScene(env,0,.1,2000).texture;scene.environmentIntensity=1.05;W.uSky.value=1.45;
@@ -64,7 +66,7 @@ async function boot(){
   await garage();prog('Afinando motores',.94);await audio.ready;drawScreen();
   await warm()
   prog(null,1);frame.last=0;booted=true;if(!dbg.manual)R.setAnimationLoop(frame);else frame(16);
-  mode='menu';ui();show('menu',1);$('load').style.opacity=0;setTimeout(()=>show('load',0),500);dbg.ready?.();
+  ui();if(advance)await startRace();else{mode='menu';show('menu',1)}$('load').style.opacity=0;setTimeout(()=>show('load',0),500);dbg.ready?.();
 }
 // Compila todo antes de correr: lo que está fuera de cámara u oculto causaría tirones al aparecer.
 const warm=async()=>{if(dbg.noCompile)return;const cull=[],vis=[];for(const m of models)m.warm();for(const o of[fx.mesh,fx.sl]){vis.push(o);o.visible=true}
@@ -124,10 +126,40 @@ async function startRace(){
   catch(e){fail(e)}finally{$('go').disabled=false;$('go').textContent='Correr'}}
 function toMenu(){mode='menu';paused=false;race=null;dropModels();audio.clearCars();show('hud',0);show('touch',0);show('sheet',0);show('menu',1);W.uExcite.value=0;ui();garage().catch(fail)}
 let toastT=0;function toast(t,s='',d=2.2){const e=$('toast');e.children[0].textContent=t;e.children[1].textContent=s;show('toast',1);toastT=d}
-function onLap(c,t,lap){if(!c.isPlayer)return drawScreen();const k=set.car,rec=!best[k]||t<best[k];if(rec){best[k]=t;try{localStorage.setItem('sprint.best',JSON.stringify(best))}catch{}}
+function onLap(c,t,lap){if(!c.isPlayer)return drawScreen();const k=recordKey(),rec=!best[k]||t<best[k];if(rec){best[k]=t;try{localStorage.setItem('sprint.best',JSON.stringify(best))}catch{}}
   if(lap<race.laps){toast(lap==race.laps-1?'Última vuelta':fmt(t),lap==race.laps-1?fmt(t)+(rec?', tu mejor vuelta':''):rec?'Tu mejor vuelta con este auto':'Vuelta '+lap);audio.beep(lap==race.laps-1?990:760,.22,.12)}cheer=1;drawScreen()}
 function onFinish(c){drawScreen();if(!c.isPlayer)return;phase='finish';finT=0;playerPos=c.place;cheer=1.4;camInit=false;toast(c.place==1?'¡Ganaste!':c.place+'.º lugar',fmt(c.finishTime),3.6);show('touch',0)}
-function results(){phase='done';const L=race.order,p=race.player;$('sheet').firstElementChild.innerHTML=`<h2>${playerPos==1?'¡Victoria!':playerPos+'.º lugar'}</h2><p>Mejor vuelta ${fmt(p.best)}, tiempo total ${fmt(p.finishTime)}.</p><table class="num">${L.map((c,i)=>`<tr class="${c.isPlayer?'me':''}"><td>${i+1}</td><td>${CARS[c.id].name}</td><td>${fmt(c.best)}</td><td>${c.done?fmt(c.finishTime):'En pista'}</td></tr>`).join('')}</table><div class="bt"><button id="again">Otra carrera</button><button id="menuB">Cambiar de auto</button></div>`;show('sheet',1);show('hud',0);$('again').onclick=()=>startRace();$('menuB').onclick=toMenu;$('again').focus({preventScroll:true})}
+async function advanceToSierra(){
+  show('sheet',0);
+  selectCourse(true);
+  track=new Track();
+  drawMap();
+  route.lastElementChild.textContent='Sierra Alta';
+  const url=new URL(location.href);
+  url.searchParams.set('track','sierra');
+  history.replaceState(history.state,'',url);
+  await boot(true);
+}
+function results(){
+  phase='done';
+  const advance=!mountain&&playerPos===1;
+  const L=race.order,p=race.player;$('sheet').firstElementChild.innerHTML=`<h2>${playerPos==1?'¡Victoria!':playerPos+'.º lugar'}</h2><p>Mejor vuelta ${fmt(p.best)}, tiempo total ${fmt(p.finishTime)}.</p><table class="num">${L.map((c,i)=>`<tr class="${c.isPlayer?'me':''}"><td>${i+1}</td><td>${CARS[c.id].name}</td><td>${fmt(c.best)}</td><td>${c.done?fmt(c.finishTime):'En pista'}</td></tr>`).join('')}</table><div class="bt"><button id="again">${advance?'Sierra Alta en 5 s':'Otra carrera'}</button><button id="menuB">Cambiar de auto</button></div>`;show('sheet',1);show('hud',0);const again=$('again');
+  let timer,remaining=5,closed=false;
+  function leave(action){
+    if(closed)return;
+    closed=true;clearInterval(timer);
+    again.disabled=$('menuB').disabled=true;
+    action();
+  }
+  again.onclick=()=>leave(advance?()=>advanceToSierra().catch(fail):startRace);
+  $('menuB').onclick=()=>leave(toMenu);
+  if(advance)timer=setInterval(()=>{
+    if(document.hidden)return;
+    if(--remaining===0)again.click();
+    else again.textContent='Sierra Alta en '+remaining+' s';
+  },1000);
+  again.focus({preventScroll:true});
+}
 function pause(v=!paused){if(mode!='race'||phase=='done'||phase=='finish')return;paused=v;if(v){$('sheet').firstElementChild.innerHTML=`<h2>Pausa</h2>${isT()?'':'<p>'+'Flechas o WASD para manejar, espacio para el freno de mano, C para la cámara y R para volver a la pista. También funciona con control.</p>'}<div class="bt"><button id="cont">Seguir</button><button id="re">Reiniciar</button><button id="menuB">Salir al menú</button></div>${isT()?'<div style="height:14px"></div>'+ctlHTML():''}`;$('cont').onclick=()=>pause(false);$('re').onclick=()=>startRace();$('menuB').onclick=toMenu;$('cont').focus({preventScroll:true})}show('sheet',v)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);audio.ctx?.suspend?.()}else audio.ctx?.resume?.()});
 
@@ -185,12 +217,13 @@ function drawScreen(){if(mountain)return;const c=W.screen.getContext('2d');c.fil
   W.screenTex.needsUpdate=true}
 const map=$('map').getContext('2d'),mbg=document.createElement('canvas');const mx=x=>(250-x)*.93+0,my=y=>38+y*1.62;// la recta corre de derecha a izquierda en el mundo; aquí se dibuja en espejo para leerse natural
 const MP=(x,y)=>mountain?[202+x*.52,295-y*.52]:[24+(x+222)/(207+222)*372,306-(y+6)/(172)*282];
-{mbg.width=420;mbg.height=330;const c=mbg.getContext('2d');c.lineJoin='round';const path=()=>{c.beginPath();track.P.forEach((p,i)=>i%4||c.lineTo(...MP(p.x,p.y)));c.closePath()};path();c.strokeStyle='rgba(18,19,24,.75)';c.lineWidth=21;c.stroke();path();c.strokeStyle='#f6f3ec';c.lineWidth=11;c.stroke();const a=MP(-45,-13),b=MP(-45,13);c.strokeStyle='#d3171f';c.lineWidth=7;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+function drawMap(){mbg.width=420;mbg.height=330;const c=mbg.getContext('2d');c.lineJoin='round';const path=()=>{c.beginPath();track.P.forEach((p,i)=>i%4||c.lineTo(...MP(p.x,p.y)));c.closePath()};path();c.strokeStyle='rgba(18,19,24,.75)';c.lineWidth=21;c.stroke();path();c.strokeStyle='#f6f3ec';c.lineWidth=11;c.stroke();const a=MP(-45,-13),b=MP(-45,13);c.strokeStyle='#d3171f';c.lineWidth=7;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+drawMap();
 let hudT=0,lastP=0;
 function hudInit(){$('pT').textContent='/'+race.cars.length;hudT=0;show('lights',0);show('toast',0)}
 function hud(dt){const p=race.player,k=Math.round(p.speed*3.6);$('kmh').textContent=k;$('gear').textContent=p.rev?'R':phase!='go'&&phase!='finish'?'N':p.spec.ev?'D':p.gear;const q=clamp(p.rpm/p.spec.redline,0,1),e=$('rpm').firstChild;e.style.transform=`scaleX(${q.toFixed(3)})`;e.style.background=q>.93?'#ff2a22':q>.82?'#f5b216':'#f6f3ec';
   map.clearRect(0,0,420,330);map.drawImage(mbg,0,0);for(const c of [...race.order].reverse()){const [x,y]=MP(c.x,c.y);map.beginPath();map.arc(x,y,c.isPlayer?13:9,0,7);map.fillStyle=c.isPlayer?'#f5b216':c.hex;map.fill();map.lineWidth=3;map.strokeStyle='#121318';map.stroke()}
-  if((hudT-=dt)<=0){hudT=.15;$('pN').textContent=p.place;const lap=clamp(p.lap+1,1,race.laps);$('lap').innerHTML=`Vuelta <b>${lap}/${race.laps}</b><br>${fmt(Math.max(0,race.time-p.lapStart))}`;$('times').innerHTML=(p.lapTimes.length?`Última ${fmt(p.lapTimes.at(-1))}<br>`:'')+(isFinite(p.best)?`Mejor ${fmt(p.best)}`:best[set.car]?`Récord ${fmt(best[set.car])}`:'');
+  if((hudT-=dt)<=0){hudT=.15;$('pN').textContent=p.place;const lap=clamp(p.lap+1,1,race.laps);$('lap').innerHTML=`Vuelta <b>${lap}/${race.laps}</b><br>${fmt(Math.max(0,race.time-p.lapStart))}`;$('times').innerHTML=(p.lapTimes.length?`Última ${fmt(p.lapTimes.at(-1))}<br>`:'')+(isFinite(p.best)?`Mejor ${fmt(p.best)}`:best[recordKey()]?`Récord ${fmt(best[recordKey()])}`:'');
     $('order').innerHTML=race.order.map((c,i)=>{const g=(c.progress-p.progress)/Math.max(p.speed,14);return`<div class="${c.isPlayer?'me':''}"><span>${i+1}</span><i style="--c:${c.hex}"></i><span>${CARS[c.id].name}</span><em>${c.isPlayer||phase!='go'?'':(g>0?'-':'+')+Math.abs(g).toFixed(1)}</em></div>`}).join('');
     if(p.wrong>1.2)toast('Sentido contrario','Da la vuelta o vuelve a la pista',.5);if(p.place!==lastP&&phase=='go'){lastP=p.place;cheer=Math.max(cheer,.75);drawScreen()}}
   if(toastT>0&&(toastT-=dt)<=0)show('toast',0)}

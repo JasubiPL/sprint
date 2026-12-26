@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Cambio de circuito
+
+Al cambiar de pista sin recargar, el ancho de asfalto y los límites de colisión deben cambiar junto con la ruta. Se reconstruye el minimapa tras seleccionar la pista y se reutiliza el arranque gráfico. En Chrome se probaron segundo lugar, cancelación, avance automático y fin en Sierra Alta.
+
 ## 2026-12-26 · Codex · Cycles en Sierra Alta
 
 El HDRI de los autos con giro de 45° dejaba la meta en sombra. Con −10° ilumina el pórtico. Usar OptiX en la RTX 4070 y compartir las mallas de los pinos permitió renderizar la pista completa sin convertir las instancias en mallas únicas. Los parámetros y cámaras se conservan en [la guía](../tools/blender/sierra.md).
