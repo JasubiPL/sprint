@@ -3,8 +3,9 @@ import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 import {Track,elevation} from './track.js';
 import {buildSierra} from './sierra.js';
 
+async function preview(){
 const track=new Track(),scene=new T.Scene(),group=new T.Group();
-scene.add(group);buildSierra(group,track);
+scene.add(group);const {face,stands}=await buildSierra(group,track);
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 document.body.append(renderer.domElement);
@@ -28,7 +29,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-75,right:75,bottom:-75,top:75,far:400});
 sun.shadow.normalBias=.035;scene.add(sun,sun.target);
 const $=id=>document.getElementById(id);
-let aerial=false;
+let aerial=false,site=null,nextSite=0;
 function draw(){
   const s=track.startS+track.length*Number($('station').value)/1000;
   const p=track.at(s),q=track.at(s+12),h=elevation(p.x,p.y);
@@ -36,20 +37,32 @@ function draw(){
   scene.fog.density=aerial?.00032:.00135;
   if(aerial){
     camera.position.set(35,574,124);camera.lookAt(0,0,-200);
+  }else if(site){
+    const [x,y]=track.point(site.s-4,site.side*3.7);
+    camera.position.set(x,elevation(x,y)+1.59,-y);
+    camera.lookAt(site.x,elevation(site.x,site.y)+.97,-site.y);
   }else{
     camera.position.set(p.x+2*p.ty,h+1.62,-p.y+2*p.tx);
     camera.lookAt(q.x+2*q.ty,elevation(q.x,q.y)+1.35,-q.y+2*q.tx);
   }
   sun.target.position.set(p.x,h,-p.y);sun.position.copy(sun.target.position).add(new T.Vector3(-125,125,78));
-  sky.position.copy(camera.position);renderer.render(scene,camera);
+  face(aerial?null:camera.position);sky.position.copy(camera.position);renderer.render(scene,camera);
 }
-$('station').oninput=draw;
-$('finish').onclick=()=>{
-  aerial=false;$('station').value=15;$('view').textContent='Vista aérea';draw();
+$('station').oninput=()=>{site=null;draw()};
+$('people').onclick=()=>{
+  site=stands[(4+nextSite++)%stands.length];
+  aerial=false;$('view').textContent='Vista aérea';
+  $('station').value=Math.round(((site.s-track.startS+track.length)%track.length)*1000/track.length);
+  draw();
 };
-$('view').onclick=()=>{aerial=!aerial;$('view').textContent=aerial?'Carretera':'Vista aérea';draw()};
+$('finish').onclick=()=>{
+  site=null;aerial=false;$('station').value=15;$('view').textContent='Vista aérea';draw();
+};
+$('view').onclick=()=>{site=null;aerial=!aerial;$('view').textContent=aerial?'Carretera':'Vista aérea';draw()};
 $('save').onclick=async()=>{
+  face();
   const data=await new GLTFExporter().parseAsync(group,{binary:true});
+  draw();
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data]));
   link.download='Sierra-Alta.glb';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };
@@ -57,3 +70,5 @@ window.onresize=()=>{
   renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();draw();
 };
 window.onresize();
+}
+preview();

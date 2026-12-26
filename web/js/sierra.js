@@ -1,3 +1,4 @@
+import {crowdSites,buildSpectators} from './spectators.js';
 import {buildFinish} from './finish.js';
 import * as T from 'three/webgpu';
 import {elevation,HALF,WALL} from './track.js';
@@ -35,7 +36,7 @@ function pine(ctx,n,random){
     }
   }
 }
-export function buildSierra(group,track,includeRoad=true){
+export async function buildSierra(group,track,includeRoad=true){
   let seed=417;
   const random=()=> (seed=seed*16807%2147483647)/2147483647;
   function mesh(name,geo,params,cast=false){
@@ -155,6 +156,20 @@ export function buildSierra(group,track,includeRoad=true){
   }
   terrain.setAttribute('color',new T.Float32BufferAttribute(col,3));terrain.computeVertexNormals();
   mesh('Valley',terrain,{vertexColors:true,map:grain,bumpMap:grain,bumpScale:.12});
+  const sites=crowdSites(track);
+  for(const list of [...stones,...forest]){
+    for(let i=list.length-1;i>=0;i--){
+      const [x,,z]=list[i];
+      if(sites.some(q=>(q.x-x)**2+(q.y+z)**2<(q.w*.5+3)**2))list.splice(i,1);
+    }
+  }
+  // Misma diagonal que PlaneGeometry para apoyar los pies sobre cada triángulo.
+  function height(x,y){
+    const u=(x+512)/step,v=(712-y)/step,i=Math.floor(u),j=Math.floor(v);
+    const a=u-i,b=v-j,k=j*(N+1)+i;
+    return a+b<=1 ? P.getY(k)*(1-a-b)+P.getY(k+1)*a+P.getY(k+N+1)*b :
+      P.getY(k+N+2)*(a+b-1)+P.getY(k+1)*(1-b)+P.getY(k+N+1)*(1-a);
+  }
   stones.forEach((data,i)=>{
     const g=new T.DodecahedronGeometry(1,1);
     const v=g.attributes.position;
@@ -191,5 +206,6 @@ export function buildSierra(group,track,includeRoad=true){
   }
   peaks.computeVertexNormals();peaks.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   mesh('Summits',peaks,{vertexColors:true,map:grain,bumpMap:grain,bumpScale:1.4});
-  return buildFinish(group,track,includeRoad);
+  const face=await buildSpectators(group,track,sites,height);
+  return {lamps:buildFinish(group,track,includeRoad),stands:sites,face};
 }

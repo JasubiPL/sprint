@@ -1,7 +1,7 @@
 // Guarda el juego en el equipo: abre rápido y funciona sin internet después de la primera carrera.
 // Al cambiar modelos o texturas, sube ASSETS para que se descarguen de nuevo.
 const ASSETS = 'sprint-assets-1';
-const CODE = 'sprint-code-3';
+const CODE = 'sprint-code-4';
 const LIBS = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', () => self.skipWaiting());

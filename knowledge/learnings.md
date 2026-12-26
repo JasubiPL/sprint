@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Público
+
+El apoyo de cada espectador se calcula interpolando el triángulo de terreno. Usar la cota del asfalto producía diferencias con la ladera. En GLB los planos quedan orientados hacia los autos que se acercan.
+
 ## 2026-12-26 · Codex · Meta
 
 Una línea plana se hundía en los laterales de la carretera. Subdividir la pintura y aplicar la misma elevación que al asfalto resolvió el recorte. Dos filas de cuadros grandes se leen mejor desde el auto.

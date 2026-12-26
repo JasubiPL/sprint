@@ -69,7 +69,7 @@ export async function buildWorld(scene,track,Q){
   add(sweep(track,lat),asph('track'),{name:'asphalt'});
   if(mountain){
     const {buildSierra}=await import('./sierra.js');
-    W.lamps=buildSierra(G,track,false);
+    Object.assign(W,await buildSierra(G,track,false));
     Object.assign(W,{crowd:[],gridPaint(){},finishPaint(){}});
   }else{
   add(sweep(track,[[KERB,-.02],[WALL,-.02]]),asph('run'));add(sweep(track,[[-WALL,-.02],[-KERB,-.02]]),asph('run'));

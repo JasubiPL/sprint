@@ -91,3 +91,4 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 - El sonido se revisó por espectro, no de oído.
 - Solo la forma de auto; lancha y avión no están.
 - Three.js y la tipografía se cargan de internet.
+En Sierra Alta, pulsa Público varias veces para visitar los 19 grupos. El atlas spectators.png se generó para Sprint. Los planos giran hacia la cámara en el navegador. Para PC hay que implementar esa orientación en el motor de destino.
