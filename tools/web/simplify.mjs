@@ -17,7 +17,9 @@ for(const p of meta.prims){
   let idx=[]; for(let i=0;i<p.n;i+=3){const a=remap[i],b=remap[i+1],c=remap[i+2]; if(a!==b&&b!==c&&a!==c) idx.push(a,b,c)} idx=new Uint32Array(idx);
   if(!idx.length) continue;
   const small=/shield|Badge|Plate/i.test(p.mat);
-  const e=+errmm/1000*(small?.6:/clear coat|Privacy glass/.test(p.mat)?.45:1), sc=S.getScale(P,3);
+  // Una parrilla de celdas con mucho detalle pesa más que toda la carrocería: en niveles reducidos se simplifica más.
+  const dense=/Grille/.test(p.mat)&&idx.length>150000&&+errmm>2;
+  const e=+errmm/1000*(small?.6:/clear coat|Privacy glass/.test(p.mat)?.45:dense?2.6:1), sc=S.getScale(P,3);
   let min=0; const isPaint=/clear coat/.test(p.mat); if(isPaint) min=Math.min(idx.length,Math.floor(+budget)*3);
   const [r]=S.simplifyWithAttributes(idx,P,3,N,3,[.35*e*20,.35*e*20,.35*e*20].map(x=>Math.min(x,.5)),null,Math.min(min,idx.length),e/sc,['Prune']);
   if(!r.length) continue;

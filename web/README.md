@@ -2,7 +2,7 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los siete autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los diez autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
 | Menú | Controles táctiles |
 | --- | --- |
@@ -51,9 +51,13 @@ El menú muestra estos datos y la física los cumple en una recta infinita. `nod
 | Claren 720S | 720 cv | 2.9 s | 341 km/h | 1,419 kg | [McLaren](https://720s.mclaren.com) |
 | Claren 750S | 750 cv | 2.8 s | 332 km/h | 1,389 kg | [McLaren](https://cars.mclaren.com/en/750s), [ZigWheels](https://zigwheels.com/mclaren-cars/750s/specifications) para el peso |
 | VYD Yangwang U9 | 1,306 cv (960 kW) | 2.36 s | 309 km/h | 2,475 kg | [CarNewsChina](https://db.carnewschina.com/yangwang/yangwang-u9/2024/params), [Wikipedia](https://en.wikipedia.org/wiki/Yangwang_U9) |
+| Ferri SF90 XX | 1,030 cv | 2.3 s | 320 km/h | 1,560 kg en seco | [Ferrari](https://ferrari.com/en-RU/media-centre/articles/the-ferrari-sf90-xx-stradale-sets-a-1-17309-lap-record-at-fiorano-for-a-road-going-car) |
+| Maro ZL1 1LE | 659 cv (650 hp) | 3.6 s | 306 km/h | 1,746 kg, estimado | [Car and Driver](https://news.yahoo.com/2018-chevrolet-camaro-zl1-1le-130000702.html), [FastestLaps](https://fastestlaps.com/models/chevrolet-camaro-g6-zl1-1le) para el 0 a 100 |
+| Chaleger Demon 170 | 1,039 cv (1,025 hp con E85) | 2.3 s, estimado | 241 km/h, límite de sus llantas | 1,939 kg | [Car and Driver](https://www.aol.com/2023-challenger-srt-demon-170-010000910.html), [KBB](https://www.kbb.com/car-news/dodge-challenger-srt-demon-170-revealed-1025-horsepower-no-leprechaun) para las llantas |
 | VYD Seal | 530 cv (390 kW) | 3.8 s | 180 km/h | 2,185 kg | [EVKX](https://evkx.net/models/byd/seal/seal_awd/specifications/), versión AWD |
 
 - El 0 a 100 del Mustang se estima a partir de su 0 a 60 mph medido en 3.0 s; no hay una cifra publicada en km/h.
+- Dodge anuncia 0 a 60 mph en 1.66 s para el Demon 170, en pista de arrancones preparada. En el circuito se usa una estimación de calle.
 - El agarre, la carga aerodinámica y las marchas sí son valores de juego.
 - En este circuito, corto y con muchas curvas, los autos llegan a entre 172 y 201 km/h. La velocidad máxima no se alcanza.
 - Los rivales usan la misma física, con la potencia ajustada según la dificultad.
