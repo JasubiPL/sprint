@@ -206,6 +206,6 @@ export async function buildSierra(group,track,includeRoad=true){
   }
   peaks.computeVertexNormals();peaks.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   mesh('Summits',peaks,{vertexColors:true,map:grain,bumpMap:grain,bumpScale:1.4});
-  const face=await buildSpectators(group,track,sites,height);
-  return {lamps:buildFinish(group,track,includeRoad),stands:sites,face};
+  await buildSpectators(group,track,sites,height);
+  return {lamps:buildFinish(group,track,includeRoad),stands:sites};
 }

@@ -81,6 +81,7 @@ def main():
             (cars / f"{key}-{level}.json").write_text('{"glb":"' + data + '"}')
     if a.force or not (tex / "leaves.png").exists():
         run(sys.executable, HERE / "bake_tex.py", tex)
+    run(sys.executable, HERE / "fans.py")
     print("[LISTO] Abre el juego con: python3 -m http.server -d web 8000")
 
 

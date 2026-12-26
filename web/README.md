@@ -92,3 +92,9 @@ Despu√©s de `build.py`, publica la carpeta `web/` como sitio est√°tico (`npx ver
 - Solo la forma de auto; lancha y avi√≥n no est√°n.
 - Three.js y la tipograf√≠a se cargan de internet.
 En Sierra Alta, pulsa P√∫blico varias veces para visitar los 19 grupos. El atlas spectators.png se gener√≥ para Sprint. Los planos giran hacia la c√°mara en el navegador. Para PC hay que implementar esa orientaci√≥n en el motor de destino.
+
+## P˙blico de Sierra Alta
+
+Pulsa P˙blico para recorrer los grupos y ¡ngulo para cambiar la perspectiva. Los 182 espectadores usan 17 mallas est·ticas con texturas de [Mint](https://mint.gg/free-3d-everyday-people-models), bajo [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Incluyen [fotÛgrafos](https://mint.gg/free-3d-models/photographer-character) y [aficionados](https://mint.gg/free-3d-models/cheering-soccer-fan). El manifiesto `web/js/fan-models.js` contiene los identificadores de las fichas en `https://mint.gg/free-3d-models/<id>`.
+
+El proceso de construcciÛn ejecuta `python tools/web/fans.py`. TambiÈn se puede ejecutar por separado para el visor. Necesita curl y acceso a Mint la primera vez. AÒade los archivos locales de `web/fans/` al despliegue junto con las texturas y autos.

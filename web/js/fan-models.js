@@ -1,0 +1,19 @@
+export const fanModels = [
+  "tourist-with-camera",
+  "realistic-young-man-in-hoodie",
+  "woman-in-casual-clothes",
+  "young-man-in-leather-jacket",
+  "young-woman-in-white-t-shirt",
+  "man-in-casual-clothes",
+  "realistic-middle-aged-woman",
+  "korean-man-in-casual-clothes",
+  "realistic-young-woman-in-hoodie",
+  "chinese-man-in-casual-clothes",
+  "woman-in-raincoat",
+  "realistic-bearded-man",
+  "japanese-woman-in-casual-clothes",
+  "middle-aged-man",
+  "photographer-character",
+  "cameraman-character",
+  "cheering-soccer-fan"
+];

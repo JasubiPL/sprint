@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Modelos de espectadores
+
+Las 17 mallas de Mint usan mapas normales. Calcular tangentes tras ajustar las poses evitó 17 advertencias de portabilidad en el validador glTF. Se comprobó la vista inversa de las señales.
+
 ## 2026-12-26 · Codex · Público
 
 El apoyo de cada espectador se calcula interpolando el triángulo de terreno. Usar la cota del asfalto producía diferencias con la ladera. En GLB los planos quedan orientados hacia los autos que se acercan.

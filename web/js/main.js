@@ -248,7 +248,8 @@ function frame(now){
 }
 let load=0,shN=0,fpsN=0,fpsT=0;
 function render(){if(dbg.skip)return;
-  W.face?.(cam.position);
+  if(mountain)for(const site of W.stands)
+    site.section.visible=Math.hypot(cam.position.x-site.x,cam.position.z+site.y)<175;
   W.sky.position.set(cam.position.x,0,cam.position.z);W.sky.updateMatrixWorld();cam.updateMatrixWorld();
   if(cubeRT&&(mode=='race'?Q.live:cubeDirty>0)){const o=mode=='race'?race.pm.root.position:show3d?.root.position;if(o){
     if(!cubeCam.children[0].userData.ok){cubeCam.update(R,scene);cubeCam.children[0].userData.ok=1;cubeRT.texture.needsPMREMUpdate=true}

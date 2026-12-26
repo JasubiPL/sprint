@@ -1,3 +1,5 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {fanModels} from './fan-models.js';
 import * as T from 'three/webgpu';
 
 // Estación, lado, número de espectadores. Grupos separados para despejar señales y accesos.
@@ -7,10 +9,6 @@ const zones=[
   [737,1,8],[900,1,10],[1060,-1,8],[1214,1,12],[1423,1,10],
   [1560,-1,9],[1740,1,10],[1852,1,6],[1931,-1,8]
 ];
-const edges=[[36,264,465,716,922,1144,1346,1553,1762],
-             [11,235,438,674,882,1116,1311,1546,1762]];
-const tops=[0,25,25,25,15,9,39,16,458,496,456,456,445,481,460,465];
-
 export function crowdSites(track){
   return zones.map(([s,side,n])=>{
     const [x,y]=track.point(s,side*9.3);
@@ -18,20 +16,56 @@ export function crowdSites(track){
   });
 }
 
+// Ajustes estáticos en el espacio local del personaje, con los pies en el origen.
+function pose(g,lean,turn,tilt){
+  const v=g.attributes.position,H=g.boundingBox.max.y;
+  const smooth=T.MathUtils.smoothstep;
+  for(let i=0;i<v.count;i++){
+    const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
+    const a=turn*smooth(y/H,.81,.905),b=lean*smooth(y/H,.46,.69);
+    const dy=y-H*.51;
+    const X=x*Math.cos(a)+z*Math.sin(a),Z=z*Math.cos(a)-x*Math.sin(a);
+    v.setXYZ(i,X+tilt*Math.max(0,dy),H*.51+dy*Math.cos(b)-Z*Math.sin(b),Z*Math.cos(b)+dy*Math.sin(b));
+  }
+  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+}
+
 export async function buildSpectators(group,track,sites,height){
-  const map=await new T.TextureLoader().loadAsync(document.querySelector('meta[name="spectators"]')?.content||'spectators.png');
-  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
-  // El atlas ya contiene iluminación natural y sombras en la ropa.
-  const material=new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:.51});
+  const loader=new GLTFLoader();
+  const models=await Promise.all(fanModels.map(async name=>{
+    const src=globalThis.sprintFans?.[name]||'fans/'+name+'.glb';
+    const {scene}=await loader.loadAsync(src);
+    const model=scene.getObjectByProperty('isMesh',true);
+    const g=model.geometry;
+    g.computeBoundingBox();
+    const box=g.boundingBox,center=box.getCenter(new T.Vector3());
+    g.translate(-center.x,-box.min.y,-center.z);
+    if(!/camera|photographer|soccer/.test(name)){
+      const i=fanModels.indexOf(name);
+      pose(g,[.025,.12,.05,.19,.08][i%5],[.23,-.27,.13,-.1][i%4],i%2?.052:-.043);
+    }
+    g.computeTangents();
+    const tangent=g.attributes.tangent;
+    for(let i=0;i<tangent.count;i++){
+      if(tangent.getX(i)**2+tangent.getY(i)**2+tangent.getZ(i)**2<.01)
+        tangent.setXYZW(i,1,0,0,1);
+    }
+    model.material.map.anisotropy=4;
+    model.castShadow=model.receiveShadow=true;
+    return model;
+  }));
   const rail=new T.MeshStandardMaterial({color:0x897c65});
   const stake=new T.BoxGeometry(.085,1.14,.085);
-  const viewers=[];
+
   let seed=326;
   const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
   const bag=[];
   for(const site of sites){
     const {s,side,n}=site;
-    const pos=[],uv=[],idx=[],colors=[],people=[];
+    const section=new T.Group();
+    section.name='Spectators '+s;
+    group.add(section);
+    site.section=section;
     let last;
     for(let j=0;j<=4;j++){
       const [x,y]=track.point(s+(j-2)*.245*n,side*8.15);
@@ -45,49 +79,27 @@ export async function buildSpectators(group,track,sites,height){
       last=top;
     }
     for(let i=0;i<n;i++){
-      const u=s+(i-(n-1)/2)*.86+(rnd()-.5)*.22;
-      const [x,y]=track.point(u,side*(8.85+rnd()*1.02));
+      const u=s+(i-(n-1)/2)*.87+(rnd()-.5)*.29;
+      const [x,y]=track.point(u,side*(8.86+rnd()*1.42));
       const z=-y,h=height(x,y)-.023;
-      const pool=Array.from({length:16},(_,k)=>k).filter(k=>!bag.includes(k));
-      const id=pool[Math.floor(rnd()*pool.length)];
-      bag.push(id);if(bag.length>12)bag.shift();
-      const row=id>>3,l=edges[row][id%8],r=edges[row][id%8+1];
-      const bottom=row?877:435,top=tops[id],scale=(1.62+rnd()*.24)/405;
-      const w=(r-l)*scale/2,H=(bottom-top)*scale;
-      const a=pos.length/3,p=track.at(u-7);
-      people.push({x,z,w,a,dx:p.x-x,dz:-p.y-z});
-      const tint=.69+rnd()*.29,flip=rnd()<.5;
-      for(let j=0;j<4;j++){
-        pos.push(x,h+(j>=2?H:0),z);
-        uv.push(((j%2===0)!==flip?l:r)/1774,1-(j>=2?top:bottom)/887);
-        colors.push(tint,tint,tint);
-      }
-      idx.push(a,a+1,a+2,a+2,a+1,a+3);
-    }
-    const g=new T.BufferGeometry();
-    const attr=(name,data,size)=>g.setAttribute(name,new T.Float32BufferAttribute(data,size));
-    attr('position',pos,3);attr('uv',uv,2);attr('color',colors,3);g.setIndex(idx);
-    material.vertexColors=true;
-    const m=new T.Mesh(g,material);m.name='Fans '+s;m.castShadow=true;
-    group.add(m);viewers.push({site,people,g});
-  }
-  function face(camera){
-    for(const {site,people,g} of viewers){
-      if(camera&&Math.hypot(camera.x-site.x,camera.z+site.y)>100)continue;
-      const v=g.attributes.position;
-      for(const person of people){
-        const {x,z,w,a}=person;
-        const dx=camera?camera.x-x:person.dx,dz=camera?camera.z-z:person.dz;
-        const k=w/Math.max(.01,Math.hypot(dx,dz));
-        for(let j=0;j<4;j++){
-          const f=j%2?k:-k;
-          v.setX(a+j,x+dz*f);v.setZ(a+j,z-dx*f);
-        }
-      }
-      v.needsUpdate=true;
-      if(!camera){g.computeBoundingSphere();g.boundingSphere.radius+=1}
+      const pool=models.map((_,k)=>k).filter(k=>!bag.includes(k)&&
+        (fanModels[k]!=='cheering-soccer-fan'||(i===0&&s<270)));
+      const id=site.s===221&&i===4&&!bag.slice(-5).includes(fanModels.indexOf('photographer-character')) ? fanModels.indexOf('photographer-character') :
+        site.s===240&&i===6 ? fanModels.indexOf('cameraman-character') :
+        pool[Math.floor(rnd()*pool.length)];
+      bag.push(id);if(bag.length>11)bag.shift();
+      const person=models[id].clone();
+      person.name=fanModels[id];
+      const p=track.at(u+1-rnd()*10);
+      person.rotation.y=Math.atan2(p.x-x,-p.y-z);
+      const target=fanModels[id]==='cheering-soccer-fan'?2.18:
+        (fanModels[id].includes('woman')?1.56:1.68)+rnd()*.2;
+      const scale=target/person.geometry.boundingBox.max.y;
+      person.scale.set(scale*(.93+rnd()*.14),scale,scale);
+      const foot=.105*scale,dx=foot*Math.cos(person.rotation.y),dz=foot*Math.sin(person.rotation.y);
+      const ground=Math.min(h,height(x+dx,y+dz),height(x-dx,y-dz));
+      person.position.set(x,ground,z);
+      section.add(person);
     }
   }
-  face();
-  return face;
 }

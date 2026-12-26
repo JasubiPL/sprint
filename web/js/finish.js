@@ -87,7 +87,10 @@ export function buildFinish(group,track,preview){
         c.fillStyle='#12232c';c.textAlign='center';c.font='bold 111px Arial';c.fillText(String(meters),128,120);
       });
       add('Marker post',new T.BoxGeometry(.09,1.65,.09),steel,x,h+.75,-y);
-      add('Brake '+meters,new T.PlaneGeometry(1.28,.8),new T.MeshStandardMaterial({map,side:T.DoubleSide}),x,h+1.87,-y).rotation.y=Math.atan2(-p.tx,p.ty);
+      const panel=new T.PlaneGeometry(1.28,.8);
+      const front=add('Brake '+meters,panel,new T.MeshStandardMaterial({map}),x,h+1.87,-y);
+      front.rotation.y=Math.atan2(-p.tx,p.ty);
+      add('Backplate',panel,steel,x,h+1.87,-y).rotation.y=front.rotation.y+Math.PI;
     }
   }
   return lamps;
