@@ -1,5 +1,12 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Claude (chat) · Multijugador
+
+- **Rivales:** dibujarlos con 100 ms de retraso los deja más de 5 m atrás a 200 km/h. Se calcula su posición actual con velocidad y giro; con pilotos automáticos y red simulada, el error quedó bajo 0.5 m.
+- **Supabase Realtime gratis:** 100 mensajes por segundo, contando cada envío y cada entrega. No alcanza para las posiciones de 4 jugadores a 20 por segundo; por eso van directo por WebRTC y Realtime queda de respaldo.
+- **Avisos perdidos:** la base manda la sala completa, y cada latido la vuelve a traer. El juego compara contra la anterior, así que no depende de recibir cada aviso.
+- **Cuentas:** `app_metadata` puede escribirse después de crear la fila en `auth.users`; el disparador atiende las dos operaciones.
+
 ## 2026-12-26 · Codex y Claude Code · Apagones en carrera
 
 En Chrome con WebGPU, un reflejo HDR extremo entraba al bloom y sus escalas de desenfoque teñían de negro toda la imagen 3D durante varios segundos, mientras el HUD seguía visible. Acotar a 32 la luz que entra al bloom lo eliminó sin cambiar el rango de la imagen base. Para medirlo sirve Chrome sin interfaz por CDP con `--enable-unsafe-webgpu`, `self.__sprint={auto:true}` y capturas cada 0.1 s del brillo de la franja central. Sin el arreglo, el circuito original dio 446 cuadros negros en 100 s; con él, ninguno en 3 vueltas del circuito ni en 2 de Sierra Alta.

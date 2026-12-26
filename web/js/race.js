@@ -1,6 +1,7 @@
 import {mountain} from './track.js';
 // Carrera: parrilla, IA, vueltas, posiciones y rebufo. No depende de gráficos.
 import {CarBody,CARS,collide} from './physics.js';
+import {Ghost} from './net.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x, mod=(a,b)=>((a%b)+b)%b, G=9.81;
 export const LEVELS={facil:{name:'Fácil',skill:.86,band:.05},normal:{name:'Normal',skill:.935,band:.03},dificil:{name:'Difícil',skill:.995,band:.01}};
 
@@ -31,8 +32,14 @@ class Driver{ // piloto automático sobre la trazada
 }
 
 export class Race{
-  constructor(track,{player='f458',rivals=4,level='normal',laps=4,assists=true,color}={}){
+  constructor(track,{player='f458',rivals=4,level='normal',laps=4,assists=true,color,grid=null}={}){
     this.track=track;this.laps=laps;this.level=LEVELS[level];this.time=0;this.state='grid';this.cars=[];this.finished=0;
+    // Con amigos: grid trae a los jugadores en su orden de salida y no hay rivales de la máquina.
+    if(grid){
+      grid.forEach((g,k)=>{const body=new CarBody(CARS[g.car],track);
+        Object.assign(body,{id:g.car,pid:g.id,nick:g.name,isPlayer:!!g.me,slot:k,laps:0,lap:0,progress:0,lapStart:0,lapTimes:[],best:Infinity,done:false,gone:false,finishTime:0,place:k+1,color:g.color||null,variant:grid.slice(0,k).filter(q=>q.car===g.car).length});
+        this.place(body,k);if(g.me){this.player=body;body.assist={abs:assists,tc:assists,esp:assists,steer:true};body.driver=new Driver(body,track,.95)}else body.remote=new Ghost();this.cars.push(body)});
+      this.order=[...this.cars];return}
     const ids=Object.keys(CARS).filter(k=>k!==player).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
     // Rivales al azar, sin repetir mientras alcancen; en la parrilla conservan el orden de CARS.
     const all=Object.keys(CARS),order=Array.from({length:rivals},(_,i)=>ids[i%ids.length]).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
@@ -40,7 +47,7 @@ export class Race{
     order.splice(pos,0,player);
     order.forEach((id,k)=>{
       const body=new CarBody(CARS[id],track),isP=k===pos;
-      Object.assign(body,{id,isPlayer:isP,slot:k,laps:0,lap:0,progress:0,lapStart:0,lapTimes:[],best:Infinity,done:false,finishTime:0,place:k+1,color:isP&&color||null,variant:order.slice(0,k).filter(q=>q===id).length});
+      Object.assign(body,{id,isPlayer:isP,slot:k,laps:0,lap:0,progress:0,lapStart:0,lapTimes:[],best:Infinity,done:false,finishTime:0,place:k+1,color:isP&&color||null,gone:false,variant:order.slice(0,k).filter(q=>q===id).length});
       this.place(body,k);if(isP){this.player=body;const a=assists;body.assist={abs:a,tc:a,esp:a,steer:true}}
       body.driver=new Driver(body,track,isP?.95:this.level.skill*(1-.012*((k*7)%5)*.6));this.cars.push(body);
     });
@@ -53,22 +60,24 @@ export class Race{
     const hold=this.state==='grid';if(!hold)this.time+=dt;
     const L=this.track.length,pl=this.player;
     for(const c of this.cars){
+      if(c.remote)continue;          // lo mueve su propio equipo
       let inp;
       if(c.isPlayer&&!auto&&!c.done)inp={...input,hold};
       else{const gap=pl.progress-c.progress,sc=c.isPlayer?1:1+clamp(gap/160,-1,1)*this.level.band;c.powerScale=c.isPlayer?1:clamp(this.level.skill+.04+clamp(gap/200,-.5,1)*this.level.band*2,.8,1.05);
         inp={...c.driver.update(dt,this.cars,this.time,c.done?.72:sc),hold};if(hold)inp.thr=.25+.25*Math.max(0,Math.sin(this.time*3+c.slot))}
-      c.draft=0;for(const o of this.cars)if(o!==c){const dx=o.x-c.x,dy=o.y-c.y,f=dx*Math.cos(c.h)+dy*Math.sin(c.h),l=Math.abs(-dx*Math.sin(c.h)+dy*Math.cos(c.h));if(f>3&&f<28&&l<1.6)c.draft=Math.max(c.draft,1-f/30)}
+      c.draft=0;for(const o of this.cars)if(o!==c&&!o.gone){const dx=o.x-c.x,dy=o.y-c.y,f=dx*Math.cos(c.h)+dy*Math.sin(c.h),l=Math.abs(-dx*Math.sin(c.h)+dy*Math.cos(c.h));if(f>3&&f<28&&l<1.6)c.draft=Math.max(c.draft,1-f/30)}
       c.step(dt,inp);
     }
-    for(let i=0;i<this.cars.length;i++)for(let j=i+1;j<this.cars.length;j++)collide(this.cars[i],this.cars[j]);
+    for(let i=0;i<this.cars.length;i++)for(let j=i+1;j<this.cars.length;j++)if(!this.cars[i].remote&&!this.cars[j].remote)collide(this.cars[i],this.cars[j]);
     if(hold)return;
     for(const c of this.cars){
+      if(c.remote)continue;
       let ds=c.pr.s-c.prevS;if(ds<-L/2)ds+=L;if(ds>L/2)ds-=L;c.prevS=c.pr.s;c.progress+=ds;
       const lap=Math.floor(c.progress/L);if(lap>c.lap&&!c.done){c.lap=lap;const t=this.time-c.lapStart;c.lapStart=this.time;c.lapTimes.push(t);if(t<c.best){c.best=t}this.onLap?.(c,t,lap);
         if(lap>=this.laps){c.done=true;c.finishTime=this.time;c.place=++this.finished;this.onFinish?.(c)}}
       const f=(c.vx*Math.cos(c.h)-c.vy*Math.sin(c.h))*c.pr.tx+(c.vx*Math.sin(c.h)+c.vy*Math.cos(c.h))*c.pr.ty;c.wrong=f<-4?(c.wrong||0)+dt:0;
     }
-    this.order.sort((a,b)=>a.done&&b.done?a.place-b.place:a.done?-1:b.done?1:b.progress-a.progress);this.order.forEach((c,i)=>c.place=i+1);
+    this.order.sort((a,b)=>a.done&&b.done?a.finishTime-b.finishTime||a.place-b.place:a.done?-1:b.done?1:a.gone!==b.gone?(a.gone?1:-1):b.progress-a.progress);this.order.forEach((c,i)=>c.place=i+1);
   }
   resetPlayer(){const c=this.player,i=c.pr.i,p=c.progress;c.reset(c.pr.s,clamp(this.track.line.d[i],-6,6));c.progress=p;c.prevS=c.pr.s}
 }

@@ -16,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Claude (chat) | [Multijugador web](../web/README.md#con-amigos) en `feat/web-multiplayer`: cuentas, salas de 4 y carrera en línea con Supabase. Falta probarlo en equipos reales. |
 | 2026-12-26 | Codex y Claude Code | Corregidos los apagones de imagen en carrera con WebGPU (bloom acotado). Pruebas con piloto automático en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Corregida la carrocería negra en WebGPU. Pruebas en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Avance automático a Sierra Alta al ganar el circuito original y récords separados. |
