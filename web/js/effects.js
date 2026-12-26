@@ -1,3 +1,4 @@
+import {elevation} from './track.js';
 // Humo, chispas y marcas de llanta.
 import * as THREE from 'three/webgpu';
 import {attribute,uv,vec3,float,smoothstep,texture,positionWorld,vec2,mix} from 'three/tsl';
@@ -28,6 +29,6 @@ export class Skids{
     g.setAttribute('position',this.P);g.setAttribute('alpha',this.A);g.setIndex(ix);const nn=new Int8Array(N*16);for(let i=0;i<N*4;i++)nn[i*4+1]=127;g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));
     const m=new THREE.MeshStandardNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,roughness:.6});m.colorNode=vec3(.012);m.opacityNode=attribute('alpha','float').mul(smoothstep(.25,.6,texture(noise,positionWorld.xz.div(1.7)).g).mul(.5).add(.5));
     this.mesh=new THREE.Mesh(g,m);this.mesh.frustumCulled=false;this.mesh.renderOrder=1;this.mesh.receiveShadow=true;scene.add(this.mesh);this.dirty=false}
-  mark(key,x,z,w,h,al){const l=this.last.get(key);if(al<=.02){this.last.delete(key);return}const nx=Math.sin(h)*w,nz=Math.cos(h)*w,c={x,z,a:[x-nx,z-nz],b:[x+nx,z+nz],al};if(l){const d=(l.x-x)**2+(l.z-z)**2;if(d<.12)return;if(d<9){const i=this.k=(this.k+1)%this.N;this.P.array.set([...l.a.slice(0,1),.009,l.a[1],l.b[0],.009,l.b[1],c.b[0],.009,c.b[1],c.a[0],.009,c.a[1]],i*12);this.A.array.set([l.al,l.al,al,al],i*4);this.P.addUpdateRange(i*12,12);this.A.addUpdateRange(i*4,4);this.P.needsUpdate=this.A.needsUpdate=true}}this.last.set(key,c)}
+  mark(key,x,z,w,h,al){const l=this.last.get(key);if(al<=.02){this.last.delete(key);return}const nx=Math.sin(h)*w,nz=Math.cos(h)*w,c={x,z,a:[x-nx,z-nz],b:[x+nx,z+nz],al};if(l){const d=(l.x-x)**2+(l.z-z)**2;if(d<.12)return;if(d<9){const i=this.k=(this.k+1)%this.N;this.P.array.set([...[l.a,l.b,c.b,c.a].flatMap(([x,z])=>[x,elevation(x,-z)+.009,z])],i*12);this.A.array.set([l.al,l.al,al,al],i*4);this.P.addUpdateRange(i*12,12);this.A.addUpdateRange(i*4,4);this.P.needsUpdate=this.A.needsUpdate=true}}this.last.set(key,c)}
   clear(){this.P.array.fill(0);this.A.array.fill(0);this.P.clearUpdateRanges();this.A.clearUpdateRanges();this.P.needsUpdate=this.A.needsUpdate=true;this.last.clear()}
 }

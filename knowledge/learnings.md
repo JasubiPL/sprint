@@ -1,5 +1,25 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Cycles en Sierra Alta
+
+El HDRI de los autos con giro de 45° dejaba la meta en sombra. Con −10° ilumina el pórtico. Usar OptiX en la RTX 4070 y compartir las mallas de los pinos permitió renderizar la pista completa sin convertir las instancias en mallas únicas. Los parámetros y cámaras se conservan en [la guía](../tools/blender/sierra.md).
+
+## 2026-12-26 · Codex · Modelos de espectadores
+
+Las 17 mallas de Mint usan mapas normales. Calcular tangentes tras ajustar las poses evitó 17 advertencias de portabilidad en el validador glTF. Se comprobó la vista inversa de las señales.
+
+## 2026-12-26 · Codex · Público
+
+El apoyo de cada espectador se calcula interpolando el triángulo de terreno. Usar la cota del asfalto producía diferencias con la ladera. En GLB los planos quedan orientados hacia los autos que se acercan.
+
+## 2026-12-26 · Codex · Meta
+
+Una línea plana se hundía en los laterales de la carretera. Subdividir la pintura y aplicar la misma elevación que al asfalto resolvió el recorte. Dos filas de cuadros grandes se leen mejor desde el auto.
+
+## 2026-12-26 · Codex · Sierra Alta
+
+Medir solo en planta omitía casi cinco metros. Integramos la pendiente y comprobamos la longitud en 3D con `node tools/web/sierra.mjs`. La niebla de carretera ocultaba el trazado desde arriba. El visor reduce su densidad en la vista aérea.
+
 ## 2026-12-23 · Claude Code · Cifras reales y autos eléctricos en el juego web
 
 - **Cifras:** con la potencia y el peso publicados, la física ya quedaba cerca de los tiempos reales. Solo hubo que ajustar por auto la tracción al arrancar (`trac`), la forma del par (`pull`) y la resistencia del aire (`drag`). `tools/web/bench.mjs` detecta si un cambio de física los desvía.

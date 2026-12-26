@@ -1,11 +1,18 @@
 // Trazado del circuito de Sprint (mismos vértices y radios que f1_track.py).
 // Plano (x, y) en metros. d > 0 es la derecha del sentido de marcha.
 const V=[[150,0,40],[-190,0,40],[-215,100,38],[-125,160,40],[-65,88,38],[45,88,38],[100,150,38],[190,105,38]];
-export const HALF=8, KERB=9.2, WALL=12, FINISH_X=-45, START_X=-1.45;
+export const mountain=globalThis.document?.documentElement.hasAttribute('data-sierra') || new URLSearchParams(globalThis.location?.search).get('track')==='sierra';
+export const elevation=(x,y)=>mountain ? .125*(Math.hypot(y,32)-32) : 0;
+export const slope=y=>mountain ? .125*y/Math.hypot(y,32) : 0;
+const ridge=[[170,0,54],[-155,0,65],[-285,87,40],[-90,126,29],[-263,215,36],
+  [-165,355,75],[-28,279,43],[86,405,59],[290,300,54],[128,209,32],
+  [320,136,46],[252,37,70]];
+export const HALF=mountain?5:8, KERB=mountain?5.6:9.2, WALL=mountain?6.4:12, FINISH_X=-45, START_X=-1.45;
 const TAU=Math.PI*2, mod=(a,b)=>((a%b)+b)%b;
 
 export class Track{
-  constructor(){
+  constructor(vertices=mountain?ridge:V,scale=1){
+    const V=vertices.map(row=>row.map(v=>v*scale));
     const n=V.length,h=[],tg=[],turn=[];
     for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n];h.push(Math.atan2(b[1]-a[1],b[0]-a[0]))}
     for(let i=0;i<n;i++){const t=mod(h[i]-h[mod(i-1,n)]+Math.PI,TAU)-Math.PI;turn.push(t);tg.push(V[i][2]*Math.tan(Math.abs(t)/2))}
@@ -15,6 +22,20 @@ export class Track{
       this.segs.push([s,L,a[0]+dx*tg[i],a[1]+dy*tg[i],h[i],0]);s+=L;
       const sg=Math.sign(turn[j]),arc=b[2]*Math.abs(turn[j]);
       this.segs.push([s,arc,b[0]-dx*tg[j],b[1]-dy*tg[j],h[i],sg/b[2]]);this.curves.push({s0:s,s1:s+arc,sign:sg});s+=arc;
+    }
+    if(mountain && vertices===ridge && scale===1){
+      this.length=s;
+      let factor=1977/s;
+      // Incluye la pendiente en la distancia recorrida sobre el pavimento.
+      for(let pass=0;pass<3;pass++){
+        let length=0;
+        for(let i=0;i<4096;i++){
+          const p=this.at((i+.5)*s/4096);
+          length+=Math.hypot(1,slope(p.y*factor)*p.ty)*s/4096;
+        }
+        factor=1977.0048966452464/length;
+      }
+      return new Track(ridge,factor);
     }
     this.length=s;this.n=32*Math.round(s/32);this.step=s/this.n;
     this.P=[];for(let i=0;i<this.n;i++)this.P.push(this.at(i*this.step));
@@ -39,7 +60,7 @@ export class Track{
   }
   // Trazada: minimiza la curvatura dentro del asfalto, de grueso a fino.
   #racingLine(){
-    const LIM=6.7;let N=62,d=new Float64Array(N);
+    const LIM=HALF-1.3;let N=62,d=new Float64Array(N);
     const pts=(N)=>Array.from({length:N},(_,i)=>this.at(i*this.length/N));
     for(;;){
       const p=pts(N),h=this.length/N,X=i=>p[i].x+p[i].ty*d[i],Y=i=>p[i].y-p[i].tx*d[i];
