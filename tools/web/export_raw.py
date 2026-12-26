@@ -48,14 +48,14 @@ for col in sc.collection.children:
                         g=lambda s:n.inputs[s].default_value
                         d=dict(base=list(g('Base Color'))[:3],metal=g('Metallic'),rough=g('Roughness'),coat=g('Coat Weight'),emis=list(g('Emission Color'))[:3],es=g('Emission Strength'))
                 mats[name]=d
-            s=mi==k; groups.setdefault((nd,name),[]).append((P[s],Q[s]))
+            s=mi==k; groups.setdefault((nd,name),[]).append((P[s],Q[s],base))
         e.to_mesh_clear()
 buf=open(out+'.bin','wb'); idx=[]; off=0
 for (nd,name),l in groups.items():
-    P=np.concatenate([a for a,_ in l]).astype('<f4'); Q=np.concatenate([b for _,b in l]).astype('<f4')
+    P=np.concatenate([a for a,_,_ in l]).astype('<f4'); Q=np.concatenate([b for _,b,_ in l]).astype('<f4')
     # Blender (x,y,z) -> glTF (x,z,-y)
     f=lambda a:np.stack([a[...,0],a[...,2],-a[...,1]],-1).reshape(-1,3)
     P,Q=f(P),f(Q); buf.write(P.tobytes()); buf.write(Q.tobytes())
-    idx.append(dict(node=nd,mat=name,n=len(P),off=off)); off+=len(P)*24
+    idx.append(dict(node=nd,mat=name,n=len(P),off=off,parts=[(b,len(a)) for a,_,b in l])); off+=len(P)*24
 json.dump(dict(prims=idx,mats=mats,centers=centers,wing=wing),open(out+'.json','w'))
 print('RAW',out,off//72,centers,list(wing))
