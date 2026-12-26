@@ -98,12 +98,47 @@ class Loft:
         return out
 
 
+class ChordLoft(Loft):
+    """Cross-sections splined by their own chord, so lines may run close together in one place and apart in another."""
+
+    def __init__(self, lines, x0, x1, reach=.09, step=.0075):
+        self.x0, self.x1 = x0, x1
+        self.lines = [(fair(y, reach), fair(z, reach)) for y, z in lines]
+        g = np.linspace(x0+.05, x1-.05, 60)
+        p = np.stack([np.stack([y(g), z(g)], 1) for y, z in self.lines])
+        chord = np.linalg.norm(np.diff(p, axis=0), axis=2)
+        n = np.maximum(4, np.ceil(np.percentile(chord, 80, axis=1)/step)).astype(int)
+        self.t = np.concatenate([i+np.arange(k)/k for i, k in enumerate(n)]+[[len(n)]])
+        # Even out the spacing between rows across neighbouring lines.
+        self.u, self.v = np.arange(len(self.lines), dtype=float), self.t
+
+    def rows(self, xs):
+        ys = np.stack([y(xs) for y, _ in self.lines], 1)
+        zs = np.stack([z(xs) for _, z in self.lines], 1)
+        n = ys.shape[1]
+        i = np.minimum(self.t.astype(int), n-2)
+        f = self.t-i
+        out = np.empty((len(xs), len(self.t), 2))
+        for k in range(len(xs)):
+            p = np.stack([ys[k], zs[k]], 1)
+            u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1)**.75)]
+            full = np.concatenate([p, p[-2::-1]*(-1, 1)])
+            uu = np.r_[u, 2*u[-1]-u[-2::-1]]
+            v = u[i]+(u[i+1]-u[i])*f
+            out[k] = natural(uu, v)@full
+        out[:, -1, 0] = 0
+        return out
+
+
 class Body:
     """Loft with wheel openings, plan sweep and closed ends."""
 
-    def __init__(self, loft, sweep, arches, relief=None, lid=None):
-        """relief(x, y, z) returns how much each point moves on the finished car, as (dy, dz) or (dx, dy, dz)."""
+    def __init__(self, loft, sweep, arches, relief=None, lid=None, flank=None, hem=5):
+        """relief(x, y, z) returns how much each point moves on the finished car, as (dy, dz) or (dx, dy, dz).
+        flank = (|y|, z) places the wheel openings on the finished car when the sweep already moves the sides there.
+        hem: rows over which the lower edge stretches next to an opening; more rows give finer quads."""
         self.loft, self.sweep, self.arches, self.relief = loft, sweep, arches, relief
+        self.flank, self.hem = flank, hem
         # lid = (line, height): from that feature line to the centre, height(x, |y|) gives (z, weight) after the sweep.
         self.lid = lid
         self.top = smooth(loft.u[lid[0]]-.012, loft.u[lid[0]], loft.v) if lid else None
@@ -113,8 +148,19 @@ class Body:
         xs = [np.linspace(a, b, int((b-a)/step)), a+.06*(1-np.cos(np.linspace(0, np.pi/2, 14))),
               b-.06*(1-np.cos(np.linspace(0, np.pi/2, 14)))]
         for x, _, r in self.arches:
-            xs.append(x+r*np.sin(np.linspace(-np.pi/2, np.pi/2, 121)))
+            xs.append(self.raw(x+r*np.sin(np.linspace(-np.pi/2, np.pi/2, 121))))
         return np.unique(np.concatenate(xs).round(5))
+
+    def along(self, x):
+        """Where a station lands on the flank of the finished car."""
+        x = np.asarray(x, float)
+        return self.sweep(x, np.full_like(x, self.flank[0]), np.full_like(x, self.flank[1])) if self.flank else x
+
+    def raw(self, x):
+        if not self.flank:
+            return x
+        g = np.linspace(self.loft.x0, self.loft.x1, 6001)
+        return np.interp(x, self.along(g), g)
 
     def under(self, x):
         low = -1.
@@ -135,13 +181,12 @@ class Body:
                 g[..., i] += d
         return g
 
-    def half(self, xs):
-        """Grid (stations, points, 3) for Y >= 0 and the index of the first row above each arch."""
+    def bent(self, xs):
+        """Half sections with their rows bent around the wheel openings."""
         rows = self.loft.rows(xs)
         m = rows.shape[1]
-        t = np.linspace(0, 1, m)
         j = np.arange(m, dtype=float)
-        for i, x in enumerate(xs):
+        for i, x in enumerate(self.along(xs)):
             # Rows bend towards the wheel opening before it starts, so no seam shows on the fender.
             cx, cz, r = min(self.arches, key=lambda a: abs(x-a[0])-a[2])
             gap = abs(x-cx)-r
@@ -158,17 +203,22 @@ class Body:
             blend = np.where(j < crest, 1-j/crest, 0)
             if gap >= 0:
                 v0 *= smooth(.16, 0, gap)
-                s = j+v0*np.clip(blend*(1-np.exp(-j/5)), 0, None)
+                s = j+v0*np.clip(blend*(1-np.exp(-j/self.hem)), 0, None)
             else:
                 s = j+v0*blend
             rows[i] = np.stack([np.interp(s, j, rows[i, :, c]) for c in (0, 1)], 1)
-        g = np.empty((len(xs), m, 3))
+        return rows
+
+    def half(self, xs):
+        """Grid (stations, points, 3) for Y >= 0."""
+        rows = self.bent(xs)
+        g = np.empty((len(xs), rows.shape[1], 3))
         g[..., 0], g[..., 1:] = xs[:, None], rows
         return self.finish(g)
 
     def cap(self, x, rows=60):
         """Closing face at a station, from its lower edge to its outline."""
-        edge = self.loft.rows(np.array([x]))[0]
+        edge = self.bent(np.array([x]))[0]
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(edge, axis=0), axis=1))]
         base = np.stack([edge[0, 0]*(1-s/s[-1]), np.full(len(s), edge[0, 1])], 1)
         u = np.linspace(0, 1, rows)[:, None, None]
@@ -216,3 +266,32 @@ def place(points, sweep, x0, x1):
         ys.append((x, y))
         zs.append((x, z))
     return ys, zs
+
+
+def eased(shell_mesh, whole, *ends):
+    """Round the edges where the sides meet the nose and tail faces.
+
+    ends: (station, reach, passes[, scale(vertices)]) for each face to round."""
+    v, f = shell_mesh
+    pairs = np.sort(np.concatenate([f[:, [i, (i+1) % 4]] for i in range(4)]), 1)
+    pairs, count = np.unique(pairs[pairs[:, 0] != pairs[:, 1]], axis=0, return_counts=True)
+    free = np.ones(len(v), bool)
+    free[pairs[count == 1]] = False
+    degree = np.bincount(pairs.ravel(), minlength=len(v))[:, None]
+
+    def weight(x, reach):
+        rim = whole.half(np.array([x]))[0]
+        near = np.flatnonzero(np.abs(v[:, 0]-rim[:, 0].mean()) < .6)
+        q = v[near]*(1, 0, 1)+np.abs(v[near])*(0, 1, 0)
+        d = np.sqrt(((q[:, None]-rim[None, ::3])**2).sum(2)).min(1)
+        w = np.zeros(len(v))
+        w[near] = smooth(reach, reach*.3, d)
+        return w*free
+    weights = [(weight(x, reach)*(scale[0](v) if scale else 1), times) for x, reach, times, *scale in ends]
+    for w, times in weights:
+        for _ in range(times):
+            mean = np.zeros_like(v)
+            np.add.at(mean, pairs[:, 0], v[pairs[:, 1]])
+            np.add.at(mean, pairs[:, 1], v[pairs[:, 0]])
+            v = v+(mean/degree-v)*(.6*w)[:, None]
+    return v, f

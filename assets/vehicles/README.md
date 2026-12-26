@@ -12,6 +12,10 @@
 
 [Ferri 458 Italia](ferrari/458-italia-2010/README.md), basado en el Ferrari 458 Italia de 2010 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
+[![Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/renders/hero.webp)](ferrari/sf90-xx-stradale-2023/README.md)
+
+[Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/README.md), basado en el Ferrari SF90 XX Stradale de 2023 · Exterior editable.
+
 [![Claren 720S](mclaren/720s-2017/renders/hero.webp)](mclaren/720s-2017/README.md)
 
 [Claren 720S](mclaren/720s-2017/README.md), basado en el McLaren 720S de 2017 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
@@ -27,6 +31,14 @@
 [![VYD Seal](byd/seal-2022/renders/hero.webp)](byd/seal-2022/README.md)
 
 [VYD Seal](byd/seal-2022/README.md), basado en el BYD Seal de 2022 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
+
+[![Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/renders/hero.webp)](chevrolet/camaro-zl1-1le-2018/README.md)
+
+[Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/README.md), basado en el Chevrolet Camaro ZL1 1LE de 2018 · Exterior editable.
+
+[![Chaleger Demon 170](dodge/challenger-srt-demon-170-2023/renders/hero.webp)](dodge/challenger-srt-demon-170-2023/README.md)
+
+[Chaleger Demon 170](dodge/challenger-srt-demon-170-2023/README.md), basado en el Dodge Challenger SRT Demon 170 de 2023 · Exterior editable.
 
 ## Cómo añadir un auto
 

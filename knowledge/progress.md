@@ -17,6 +17,9 @@
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
 | 2026-12-26 | Claude (chat) | [Multijugador web](../web/README.md#con-amigos) en `feat/web-multiplayer`: cuentas, salas de 4 y carrera en línea con Supabase. Falta probarlo en equipos reales. |
+| 2026-12-26 | Claude Code | [Chaleger Demon 170](../assets/vehicles/dodge/challenger-srt-demon-170-2023/README.md): exterior plata encimado en cinco fotos, luces, escudo y placa con su nombre. Aprobado por el usuario. |
+| 2026-12-26 | Claude Code | [Maro ZL1 1LE](../assets/vehicles/chevrolet/camaro-zl1-1le-2018/README.md): exterior blanco encimado en ocho fotos, con frente y trasera rehechos a petición del usuario, luces, escudo y placa. Aprobado por el usuario. |
+| 2026-12-26 | Claude Code | [Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/README.md): exterior gris con detalles naranjas encimado en diez fotos, luces, escudo y placa con su nombre. Aprobado por el usuario. |
 | 2026-12-26 | Codex y Claude Code | Corregidos los apagones de imagen en carrera con WebGPU (bloom acotado). Pruebas con piloto automático en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Corregida la carrocería negra en WebGPU. Pruebas en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Avance automático a Sierra Alta al ganar el circuito original y récords separados. |
