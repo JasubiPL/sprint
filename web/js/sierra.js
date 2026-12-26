@@ -1,3 +1,4 @@
+import {buildFinish} from './finish.js';
 import * as T from 'three/webgpu';
 import {elevation,HALF,WALL} from './track.js';
 
@@ -84,10 +85,6 @@ export function buildSierra(group,track,includeRoad=true){
   });
   if(includeRoad)strip('Road',Array.from({length:11},(_,i)=>[i-5,0]),{color:0x747475,map:asphalt,bumpMap:grain,bumpScale:.015});
   strip('Center',[[-.085,.012],[.085,.012]],{color:0xffcc48,map:grain},9);
-  const finish=new T.PlaneGeometry(.32,9);
-  finish.rotateX(-Math.PI/2);
-  const line=mesh('Finish',finish,{color:0xf3ebd8,map:grain});
-  line.position.set(-45,.018,0);
   const posts=[],reflectors=[];
   // Flechas de alta visibilidad en el exterior de cada curva.
   for(const side of [-1,1]){
@@ -194,4 +191,5 @@ export function buildSierra(group,track,includeRoad=true){
   }
   peaks.computeVertexNormals();peaks.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   mesh('Summits',peaks,{vertexColors:true,map:grain,bumpMap:grain,bumpScale:1.4});
+  return buildFinish(group,track,includeRoad);
 }

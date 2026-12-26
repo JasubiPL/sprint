@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Meta
+
+Una línea plana se hundía en los laterales de la carretera. Subdividir la pintura y aplicar la misma elevación que al asfalto resolvió el recorte. Dos filas de cuadros grandes se leen mejor desde el auto.
+
 ## 2026-12-26 · Codex · Sierra Alta
 
 Medir solo en planta omitía casi cinco metros. Integramos la pendiente y comprobamos la longitud en 3D con `node tools/web/sierra.mjs`. La niebla de carretera ocultaba el trazado desde arriba. El visor reduce su densidad en la vista aérea.

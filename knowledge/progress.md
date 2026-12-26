@@ -4,10 +4,9 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | Codex | Meta, semáforos, parrilla y paneles de frenado revisados en el visor de Sierra Alta. |
 | 2026-12-26 | Codex | Sierra Alta en web, visor y exportación GLB. Pendiente revisión visual y prueba con los modelos generados. |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
-
-| Meta Sierra Alta | Codex | codex/pista-montana | web/ | En curso | 2026-12-26 |
 
 ## Siguientes pasos
 
@@ -19,6 +18,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Codex | Meta, semáforos, parrilla y paneles de frenado revisados en el visor de Sierra Alta. |
 | 2026-12-26 | Codex | Sierra Alta en web, visor y exportación GLB. Pendiente revisión visual y prueba con los modelos generados. |
 | 2026-12-23 | Claude Code | [Juego web](../web/README.md) v1.1.0: VYD Yangwang U9 y VYD Seal jugables, y potencia, peso, velocidad máxima y 0 a 100 [reales](../web/README.md#cifras-reales) en los siete autos. |
 | 2026-12-23 | Claude Code | [VYD Yangwang U9](../assets/vehicles/byd/yangwang-u9-2024/README.md) y [VYD Seal](../assets/vehicles/byd/seal-2022/README.md): exteriores encimados en fotos reales, luces, escudo y placa con su nombre. Aprobados por el usuario. |

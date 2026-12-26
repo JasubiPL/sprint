@@ -44,6 +44,9 @@ function draw(){
   sky.position.copy(camera.position);renderer.render(scene,camera);
 }
 $('station').oninput=draw;
+$('finish').onclick=()=>{
+  aerial=false;$('station').value=15;$('view').textContent='Vista aérea';draw();
+};
 $('view').onclick=()=>{aerial=!aerial;$('view').textContent=aerial?'Carretera':'Vista aérea';draw()};
 $('save').onclick=async()=>{
   const data=await new GLTFExporter().parseAsync(group,{binary:true});
