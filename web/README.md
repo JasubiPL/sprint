@@ -89,6 +89,8 @@ El menú muestra estos datos y la física los cumple en una recta infinita. `nod
 | Derrape | Espacio | B | Botón Derrape; deslizar de Gas a Derrape mantiene el gas |
 | Cámara, volver a pista, pausa | C, R, P | Y, Select, Start | Iconos de arriba |
 
+Con control de PlayStation, los botones equivalentes son R2 y L2 para gas y freno, ○ para derrapar, △ para la cámara, Create para volver a la pista y Options para la pausa. En los menús: cruceta o palanca para moverse, ✕ para elegir, ○ para volver, L1 y R1 para cambiar de auto y Options para correr. El navegador detecta el control al presionar cualquier botón.
+
 En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad, tamaño de botones y mano, desde el menú o la pausa.
 
 En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o WebGL 2.
@@ -127,6 +129,7 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 | `js/synth.js`, `js/audio.js` | Síntesis de motores, público y mezcla |
 | `js/garage.js` | Taller del menú: mezcla las dos fotos de cada auto en el color elegido |
 | `js/menu.js`, `ui.css` | Piezas y estilo de menús, pausa y resultados |
+| `js/pad.js` | Control de consola en los menús |
 | `js/main.js` | Render, cámaras, lógica de menús y controles |
 | `sw.js` | Copia local para abrir rápido y sin internet |
 

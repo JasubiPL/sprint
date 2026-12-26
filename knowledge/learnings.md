@@ -1,5 +1,10 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Claude Code · Control en el juego web
+
+- **Varios controles a la vez:** macOS puede agregar uno virtual y ocupar el primer lugar de la lista. Se usa el último que se movió y, si ninguno lo ha hecho, el que tenga `mapping: 'standard'`.
+- **Foco en menús que se redibujan:** al cambiar el HTML se pierde el botón marcado. `js/pad.js` guarda su identificador y marca el equivalente.
+
 ## 2026-12-26 · Claude Code · Taller, menús y manejo del juego web
 
 - **Cualquier color con dos renders:** la luz se suma, así que un auto en negro y otro en blanco bastan. Por canal, `negro + (blanco - negro) × color` da el auto en ese color, con reflejos y rebotes. Hay que mezclar en luz lineal y aplicar AgX después con una tabla (`lut.png`).
