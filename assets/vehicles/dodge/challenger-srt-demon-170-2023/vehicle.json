@@ -1,0 +1,26 @@
+{
+  "name": "Chaleger Demon 170",
+  "brand": "Dodge",
+  "model": "Challenger SRT Demon 170",
+  "year": 2023,
+  "package": "1,025 hp con E85: plata con cofre, techo y alerón negros, salpicaderas traseras ensanchadas",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 5.016,
+    "width_without_mirrors": 2.002,
+    "height": 1.459,
+    "wheelbase": 2.95,
+    "front_track": 1.65,
+    "rear_track": 1.654
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 0.985,
+    "front_wheel_radius": 0.36,
+    "rear_wheel_radius": 0.37
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "exports": {}
+}
