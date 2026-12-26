@@ -1,13 +1,22 @@
 // Trazado del circuito de Sprint (mismos vértices y radios que f1_track.py).
 // Plano (x, y) en metros. d > 0 es la derecha del sentido de marcha.
 const V=[[150,0,40],[-190,0,40],[-215,100,38],[-125,160,40],[-65,88,38],[45,88,38],[100,150,38],[190,105,38]];
-export const mountain=globalThis.document?.documentElement.hasAttribute('data-sierra') || new URLSearchParams(globalThis.location?.search).get('track')==='sierra';
+export let mountain=globalThis.document?.documentElement.hasAttribute('data-sierra') || new URLSearchParams(globalThis.location?.search).get('track')==='sierra';
 export const elevation=(x,y)=>mountain ? .125*(Math.hypot(y,32)-32) : 0;
 export const slope=y=>mountain ? .125*y/Math.hypot(y,32) : 0;
 const ridge=[[170,0,54],[-155,0,65],[-285,87,40],[-90,126,29],[-263,215,36],
   [-165,355,75],[-28,279,43],[86,405,59],[290,300,54],[128,209,32],
   [320,136,46],[252,37,70]];
-export const HALF=mountain?5:8, KERB=mountain?5.6:9.2, WALL=mountain?6.4:12, FINISH_X=-45, START_X=-1.45;
+export const FINISH_X=-45, START_X=-1.45;
+export let HALF, KERB, WALL;
+// Actualiza también los límites que consumen la física, las cámaras y la IA.
+export function selectCourse(sierra){
+  mountain=sierra;
+  HALF=sierra?5:8;
+  KERB=sierra?5.6:9.2;
+  WALL=sierra?6.4:12;
+}
+selectCourse(mountain);
 const TAU=Math.PI*2, mod=(a,b)=>((a%b)+b)%b;
 
 export class Track{
