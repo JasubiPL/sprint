@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Sierra Alta
+
+Medir solo en planta omitía casi cinco metros. Integramos la pendiente y comprobamos la longitud en 3D con `node tools/web/sierra.mjs`. La niebla de carretera ocultaba el trazado desde arriba. El visor reduce su densidad en la vista aérea.
+
 ## 2026-12-23 · Claude Code · Cifras reales y autos eléctricos en el juego web
 
 - **Cifras:** con la potencia y el peso publicados, la física ya quedaba cerca de los tiempos reales. Solo hubo que ajustar por auto la tracción al arrancar (`trac`), la forma del par (`pull`) y la resistencia del aire (`drag`). `tools/web/bench.mjs` detecta si un cambio de física los desvía.

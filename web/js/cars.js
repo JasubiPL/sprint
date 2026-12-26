@@ -1,3 +1,4 @@
+import {mountain,elevation,slope} from './track.js';
 // Carga los GLB de los autos y los arma: carrocería, ruedas, pinzas, alerón y luces.
 import * as THREE from 'three/webgpu';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -73,7 +74,8 @@ export class CarModel{
     G.add(G.userData.body);G.userData.wheels=W;G.visible=false;this.root.add(G);this.lods[lod]=G;return this}
   show(l){if(!this.lods[l])l=this.lods.medium?'medium':this.lods.low?'low':'high';if(this.cur===l)return;this.cur=l;for(const k in this.lods)this.lods[k].visible=k===l}
   // Coloca el auto según la física. El modelo mira hacia -X.
-  sync(b){const r=this.root,X=b.rx??b.x,Y=b.ry??b.y,H=b.rh??b.h,wh=b.rw??b.wheel;r.position.set(X,b.surface==1?.03:0,-Y);r.rotation.y=H+Math.PI;const G=this.lods[this.cur];if(!G)return;
+  sync(b){const r=this.root,X=b.rx??b.x,Y=b.ry??b.y,H=b.rh??b.h,wh=b.rw??b.wheel;r.position.set(X,mountain?elevation(X,Y):b.surface==1?.03:0,-Y);r.rotation.y=H+Math.PI;
+    if(mountain)r.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.atan(slope(Y))).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),H+Math.PI));const G=this.lods[this.cur];if(!G)return;
     const B=G.userData.body;B.rotation.z=b.pitch;B.rotation.x=b.roll;B.position.y=(b.heave||0);
     for(const k in G.userData.wheels){const w=G.userData.wheels[k];if(k[0]=='F')w.steer.rotation.y=b.delta;w.spin.rotation.z=(wh*.343/w.r)%6.28318;w.disc.visible=this.uBlur.value>.02}
     const v=Math.abs(b.vx);this.uBlur.value=Math.min(1,Math.max(0,(v-9)/14));this.uBrake.value+=((b.brk>.08&&!b.rev?1:0)-this.uBrake.value)*.4;

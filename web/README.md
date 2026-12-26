@@ -8,6 +8,12 @@ Carrera jugable de 4 vueltas con los siete autos del catálogo y el circuito de 
 | --- | --- |
 | ![Selección de auto](renders/menu.webp) | ![Celular en horizontal](renders/touch.webp) |
 
+## Sierra Alta
+
+El botón Pista cambia entre el circuito original y `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
+
+Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin generar los autos. Exporta GLB en metros con Y vertical. El importador debe admitir EXT_mesh_gpu_instancing. En el motor de PC habrá que configurar colisiones, niveles de detalle, iluminación y física. El visor usa asfalto convencional para exportarlo y el juego conserva su material procedural.
+
 ## Probarlo
 
 Los modelos y texturas no están en el repo; se generan. Hacen falta Python 3.13, Node 22 y Blender 5.3, o el módulo `bpy` de `requirements.txt`. Desde la raíz:

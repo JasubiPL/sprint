@@ -1,0 +1,7 @@
+# Sierra Alta · revisión visual
+
+Criterios de revisión en la estación 215/1000 y vista aérea: carretera continua, barrera apoyada, marcas visibles, siluetas variadas, curvas señalizadas, relieve legible a distancia.
+
+1. La niebla borraba el trazado aéreo, las copas parecían idénticas y el margen se veía liso. Se redujo la niebla aérea y se añadieron variaciones de ramas, piedras y fisuras.
+2. Las rocas parecían polígonos regulares, el cielo tenía color uniforme y faltaban flechas. Se deformaron las piedras, se ajustaron cielo y luz y se añadieron señales en el exterior.
+3. Se distinguen mejor la curva y los distintos planos. Los pinos todavía usan planos cruzados y las cumbres necesitan más detalle. Pendiente comparar con referencias fotográficas, revisar con los autos y medir rendimiento en PC. Sin aprobación fotorrealista.

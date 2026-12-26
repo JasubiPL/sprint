@@ -1,3 +1,4 @@
+import {mountain,slope} from './track.js';
 // Física de auto: modelo de dos ejes con llantas no lineales, transferencia de peso,
 // carga aerodinámica, motor con marchas y ayudas (ABS, tracción y estabilidad).
 import {WALL} from './track.js';
@@ -37,7 +38,7 @@ export class CarBody{
   step(dt,inp){
     const S=this.spec,m=S.mass,as=this.assist;let {vx,vy,r}=this;
     const v=Math.hypot(vx,vy),pr=this.pr=this.track.project(this.x,this.y,this.pr.i),ad=Math.abs(pr.d);
-    this.surface=ad>9.2?2:ad>8?1:0;
+    this.surface=mountain?(ad>5?2:0):ad>9.2?2:ad>8?1:0;
     const grip=S.mu*this.gripScale*(this.surface==2?.9:this.surface==1?.96:1);
     // Entradas
     this.thr+=clamp(inp.thr-this.thr,-dt*12,dt*7);this.brk+=clamp(inp.brk-this.brk,-dt*14,dt*9);
@@ -97,7 +98,8 @@ export class CarBody{
     let Mz=this.a*(FyF*cd+FxF*sd)-this.b*FyR;
     if(as.esp&&v>7&&!inp.hb){const rr=vx*dl/(L+.0028*q),lim=grip*G/Math.max(v,1);const ref=clamp(rr,-lim,lim);const sl=clamp((this.slipR-.05)/.12,0,1);Mz+=-(r-ref)*this.Iz*(1.2+7*sl)}
     else Mz-=r*this.Iz*.7;
-    let ax=Fx/m,ay=Fy/m;
+    const gravity=9.81*slope(this.y);
+    let ax=Fx/m-gravity*Math.sin(this.h),ay=Fy/m-gravity*Math.cos(this.h);
     vx+=(ax+vy*r)*dt;vy+=(ay-vx*r)*dt;r+=Mz/this.Iz*dt;
     if(brk>.2&&!this.rev&&Math.abs(vx)<.4&&sg*vx<.4){vx=0}
     const lo=clamp((4.5-Math.abs(vx))/3,0,1);if(lo>0){const rk=vx*Math.tan(dl)/L;r=lerp(r,rk,lo*Math.min(1,dt*20));vy=lerp(vy,rk*this.b,lo*Math.min(1,dt*20))}

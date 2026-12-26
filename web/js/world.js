@@ -1,3 +1,4 @@
+import {mountain,elevation} from './track.js';
 // Escenario: pista, muros, gradas con público, boxes, árboles, cerros y cielo.
 import * as THREE from 'three/webgpu';
 import {attribute,uniform,texture,uv,vec2,vec3,float,mix,smoothstep,positionLocal,positionWorld,time,sin,abs,exp,fract,color,normalMap,instancedBufferAttribute,max,hash,varying,cameraViewMatrix,normalGeometry,step as tstep} from 'three/tsl';
@@ -27,7 +28,7 @@ class Builder{
 
 function sweep(track,prof,{closed=true,every=1,u=1}={}){ // extiende un perfil [(d,z)] por todo el circuito
   const n=track.n,p=prof.length,pos=[],uvs=[],line=[],st=[],idx=[];
-  for(let i=0;i<=n;i+=every){const q=track.P[i%n];for(const [d,z] of prof){pos.push(q.x+q.ty*d,z,-(q.y-q.tx*d));uvs.push(d*u,i*track.step);line.push(track.line.d[i%n]);st.push(i)}}
+  for(let i=0;i<=n;i+=every){const q=track.P[i%n];for(const [d,z] of prof){pos.push(q.x+q.ty*d,z+elevation(q.x+q.ty*d,q.y-q.tx*d),-(q.y-q.tx*d));uvs.push(d*u,i*track.step);line.push(track.line.d[i%n]);st.push(i)}}
   const r=n/every;for(let i=0;i<r;i++)for(let j=0;j<p-1;j++){const a=i*p+j,b=a+p;idx.push(a,a+1,b+1,a,b+1,b)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setAttribute('line',new THREE.Float32BufferAttribute(line,1));g.setAttribute('st',new THREE.Float32BufferAttribute(st,1));g.setIndex(idx);g.computeVertexNormals();return g}
 
@@ -66,6 +67,11 @@ export async function buildWorld(scene,track,Q){
     m.normalNode=normalMap(texture(T.asphalt_n,q),vec2(kind=='track'?.38:.3));m.metalness=0;return m};
   const lat=[];for(let d=-HALF;d<=HALF;d+=1)lat.push([d,0]);
   add(sweep(track,lat),asph('track'),{name:'asphalt'});
+  if(mountain){
+    const {buildSierra}=await import('./sierra.js');
+    buildSierra(G,track,false);
+    Object.assign(W,{lamps:[],crowd:[],gridPaint(){},finishPaint(){}});
+  }else{
   add(sweep(track,[[KERB,-.02],[WALL,-.02]]),asph('run'));add(sweep(track,[[-WALL,-.02],[-KERB,-.02]]),asph('run'));
 
   // --- bordillos
@@ -197,10 +203,11 @@ export async function buildWorld(scene,track,Q){
     const m=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,alphaTest:.42,roughness:.9}),tr=attribute('trunk','float'),lf=texture(T.leaves,uv());m.colorNode=mix(lf.rgb.mul(attribute('tn','vec3')).mul(1.35),vec3(.075,.05,.035),tr);m.opacityNode=max(lf.a,tr);m.positionNode=positionLocal.add(vec3(sin(time.mul(1.4).add(positionLocal.x.mul(.3))).mul(.035),0,0).mul(positionLocal.y.div(6).clamp(0,1)));
     m.normalNode=cameraViewMatrix.transformDirection(normalGeometry);m.emissiveNode=lf.rgb.mul(vec3(1,.8,.35)).mul(float(1).sub(tr)).mul(.05);im.material=m;im.castShadow=!Q.mobile;im.receiveShadow=!Q.mobile;im.frustumCulled=false;im.name='trees';G.add(im)});
 
+  }
   // --- luz
   const sun=W.sun=new THREE.DirectionalLight(0xffdcb4,5.4);sun.castShadow=true;const r=W.shadowR=Q.shadowR;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:420});sun.shadow.mapSize.set(Q.shadow,Q.shadow);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=2;scene.add(sun,sun.target);
   const tx=2*r/Q.shadow,R=new THREE.Vector3(),Up=new THREE.Vector3(),F=SUN.clone().negate();R.crossVectors(F,new THREE.Vector3(0,1,0)).normalize();Up.crossVectors(R,F);
-  W.follow=(x,z)=>{const p=new THREE.Vector3(x,0,z),a=Math.round(p.dot(R)/tx)*tx,b=Math.round(p.dot(Up)/tx)*tx,c=p.dot(F);p.copy(R).multiplyScalar(a).addScaledVector(Up,b).addScaledVector(F,c);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,200);sun.target.updateMatrixWorld()};
+  W.follow=(x,z)=>{const p=new THREE.Vector3(x,elevation(x,-z),z),a=Math.round(p.dot(R)/tx)*tx,b=Math.round(p.dot(Up)/tx)*tx,c=p.dot(F);p.copy(R).multiplyScalar(a).addScaledVector(Up,b).addScaledVector(F,c);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,200);sun.target.updateMatrixWorld()};
   W.follow(0,0);
   // escena reducida para la iluminación ambiental y los reflejos
   W.envScene=()=>{const s=new THREE.Scene();s.add(new THREE.Mesh(sky.geometry,skyMat));const g=new THREE.Mesh(new THREE.CircleGeometry(1200,40),new THREE.MeshBasicNodeMaterial({color:new THREE.Color(.105,.098,.085)}));g.rotation.x=-Math.PI/2;g.position.y=-1.2;s.add(g);

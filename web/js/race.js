@@ -1,3 +1,4 @@
+import {mountain} from './track.js';
 // Carrera: parrilla, IA, vueltas, posiciones y rebufo. No depende de gráficos.
 import {CarBody,CARS,collide} from './physics.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x, mod=(a,b)=>((a%b)+b)%b, G=9.81;
@@ -18,7 +19,7 @@ class Driver{ // piloto automático sobre la trazada
       if(ds>1&&ds<9+v*.55&&o.speed<v+2){const lane=o.pr.d,side=lane>0?-1:1;const goal=lane+side*3.1;if(Math.abs(dd)<2.6&&this.v[(i+Math.round(v*.9/t.step))%n]>v*.86){want=goal-t.line.d[i];const cl=Math.max(0,v-o.speed);if(ds<6.4+cl*cl/12+cl*.25&&Math.abs(dd)<2.3)slow=Math.min(slow,clamp((o.speed-1+Math.max(0,ds-6.4))/Math.max(v,1),.3,1))}}
       else if(Math.abs(ds)<5.2&&Math.abs(dd)<3.1)want+=-Math.sign(dd||1)*1.6}
     this.offT=clamp(want,-9,9);this.off+=clamp(this.offT-this.off,-dt*3.4,dt*3.4);
-    const look=5+v*.36,j=Math.round(i+look/t.step)%n,p=t.P[j],wob=Math.sin(time*.7+this.wob)*.25*(1.05-this.skill)*6,go=clamp((c.progress-c.start0-110)/130,0,1),d=clamp((t.line.d[j]+this.off)*go+(c.lane+this.off)*(1-go)+wob*go,-7,7);
+    const look=5+v*.36,j=Math.round(i+look/t.step)%n,p=t.P[j],wob=Math.sin(time*.7+this.wob)*.25*(1.05-this.skill)*6,go=clamp((c.progress-c.start0-110)/130,0,1),d=clamp((t.line.d[j]+this.off)*go+(c.lane+this.off)*(1-go)+wob*go,mountain?-4:-7,mountain?4:7);
     const gx=p.x+p.ty*d-c.x,gy=p.y-p.tx*d-c.y,ang=mod(Math.atan2(gy,gx)-c.h+Math.PI,Math.PI*2)-Math.PI,L=c.spec.wheelbase;
     const dl=Math.atan(2*L*Math.sin(ang)/Math.hypot(gx,gy)*(1+.0016*v*v)),dm=Math.min(.56,Math.atan(L*c.spec.mu*G*1.12/Math.max(v,4)**2)+.075);
     this.inp.steer=clamp(dl/dm,-1,1);
