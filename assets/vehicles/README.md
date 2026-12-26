@@ -34,11 +34,15 @@
 
 [![Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/renders/hero.webp)](chevrolet/camaro-zl1-1le-2018/README.md)
 
-[Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/README.md), basado en el Chevrolet Camaro ZL1 1LE de 2018 · Exterior editable.
+[Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/README.md), basado en el Chevrolet Camaro ZL1 1LE de 2018 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
 [![Chaleger Demon 170](dodge/challenger-srt-demon-170-2023/renders/hero.webp)](dodge/challenger-srt-demon-170-2023/README.md)
 
-[Chaleger Demon 170](dodge/challenger-srt-demon-170-2023/README.md), basado en el Dodge Challenger SRT Demon 170 de 2023 · Exterior editable.
+[Chaleger Demon 170](dodge/challenger-srt-demon-170-2023/README.md), basado en el Dodge Challenger SRT Demon 170 de 2023 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
+
+[![Arger Redeye](dodge/charger-srt-hellcat-redeye-2023/renders/hero.webp)](dodge/charger-srt-hellcat-redeye-2023/README.md)
+
+[Arger Redeye](dodge/charger-srt-hellcat-redeye-2023/README.md), basado en el Dodge Charger SRT Hellcat Redeye Widebody Jailbreak de 2023 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
 ## Cómo añadir un auto
 

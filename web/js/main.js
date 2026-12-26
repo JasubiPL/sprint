@@ -97,7 +97,7 @@ function resize(){if(!R||!cam)return;const w=innerWidth,h=innerHeight;R.setPixel
 addEventListener('resize',()=>resize());document.addEventListener('fullscreenchange',()=>{fullUI();touch.layout();resize()});
 
 // ---------- autos
-const stockColor=(id,v=0)=>v?({mustang:'#d08a08',f458:'#e0b312',f488:'#e9e7e1',c720:'#0c5b8f',c750:'#1f7a4d',u9:'#d9a514',seal:'#e4e6e3',sf90:'#a80b10',zl1:'#c9a20c',demon:'#4b1d6b'})[id]:CARS[id].color;
+const stockColor=(id,v=0)=>v?({mustang:'#d08a08',f458:'#e0b312',f488:'#e9e7e1',c720:'#0c5b8f',c750:'#1f7a4d',u9:'#d9a514',seal:'#e4e6e3',sf90:'#a80b10',zl1:'#c9a20c',demon:'#4b1d6b',charger:'#1b1d21'})[id]:CARS[id].color;
 function dropModels(){for(const m of models)scene.remove(m.root);models=[]}
 async function garage(){
   const id=set.car,lod=Q.mobile?'medium':'high',tok=garage.t=(garage.t||0)+1;

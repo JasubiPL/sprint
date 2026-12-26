@@ -1,0 +1,26 @@
+{
+  "name": "Arger Redeye",
+  "brand": "Dodge",
+  "model": "Charger SRT Hellcat Redeye Widebody Jailbreak",
+  "year": 2023,
+  "package": "807 hp: morado con cofre negro satinado, salpicaderas ensanchadas, rines negros y calipers rojos",
+  "stage": "exterior",
+  "interior": false,
+  "gameReady": false,
+  "dimensions_m": {
+    "length": 5.105,
+    "width_without_mirrors": 1.989,
+    "height": 1.463,
+    "wheelbase": 3.048,
+    "front_track": 1.63,
+    "rear_track": 1.64
+  },
+  "estimated_m": {
+    "front_axle_from_nose": 0.985,
+    "front_wheel_radius": 0.353,
+    "rear_wheel_radius": 0.353
+  },
+  "source": "references/README.md",
+  "generator": "blender/model.py",
+  "exports": {}
+}
