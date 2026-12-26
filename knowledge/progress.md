@@ -16,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Claude Code | [Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/README.md): exterior gris con detalles naranjas encimado en diez fotos, luces, escudo y placa con su nombre. Aprobado por el usuario. |
 | 2026-12-26 | Codex y Claude Code | Corregidos los apagones de imagen en carrera con WebGPU (bloom acotado). Pruebas con piloto automático en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Corregida la carrocería negra en WebGPU. Pruebas en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Avance automático a Sierra Alta al ganar el circuito original y récords separados. |

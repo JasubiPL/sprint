@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 VEHICLE = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(VEHICLE.parent/'shared'), str(Path(__file__).parent)]
+sys.path[:0] = [str(VEHICLE.parents[3]/'tools/blender/shared'), str(Path(__file__).parent)]
 from kit import (NAME, SIDES, Shell, Wheel, bar, beam, bpy, cabin_shell, clear_lens, finish, group, lamp, line, material, mesh, outline, seen, seq, slab,
                  spline, start, surface, switches, twin, warp,
                  weave, wheel_wells)

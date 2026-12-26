@@ -1,4 +1,4 @@
-"""Blender tools shared by the VYD cars: skins that are cut by projected outlines, trims and wheels.
+"""Blender tools shared by car generators: skins that are cut by projected outlines, trims and wheels.
 
 Metres, front axle at X = 0, nose towards -X, left side at -Y. Outlines are given for one
 side as (u, z) seen from a yaw angle: 0 front (|y|, z), 90 side (x, z), 180 rear (|y|, z).
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT/'tools/blender/shared'))
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -116,6 +116,8 @@ def warp(old, new):
 class Shell:
     """Mesh that can be divided along projected outlines, keeping exact edges."""
 
+    tidy = False                       # spread the points of an outline when snapping them turns a face over
+
     def __init__(self, verts, faces):
         self.v, self.f = np.array(verts, float), np.array(faces)
         a, b, c, d = (self.v[self.f[:, i]] for i in range(4))
@@ -162,15 +164,36 @@ class Shell:
             raise ValueError(f'Empty region in view {view}')
         both = np.intersect1d(self.f[inside], self.f[~inside])
         both = both[ok_vertex(self, both, ray, facing)]
+        before = self.v.copy()
         q = np.stack([self.v[both]@a, self.v[both]@b], 1)
         for i, p, t in zip(both, q, nearest(q, poly)):
             if np.linalg.norm(p-t) < .022:
                 hit, _, face, _ = self.tree.ray_cast(Vector(a*t[0]+b*t[1]-ray*9), Vector(ray))
                 if hit is not None and np.linalg.norm(np.array(hit)-self.v[i]) < .05:
                     self.v[i] = hit
+        if self.tidy:
+            self.unfold(both, before, inside)
         patch = Patch(self, self.f[inside], ray)
         self.f = self.f[~inside]
         return patch
+
+    def unfold(self, moved, before, inside):
+        """Spread the snapped points along the outline where they turned a face over."""
+        near = np.isin(self.f, moved).any(1)
+        f = self.f[near]
+        normal = lambda v: np.cross(v[f[:, 2]]-v[f[:, 0]], v[f[:, 3]]-v[f[:, 1]])
+        old = normal(before)
+        edges = [{tuple(sorted(e)) for q in g for e in zip(q, np.roll(q, -1))} for g in (f[inside[near]], f[~inside[near]])]
+        link = {}
+        for a, b in edges[0] & edges[1]:
+            link.setdefault(a, []).append(b)
+            link.setdefault(b, []).append(a)
+        for _ in range(12):
+            ids = np.intersect1d(f[(normal(self.v)*old).sum(1) < 0], moved)
+            ids = [i for i in ids if len(link.get(i, ())) == 2]
+            if not ids:
+                break
+            self.v[ids] = [self.v[link[i]].mean(0) for i in ids]
 
     def emit(self, name, mat):
         return emit(name, self.v, self.f, mat)
