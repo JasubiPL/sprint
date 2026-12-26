@@ -28,7 +28,7 @@ addEventListener('sprint-install',instBtn);addEventListener('appinstalled',()=>{
 $('oInst').onclick=async()=>{const e=self.sprintInstall;if(e){e.prompt();await e.userChoice.catch(()=>{});self.sprintInstall=null;instBtn();return}
   sheet='';$('sheet').firstElementChild.innerHTML='<h2>Instalar</h2><p>Así se juega a pantalla completa, sin la barra del navegador.</p><ol><li>Toca el botón Compartir del navegador.</li><li>Elige Agregar a inicio.</li><li>Abre Sprint desde el icono nuevo.</li></ol><div class="bt"><button id="okC">Listo</button></div>';$('okC').onclick=()=>show('sheet',0);show('sheet',1)};
 const QUAL={movil:{name:'Móvil',mobile:true,shadow:1536,shadowR:46,pr:1.5,mp:1.7,cube:0,samples:4},alta:{name:'Alta',shadow:2048,shadowR:62,pr:1.5,mp:2.6,cube:128,samples:4},ultra:{name:'Ultra',shadow:4096,shadowR:100,pr:2,mp:6,cube:192,live:true,ao:true,samples:4}};
-const COLORS=['#0b3f9c','#a80b10','#d6d9de','#f2620f','#f0a90c','#0f5a3c','#17181c'];
+const COLORS=['#0b3f9c','#a80b10','#d6d9de','#f2620f','#f0a90c','#0f5a3c','#5e22b0','#17181c'];
 const LV=['facil','normal','dificil'],IDS=Object.keys(CARS);
 const set={car:'c750',color:null,level:'normal',rivals:4,assist:true,q:phone?'movil':'alta',vol:1,dir:'btns',throttle:'pedal',help:true,sens:1,left:false,size:1,full:true};
 try{Object.assign(set,JSON.parse(localStorage.getItem('sprint.cfg')||'{}'))}catch{}
@@ -109,7 +109,7 @@ let cubeDirty=6;
 function ui(){const c=CARS[set.car];$('cname').textContent=c.name;$('ckind').textContent=c.kind;$('cnote').textContent=c.note;
   const st=[['Potencia',c.hp/1306,c.hp.toLocaleString('en-US')+' cv'],['Velocidad',c.kmh/341,c.kmh+' km/h'],['0 a 100',2.3/c.t100,c.t100+' s'],['Peso',c.mass/2475,c.mass.toLocaleString('en-US')+' kg']];
   if(!$('stats').children.length)$('stats').innerHTML=st.map(s=>`<div class="stat"><span>${s[0]}</span><b><i></i></b><em></em></div>`).join('');[...$('stats').children].forEach((e,i)=>{e.querySelector('i').style.width=clamp(st[i][1]*100,8,100)+'%';e.lastChild.textContent=st[i][2]});
-  const cur=set.color||stockColor(set.car),L=[...new Set([stockColor(set.car),...COLORS])].slice(0,innerWidth<520?5:7);$('sws').innerHTML=L.map(k=>`<button class="sw" data-c="${k}" style="--c:${k}" aria-pressed="${k==cur}" aria-label="Color ${k}"><i></i></button>`).join('');
+  const cur=set.color||stockColor(set.car),L=[...new Set([stockColor(set.car),...COLORS])];$('sws').innerHTML=L.map(k=>`<button class="sw" data-c="${k}" style="--c:${k}" aria-pressed="${k==cur}" aria-label="Color ${k}"><i></i></button>`).join('');
   const t=(i,v)=>$(i).querySelector('span').textContent=v;t('oLevel',LEVELS[set.level].name);t('oCount',set.rivals+1+' autos');t('oAssist',set.assist?'Activadas':'Sin ayudas');t('oQual',QUAL[set.q].name);show('oCtl',isT());t('oCtl',(set.throttle=='auto'?'Gas automático':'Con pedal'));t('oSound',set.vol?'Activado':'Apagado');if(net&&(net.look.car!==set.car||net.look.color!==set.color))net.setLook(myLook())}
 $('sws').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;set.color=b.dataset.c==stockColor(set.car)?null:b.dataset.c;show3d?.setColor(b.dataset.c);save();ui()};
 const turn=d=>{set.car=IDS[(IDS.indexOf(set.car)+d+IDS.length)%IDS.length];set.color=null;save();ui();garage().catch(fail)};
