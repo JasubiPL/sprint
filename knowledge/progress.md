@@ -8,6 +8,8 @@
 | 2026-12-26 | Codex | Sierra Alta en web, visor y exportación GLB. Pendiente revisión visual y prueba con los modelos generados. |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
+| Público Sierra Alta | Codex | codex/pista-montana | web/ | En curso | 2026-12-26 |
+
 ## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
