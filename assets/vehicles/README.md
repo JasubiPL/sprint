@@ -12,6 +12,10 @@
 
 [Ferri 458 Italia](ferrari/458-italia-2010/README.md), basado en el Ferrari 458 Italia de 2010 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
+[![Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/renders/hero.webp)](ferrari/sf90-xx-stradale-2023/README.md)
+
+[Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/README.md), basado en el Ferrari SF90 XX Stradale de 2023 · Exterior editable.
+
 [![Claren 720S](mclaren/720s-2017/renders/hero.webp)](mclaren/720s-2017/README.md)
 
 [Claren 720S](mclaren/720s-2017/README.md), basado en el McLaren 720S de 2017 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).

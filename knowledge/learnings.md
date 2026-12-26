@@ -1,5 +1,15 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Claude Code · Exterior del Ferri SF90 XX
+
+- **Herramientas comunes:** `kit.py` y `loft.py` pasaron de `byd/shared` a `tools/blender/shared`. Los dos VYD se regeneraron y sus mallas son idénticas a las de `main`.
+- **Líneas que se juntan y se separan:** para fundir el pilar trasero con la aleta, cada sección se interpola por su propia distancia entre líneas (`ChordLoft` en `loft.py`). Con un reparto fijo salían ondas donde dos líneas se acercan.
+- **Medir sobre el modelo:** con la superficie ya encimada, lanzar rayos desde las cámaras de las fotos da en segundos los contornos de faros, tomas y juntas en coordenadas del auto.
+- **Piezas que asoman lejos de su sitio:** si un rayo no toca la zona esperada, devuelve un punto del otro extremo del auto. Las rejillas traseras aparecieron en la puerta y en el morro. Para piezas sueltas conviene un plano propio.
+- **Naranja con AgX:** los colores saturados se aclaran hacia salmón. Hay que oscurecer el color base.
+- **Render detenido:** una tanda pasó de 40 s a 11 min con la GPU esperando. No se repitió al lanzar Blender con `caffeinate -di`.
+- **Cambiar una herramienta común:** antes de unir se regeneran los autos que la usan y se comparan malla por malla. `Shell.tidy` es opcional porque alteraba autos ya aprobados.
+
 ## 2026-12-26 · Codex y Claude Code · Apagones en carrera
 
 En Chrome con WebGPU, un reflejo HDR extremo entraba al bloom y sus escalas de desenfoque teñían de negro toda la imagen 3D durante varios segundos, mientras el HUD seguía visible. Acotar a 32 la luz que entra al bloom lo eliminó sin cambiar el rango de la imagen base. Para medirlo sirve Chrome sin interfaz por CDP con `--enable-unsafe-webgpu`, `self.__sprint={auto:true}` y capturas cada 0.1 s del brillo de la franja central. Sin el arreglo, el circuito original dio 446 cuadros negros en 100 s; con él, ninguno en 3 vueltas del circuito ni en 2 de Sierra Alta.
@@ -42,7 +52,7 @@ Medir solo en planta omitía casi cinco metros. Integramos la pendiente y compro
 
 ## 2026-12-23 · Claude Code · VYD Yangwang U9 y VYD Seal
 
-- **Carrocería por líneas medidas:** `assets/vehicles/byd/shared/loft.py` hace pasar la superficie por líneas reales del auto (hombro, cintura, techo). Corregir una zona es mover un punto, sin tocar el resto.
+- **Carrocería por líneas medidas:** `tools/blender/shared/loft.py` hace pasar la superficie por líneas reales del auto (hombro, cintura, techo). Corregir una zona es mover un punto, sin tocar el resto.
 - **Encimar antes de renderizar:** dibujar esas líneas sobre las fotos mostró un cofre 4 cm bajo y una cola 5 cm larga.
 - **Medir con fotos separadas:** medir un borde en dos fotos tomadas casi desde el mismo sitio dio un pilar 13 cm más ancho de lo real. Hacen falta ángulos muy distintos; una foto del lado contrario, reflejada, también sirve.
 - **Fotos de atrás:** con pocas fotos traseras, la cola del Seal pasó por buena y el usuario la rechazó. Hay que reunir varias de cada esquina antes de modelar.

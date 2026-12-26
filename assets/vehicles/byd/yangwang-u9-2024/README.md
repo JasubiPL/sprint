@@ -24,7 +24,7 @@ Solo exterior, con cristales opacos. No se modelaron cabina, motor, chasis ni su
 
 ## Reproducción
 
-Las herramientas de [`../shared`](../shared/) son comunes a los dos VYD. Desde la raíz con Blender 5.3.1. Las vistas en exterior necesitan los recursos CC0 indicados en la [guía del MUST DH 2026](../../ford/mustang-dark-horse-sc-2026/README.md#reproducción), que también explica las luces.
+Desde la raíz con Blender 5.3.1. Las vistas en exterior necesitan los recursos CC0 indicados en la [guía del MUST DH 2026](../../ford/mustang-dark-horse-sc-2026/README.md#reproducción), que también explica las luces.
 
 ```sh
 export SPRINT_HEAVY="$HOME/sprint-sc"
