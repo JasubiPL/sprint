@@ -21,17 +21,20 @@ export const CARS={
 };
 for(const c of Object.values(CARS))c.top=c.kmh/3.6;
 
+// Ayuda de giro: agarre extra al girar, freno que cede al doblar y derrape (giro en rad/s, ángulo tope y qué tanto sigue el rumbo al cofre).
+export const TURN={grip:.16,brake:.42,yaw:2.3,angle:.8,follow:1.55};
+
 export class CarBody{
   constructor(spec,track){
     this.spec=spec;this.track=track;this.b=spec.wheelbase*spec.front;this.a=spec.wheelbase-this.b;
     this.Iz=spec.mass*this.a*this.b*1.12;this.R=.343;
     // La relación final deja la velocidad tope cerca del corte en la última marcha.
     this.final=spec.redline*Math.PI/30*this.R/(spec.top*spec.gears[spec.gears.length-1]);
-    this.assist={abs:true,tc:true,esp:true,steer:true};this.gripScale=1;this.powerScale=1;this.reset(0,0,0);
+    this.assist={abs:true,tc:true,esp:true,steer:true,turn:false};this.gripScale=1;this.powerScale=1;this.reset(0,0,0);
   }
   reset(s,d){
     const p=this.track.at(s),[x,y]=this.track.point(s,d);
-    Object.assign(this,{x,y,h:Math.atan2(p.ty,p.tx),vx:0,vy:0,r:0,delta:0,ax:0,ay:0,gear:1,rpm:this.spec.idle,shiftT:0,thr:0,brk:0,pitch:0,roll:0,heave:0,vp:0,vr:0,wheel:0,slipF:0,slipR:0,spin:0,lock:0,impact:0,scrape:0,hitX:0,hitY:0,wingPos:0,draft:0,boost:0,limiter:0,rev:false});
+    Object.assign(this,{x,y,h:Math.atan2(p.ty,p.tx),vx:0,vy:0,r:0,delta:0,ax:0,ay:0,gear:1,rpm:this.spec.idle,shiftT:0,thr:0,brk:0,pitch:0,roll:0,heave:0,vp:0,vr:0,wheel:0,slipF:0,slipR:0,spin:0,lock:0,impact:0,scrape:0,hitX:0,hitY:0,wingPos:0,draft:0,boost:0,limiter:0,drift:0,rev:false});
     this.pr=this.track.project(x,y);this.surface=0;return this;
   }
   get speed(){return Math.hypot(this.vx,this.vy)}
@@ -43,7 +46,9 @@ export class CarBody{
     const S=this.spec,m=S.mass,as=this.assist;let {vx,vy,r}=this;
     const v=Math.hypot(vx,vy),pr=this.pr=this.track.project(this.x,this.y,this.pr.i),ad=Math.abs(pr.d);
     this.surface=mountain?(ad>5?2:0):ad>9.2?2:ad>8?1:0;
-    const grip=S.mu*this.gripScale*(this.surface==2?.9:this.surface==1?.96:1);
+    // `turn`: manejo de juego para el jugador. Con botones de todo o nada nadie dosifica freno y giro como en un simulador.
+    const bend=as.turn&&!this.rev?Math.min(1,Math.abs(inp.steer)):0;
+    const grip=S.mu*this.gripScale*(this.surface==2?.9:this.surface==1?.96:1)*(1+TURN.grip*bend);
     // Entradas
     this.thr+=clamp(inp.thr-this.thr,-dt*12,dt*7);this.brk+=clamp(inp.brk-this.brk,-dt*14,dt*9);
     let thr=this.thr,brk=this.brk;
@@ -86,12 +91,14 @@ export class CarBody{
     // `trac`: agarre extra solo para empujar, el de una llanta cargada y caliente al arrancar.
     const capF=grip*Ff,capR=grip*Fr,capD=capR*S.trac,B=brk*m*G*1.55,sg=Math.sign(vx)||0;
     let FxF=-sg*B*.62,FxR=-sg*(B*.38+eb)+Fd;this.lock=0;this.spin=0;
-    if(as.abs){FxF=clamp(FxF,-capF*.93,capF*.93)}else if(Math.abs(FxF)>capF){this.lock=1;FxF=Math.sign(FxF)*capF*.82}
+    if(as.abs){const k=.93-TURN.brake*bend;FxF=clamp(FxF,-capF*k,capF*k)}else if(Math.abs(FxF)>capF){this.lock=1;FxF=Math.sign(FxF)*capF*.82}
     if(FdF)FxF=clamp(FxF+FdF,-capF*.93,capF*.93*S.trac);
     let rearLat=1;
+    // Derrape: arranca con el freno de mano y se sostiene un momento con el gas y el giro.
+    const hold=inp.hb&&bend>.2&&v>6;this.drift=bend||this.drift?clamp(this.drift+(hold?dt*6:-dt*(bend>.2&&inp.thr>.3&&Math.abs(beta)>.12?.7:2.6)),0,1):0;
     if(inp.hb&&v>2){FxR=-sg*capR*.55;rearLat=.42;this.spin=0;this.lock=.8}
     else if(Fd!==0&&Math.abs(FxR)>capD*(as.tc?.86:1)){if(as.tc){const ex=Math.abs(FxR)/capD;FxR=Math.sign(FxR)*capD*.86;if(v<12)this.spin=clamp((ex-1)*.35,0,.35)}else{this.spin=clamp((Math.abs(FxR)/capD-1)*2,0,1.4);FxR=Math.sign(FxR)*capD*.84;rearLat=lerp(.8,.45,Math.min(1,this.spin))}}
-    else FxR=clamp(FxR,-capR*.9,Fd>0?capD:capR*.95);
+    else FxR=clamp(FxR,-capR*(.9-TURN.brake*bend),Fd>0?capD:capR*.95);
     // Llantas: fuerza lateral con pico y caída, dentro de la elipse de agarre
     const den=Math.max(Math.abs(vx),3),af=Math.atan2(vy+this.a*r,den)-dl*(sg||1),ar=Math.atan2(vy-this.b*r,den);
     const C=1.45,Bf=13.5,Br=15,el=(cap,fx)=>Math.sqrt(Math.max(.12,1-(fx/cap)**2));
@@ -102,9 +109,12 @@ export class CarBody{
     let Mz=this.a*(FyF*cd+FxF*sd)-this.b*FyR;
     if(as.esp&&v>7&&!inp.hb){const rr=vx*dl/(L+.0028*q),lim=grip*G/Math.max(v,1);const ref=clamp(rr,-lim,lim);const sl=clamp((this.slipR-.05)/.12,0,1);Mz+=-(r-ref)*this.Iz*(1.2+7*sl)}
     else Mz-=r*this.Iz*.7;
+    if(this.drift&&v>4){const want=Math.sign(inp.steer)*TURN.yaw*bend*clamp(1-(-beta*Math.sign(inp.steer))/TURN.angle,-.5,1);Mz=lerp(Mz,(want-r)*this.Iz*7,this.drift*.85)}
     const gravity=9.81*slope(this.y);
     let ax=Fx/m-gravity*Math.sin(this.h),ay=Fy/m-gravity*Math.cos(this.h);
     vx+=(ax+vy*r)*dt;vy+=(ay-vx*r)*dt;r+=Mz/this.Iz*dt;
+    // El rumbo sigue al cofre mientras derrapa: el auto dobla en vez de seguirse de largo.
+    if(this.drift&&vx>4){const b=Math.atan2(vy,vx),d=-Math.sign(b)*Math.min(Math.abs(b),this.drift*TURN.follow*Math.abs(b)*dt),c=Math.cos(d),s=Math.sin(d);[vx,vy]=[vx*c-vy*s,vx*s+vy*c]}
     if(brk>.2&&!this.rev&&Math.abs(vx)<.4&&sg*vx<.4){vx=0}
     const lo=clamp((4.5-Math.abs(vx))/3,0,1);if(lo>0){const rk=vx*Math.tan(dl)/L;r=lerp(r,rk,lo*Math.min(1,dt*20));vy=lerp(vy,rk*this.b,lo*Math.min(1,dt*20))}
     if(inp.hold){vx=vy=r=0;ax=ay=0}

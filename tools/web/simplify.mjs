@@ -21,7 +21,9 @@ for(const p of meta.prims){
   const dense=/Grille/.test(p.mat)&&idx.length>150000&&+errmm>2;
   const e=+errmm/1000*(small?.6:/clear coat|Privacy glass/.test(p.mat)?.45:dense?2.6:1), sc=S.getScale(P,3);
   let min=0; const isPaint=/clear coat/.test(p.mat); if(isPaint) min=Math.min(idx.length,Math.floor(+budget)*3);
-  const [r]=S.simplifyWithAttributes(idx,P,3,N,3,[.35*e*20,.35*e*20,.35*e*20].map(x=>Math.min(x,.5)),null,Math.min(min,idx.length),e/sc,['Prune']);
+  let [r]=S.simplifyWithAttributes(idx,P,3,N,3,[.35*e*20,.35*e*20,.35*e*20].map(x=>Math.min(x,.5)),null,Math.min(min,idx.length),e/sc,['Prune']);
+  // En el nivel alto el panal del SF90 XX sumaba 230 mil triángulos: sube el error hasta entrar en el tope.
+  if(/grille/i.test(p.mat)&&+errmm<2) for(let k=e*1.1;r.length/3>60000&&k<.03;k*=1.1) [r]=S.simplifyWithAttributes(idx,P,3,N,3,[.35*e*20,.35*e*20,.35*e*20].map(x=>Math.min(x,.5)),null,Math.min(min,idx.length),k/sc,['Prune']);
   if(!r.length) continue;
   const I=new Uint32Array(r); const [rm,uniq]=E.reorderMesh(I,true,true);
   const VP=new Float32Array(uniq*3),VN=new Float32Array(uniq*3);

@@ -77,6 +77,14 @@ En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad, tam
 
 En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o WebGL 2.
 
+## Ayuda de giro
+
+Con **Ayudas** activadas, el auto del jugador dobla más fácil que en la física pura. `TURN`, en `js/physics.js`, guarda los valores.
+
+- Al girar, el freno cede para que las llantas delanteras conserven agarre. A 110 km/h, frenar y girar 1.5 s cambia el rumbo 43°; antes, 8°.
+- El freno de mano inicia un derrape con ángulo limitado y el auto sigue hacia donde apunta el cofre. Con gas y giro se sostiene un momento más.
+- En recta no cambia nada y los rivales no la usan. Da cerca de 0.1 s por vuelta y también funciona en línea.
+
 ## Pantalla completa e instalación
 
 - El menú tiene el botón **Pantalla**. En celular, Correr también la activa, salvo que la persona haya elegido la vista normal.
