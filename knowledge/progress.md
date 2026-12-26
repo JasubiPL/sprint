@@ -16,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Claude (chat) | [Juego web](../web/README.md): Ferri SF90 XX, Maro ZL1 1LE y Chaleger Demon 170 jugables, también en línea. |
 | 2026-12-26 | Claude (chat) | [Multijugador web](../web/README.md#con-amigos) en `feat/web-multiplayer`: cuentas, salas de 4 y carrera en línea con Supabase. Falta probarlo en equipos reales. |
 | 2026-12-26 | Claude Code | [Chaleger Demon 170](../assets/vehicles/dodge/challenger-srt-demon-170-2023/README.md): exterior plata encimado en cinco fotos, luces, escudo y placa con su nombre. Aprobado por el usuario. |
 | 2026-12-26 | Claude Code | [Maro ZL1 1LE](../assets/vehicles/chevrolet/camaro-zl1-1le-2018/README.md): exterior blanco encimado en ocho fotos, con frente y trasera rehechos a petición del usuario, luces, escudo y placa. Aprobado por el usuario. |

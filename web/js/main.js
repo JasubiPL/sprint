@@ -97,7 +97,7 @@ function resize(){if(!R||!cam)return;const w=innerWidth,h=innerHeight;R.setPixel
 addEventListener('resize',()=>resize());document.addEventListener('fullscreenchange',()=>{fullUI();touch.layout();resize()});
 
 // ---------- autos
-const stockColor=(id,v=0)=>v?({mustang:'#d08a08',f458:'#e0b312',f488:'#e9e7e1',c720:'#0c5b8f',c750:'#1f7a4d',u9:'#d9a514',seal:'#e4e6e3'})[id]:CARS[id].color;
+const stockColor=(id,v=0)=>v?({mustang:'#d08a08',f458:'#e0b312',f488:'#e9e7e1',c720:'#0c5b8f',c750:'#1f7a4d',u9:'#d9a514',seal:'#e4e6e3',sf90:'#a80b10',zl1:'#c9a20c',demon:'#4b1d6b'})[id]:CARS[id].color;
 function dropModels(){for(const m of models)scene.remove(m.root);models=[]}
 async function garage(){
   const id=set.car,lod=Q.mobile?'medium':'high',tok=garage.t=(garage.t||0)+1;
@@ -107,7 +107,7 @@ let cubeDirty=6;
 
 // ---------- interfaz del menú
 function ui(){const c=CARS[set.car];$('cname').textContent=c.name;$('ckind').textContent=c.kind;$('cnote').textContent=c.note;
-  const st=[['Potencia',c.hp/1306,c.hp.toLocaleString('en-US')+' cv'],['Velocidad',c.kmh/341,c.kmh+' km/h'],['0 a 100',2.36/c.t100,c.t100+' s'],['Peso',c.mass/2475,c.mass.toLocaleString('en-US')+' kg']];
+  const st=[['Potencia',c.hp/1306,c.hp.toLocaleString('en-US')+' cv'],['Velocidad',c.kmh/341,c.kmh+' km/h'],['0 a 100',2.3/c.t100,c.t100+' s'],['Peso',c.mass/2475,c.mass.toLocaleString('en-US')+' kg']];
   if(!$('stats').children.length)$('stats').innerHTML=st.map(s=>`<div class="stat"><span>${s[0]}</span><b><i></i></b><em></em></div>`).join('');[...$('stats').children].forEach((e,i)=>{e.querySelector('i').style.width=clamp(st[i][1]*100,8,100)+'%';e.lastChild.textContent=st[i][2]});
   const cur=set.color||stockColor(set.car),L=[...new Set([stockColor(set.car),...COLORS])].slice(0,innerWidth<520?5:7);$('sws').innerHTML=L.map(k=>`<button class="sw" data-c="${k}" style="--c:${k}" aria-pressed="${k==cur}" aria-label="Color ${k}"><i></i></button>`).join('');
   const t=(i,v)=>$(i).querySelector('span').textContent=v;t('oLevel',LEVELS[set.level].name);t('oCount',set.rivals+1+' autos');t('oAssist',set.assist?'Activadas':'Sin ayudas');t('oQual',QUAL[set.q].name);show('oCtl',isT());t('oCtl',(set.throttle=='auto'?'Gas automático':'Con pedal'));t('oSound',set.vol?'Activado':'Apagado');if(net&&(net.look.car!==set.car||net.look.color!==set.color))net.setLook(myLook())}
@@ -338,7 +338,7 @@ function lobby(){
   const note={open:'Conectando con la sala',retry:'Se perdió la conexión. Intentando otra vez',lost:'No hay conexión con el servidor de salas. Revisa tu internet y vuelve a entrar.',full:'La sala está llena. Caben 4 jugadores.',other:'Abriste esta sala en otro equipo con tu cuenta.'}[st]
     ||(starting?'Preparando la carrera':busy?'Hay una carrera en curso. Entras en la siguiente.':net.isHost?net.players.length<2?'Manda el enlace a tus amigos o diles el código. Aparecen aquí al entrar.':'Cuando estén todos, empieza la carrera.':`${esc(host?.name??'El anfitrión')} empieza la carrera.`);
   $('sheet').firstElementChild.innerHTML=`<h2>Sala ${net.code}</h2><p role="status">${note}</p>
-    ${on?`<table>${net.players.map(p=>`<tr class="${p.id===me?'me':''}"><td><i class="dot" style="--c:${p.color||stockColor(p.car)}"></i>${esc(p.name)}${p.id===net.host?' <small>anfitrión</small>':''}</td><td>${CARS[p.car].name}</td><td>${p.id===me?'Tú':p.online?'Listo':'Sin conexión'}</td></tr>`).join('')}</table>`:''}
+    ${on?`<table>${net.players.map(p=>`<tr class="${p.id===me?'me':''}"><td><i class="dot" style="--c:${p.color||stockColor(CARS[p.car]?p.car:'f458')}"></i>${esc(p.name)}${p.id===net.host?' <small>anfitrión</small>':''}</td><td>${CARS[p.car]?.name??'Auto nuevo: recarga'}</td><td>${p.id===me?'Tú':p.online?'Listo':'Sin conexión'}</td></tr>`).join('')}</table>`:''}
     <div class="bt">${on&&net.isHost?`<button id="nGo" ${busy||starting||net.players.length<2?'disabled':''}>Empezar</button>`:''}${on?`<button id="nInv">Invitar</button>${starting?'':'<button id="nCar">Cambiar auto</button>'}${net.isHost&&!busy?`<button id="nTrack">Pista: ${net.track=='sierra'?'Sierra Alta':'Circuito'}</button>`:''}`:''}<button id="nOut">Salir</button></div>`;
   sheet='lobby';show('sheet',1);
   const f=(i,g)=>{const e=$(i);if(e)e.onclick=g};
@@ -381,7 +381,7 @@ function friends(){
 async function onStart(m){
   if(!net||starting)return;
   starting=true;goMsg=null;net.track=m.track;const n=net;
-  const grid=m.grid.map(p=>({id:p.id,name:p.name,car:p.car,color:p.color,me:p.id===net.id}));
+  const grid=m.grid.map(p=>({id:p.id,name:p.name,car:CARS[p.car]?p.car:'f458',color:p.color,me:p.id===net.id}));
   try{if(mode=='race')toMenu();lobby();await syncTrack();if(net!==n)return;await startRace(grid);if(net!==n){toMenu();return}race.laps=m.laps;n.frozen=true;n.loaded()}
   finally{starting=false}
 }

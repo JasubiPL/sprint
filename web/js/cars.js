@@ -22,7 +22,7 @@ function bake(root){
   for(const nd of root.children){
     const inv=nd.matrixWorld.clone().invert(),cls={};
     nd.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;let c='trim';
-      if(m.transparent)c='lens';else if(/Velocity|Rosso corsa|Glacier|Papaya|Periwinkle|Arctic/.test(n))c='paint';else if(/Privacy glass/.test(n))c='glass';
+      if(m.transparent)c='lens';else if(/Velocity|Rosso corsa|Glacier|Papaya|Periwinkle|Arctic|Launch silver|Summit white|Triple nickel/.test(n))c='paint';else if(/Privacy glass/.test(n))c='glass';
       else for(const k in LIGHT)if(LIGHT[k].test(n))c='light';
       let grp=0;for(const k in LIGHT)if(LIGHT[k].test(n))grp=+k;(cls[c]??=[]).push({o,m,grp})});
     const res={pos:nd.position.clone(),geo:{}};
