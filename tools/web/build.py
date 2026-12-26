@@ -32,6 +32,7 @@ CARS = {
     "sf90": ("ferrari/sf90-xx-stradale-2023", "Ferrari-SF90-XX-2023.blend", "Ferri_SF90_XX"),
     "zl1": ("chevrolet/camaro-zl1-1le-2018", "Chevrolet-Camaro-ZL1-1LE-2018.blend", "Maro_ZL1_1LE"),
     "demon": ("dodge/challenger-srt-demon-170-2023", "Dodge-Challenger-SRT-Demon-170-2023.blend", "Chaleger_Demon_170"),
+    "charger": ("dodge/charger-srt-hellcat-redeye-2023", "Dodge-Charger-SRT-Hellcat-Redeye-2023.blend", "Arger_Redeye"),
 }
 # nivel: (sufijo, error maximo en mm, rayos de oclusion)
 LEVELS = {"high": ("hi", 1.1, 128), "medium": ("md", 4.5, 96), "low": ("lo", 14, 64)}

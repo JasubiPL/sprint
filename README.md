@@ -17,7 +17,7 @@ Gratis, sin descargas ni registro · Computadora y celular
 ## Qué trae
 
 - **Carreras de 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
-- **Siete autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
+- **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
 - **Sonido propio** para cada tipo de motor.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción y estabilidad.
 - **Teclado, control o pantalla táctil**, con botones y sensibilidad ajustables en celular.
@@ -43,7 +43,9 @@ Gratis, sin descargas ni registro · Computadora y celular
 | [![MUST DH 2026](assets/vehicles/ford/mustang-dark-horse-sc-2026/renders/hero.webp)](assets/vehicles/ford/mustang-dark-horse-sc-2026/README.md) **MUST DH 2026** | [![Ferri 458 Italia](assets/vehicles/ferrari/458-italia-2010/renders/hero.webp)](assets/vehicles/ferrari/458-italia-2010/README.md) **Ferri 458 Italia** |
 | [![Ferri 488 GTB](assets/vehicles/ferrari/488-gtb-2015/renders/hero.webp)](assets/vehicles/ferrari/488-gtb-2015/README.md) **Ferri 488 GTB** | [![Claren 720S](assets/vehicles/mclaren/720s-2017/renders/hero.webp)](assets/vehicles/mclaren/720s-2017/README.md) **Claren 720S** |
 | [![Claren 750S](assets/vehicles/mclaren/750s-2023/renders/hero.webp)](assets/vehicles/mclaren/750s-2023/README.md) **Claren 750S** | [![VYD Yangwang U9](assets/vehicles/byd/yangwang-u9-2024/renders/hero.webp)](assets/vehicles/byd/yangwang-u9-2024/README.md) **VYD Yangwang U9** |
-| [![VYD Seal](assets/vehicles/byd/seal-2022/renders/hero.webp)](assets/vehicles/byd/seal-2022/README.md) **VYD Seal** | Cada auto se genera por código en Blender a partir de medidas y fotos. Haz clic en uno para ver su galería, sus fuentes y cómo reproducirlo. |
+| [![VYD Seal](assets/vehicles/byd/seal-2022/renders/hero.webp)](assets/vehicles/byd/seal-2022/README.md) **VYD Seal** | [![Ferri SF90 XX](assets/vehicles/ferrari/sf90-xx-stradale-2023/renders/hero.webp)](assets/vehicles/ferrari/sf90-xx-stradale-2023/README.md) **Ferri SF90 XX** |
+| [![Maro ZL1 1LE](assets/vehicles/chevrolet/camaro-zl1-1le-2018/renders/hero.webp)](assets/vehicles/chevrolet/camaro-zl1-1le-2018/README.md) **Maro ZL1 1LE** | [![Chaleger Demon 170](assets/vehicles/dodge/challenger-srt-demon-170-2023/renders/hero.webp)](assets/vehicles/dodge/challenger-srt-demon-170-2023/README.md) **Chaleger Demon 170** |
+| [![Arger Redeye](assets/vehicles/dodge/charger-srt-hellcat-redeye-2023/renders/hero.webp)](assets/vehicles/dodge/charger-srt-hellcat-redeye-2023/README.md) **Arger Redeye** | Cada auto se genera por código en Blender a partir de medidas y fotos. Haz clic en uno para ver su galería, sus fuentes y cómo reproducirlo. |
 
 ## La intro
 

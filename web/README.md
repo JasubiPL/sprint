@@ -2,7 +2,7 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los diez autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los once autos del catálogo y el circuito de la [intro](../assets/scenes/race-intro/README.md). Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
 | Menú | Controles táctiles |
 | --- | --- |
@@ -54,10 +54,12 @@ El menú muestra estos datos y la física los cumple en una recta infinita. `nod
 | Ferri SF90 XX | 1,030 cv | 2.3 s | 320 km/h | 1,560 kg en seco | [Ferrari](https://ferrari.com/en-RU/media-centre/articles/the-ferrari-sf90-xx-stradale-sets-a-1-17309-lap-record-at-fiorano-for-a-road-going-car) |
 | Maro ZL1 1LE | 659 cv (650 hp) | 3.6 s | 306 km/h | 1,746 kg, estimado | [Car and Driver](https://news.yahoo.com/2018-chevrolet-camaro-zl1-1le-130000702.html), [FastestLaps](https://fastestlaps.com/models/chevrolet-camaro-g6-zl1-1le) para el 0 a 100 |
 | Chaleger Demon 170 | 1,039 cv (1,025 hp con E85) | 2.3 s, estimado | 241 km/h, límite de sus llantas | 1,939 kg | [Car and Driver](https://www.aol.com/2023-challenger-srt-demon-170-010000910.html), [KBB](https://www.kbb.com/car-news/dodge-challenger-srt-demon-170-revealed-1025-horsepower-no-leprechaun) para las llantas |
+| Arger Redeye | 818 cv (807 hp) | 3.8 s, estimado | 327 km/h | 2,111 kg | [KBB](https://www.kbb.com/dodge/charger/2023/srt-hellcat-redeye-jailbreak-widebody), [Motor1](https://www.motor1.com/reviews/486620/2021-dodge-charger-hellcat-redeye-widebody-review/), [FastestLaps](https://fastestlaps.com/models/dodge-charger) para el peso |
 | VYD Seal | 530 cv (390 kW) | 3.8 s | 180 km/h | 2,185 kg | [EVKX](https://evkx.net/models/byd/seal/seal_awd/specifications/), versión AWD |
 
 - El 0 a 100 del Mustang se estima a partir de su 0 a 60 mph medido en 3.0 s; no hay una cifra publicada en km/h.
 - Dodge anuncia 0 a 60 mph en 1.66 s para el Demon 170, en pista de arrancones preparada. En el circuito se usa una estimación de calle.
+- El 0 a 100 del Arger Redeye se estima a partir de su 0 a 60 mph en 3.6 s.
 - El agarre, la carga aerodinámica y las marchas sí son valores de juego.
 - En este circuito, corto y con muchas curvas, los autos llegan a entre 172 y 201 km/h. La velocidad máxima no se alcanza.
 - Los rivales usan la misma física, con la potencia ajustada según la dificultad.
