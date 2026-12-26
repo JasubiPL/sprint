@@ -1,5 +1,12 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Claude Code · Exterior del Maro ZL1 1LE
+
+- **Foto y modelo lado a lado:** desde la misma cámara muestran errores que la silueta encimada no enseña. Así salieron los calipers invertidos en los tres autos: el delantero va detrás del eje y el trasero, delante.
+- **Pliegues vivos:** dos caras planas que se unen en un canto se leen como lámina doblada; un cordón redondeado parece pegado (`press` en `forms.py`).
+- **Caras volteadas en un recorte:** `Shell.tidy = True` reparte los puntos del contorno. Es opcional porque mueve hasta 25 mm algunos puntos de los VYD y el Ferri. Sin activarlo, sus mallas quedan idénticas.
+- **Formas comunes:** `tools/blender/shared/forms.py` reúne pliegues, zonas hundidas y parrillas de celdas o hexágonos.
+
 ## 2026-12-26 · Claude Code · Exterior del Ferri SF90 XX
 
 - **Herramientas comunes:** `kit.py` y `loft.py` pasaron de `byd/shared` a `tools/blender/shared`. Los dos VYD se regeneraron y sus mallas son idénticas a las de `main`.

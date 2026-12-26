@@ -32,6 +32,10 @@
 
 [VYD Seal](byd/seal-2022/README.md), basado en el BYD Seal de 2022 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
 
+[![Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/renders/hero.webp)](chevrolet/camaro-zl1-1le-2018/README.md)
+
+[Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/README.md), basado en el Chevrolet Camaro ZL1 1LE de 2018 · Exterior editable.
+
 ## Cómo añadir un auto
 
 Crea `assets/vehicles/<marca>/<modelo-año>/` en minúsculas con guiones. Si hay dos versiones del mismo año, incluye la variante en el nombre. Sigue la [guía de modelado](../../knowledge/vehicles.md) y añade una entrada al catálogo con su mejor render.
