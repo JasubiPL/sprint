@@ -6,8 +6,6 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
-| Pintura WebGPU | Codex | codex/correccion-pintura | web/js/main.js | En curso | 2026-12-26 |
-
 ## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
@@ -18,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Codex | Corregida la carrocería negra en WebGPU. Pruebas en el circuito y Sierra Alta. |
 | 2026-12-26 | Codex | Avance automático a Sierra Alta al ganar el circuito original y récords separados. |
 | 2026-12-26 | Codex | [Diez vistas de Sierra Alta en Cycles](../tools/blender/sierra.md), 1920 × 1080 con OptiX y acabado de cámara. |
 | 2026-12-26 | Codex | Se sustituyeron los recortes por 17 modelos CC0 de Mint con mallas compartidas. |

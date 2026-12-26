@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Reflejos del 750S
+
+En Chrome con WebGPU, el mapa de entorno de CubeCamera oscurecía la pintura hasta el negro. Al retirar el mapa del material, el mismo 750S recuperó el color con el entorno prefiltrado. Probado en Alta y Ultra. En WebGL se mantiene la captura dinámica.
+
 ## 2026-12-26 · Codex · Cambio de circuito
 
 Al cambiar de pista sin recargar, el ancho de asfalto y los límites de colisión deben cambiar junto con la ruta. Se reconstruye el minimapa tras seleccionar la pista y se reutiliza el arranque gráfico. En Chrome se probaron segundo lugar, cancelación, avance automático y fin en Sierra Alta.

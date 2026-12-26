@@ -57,7 +57,10 @@ async function boot(advance=false){
   const dir=positionWorld.sub(cameraPosition),dist=dir.length(),s=dir.normalize().dot(vec3(-0.6370,0.5150,0.5736)).mul(.5).add(.5).pow(3),fc=mix(vec3(.42,.42,.50),vec3(1.0,.66,.40),s);scene.fogNode=fog(fc,float(1).sub(dist.div(1150).pow(1.25).negate().exp()).mul(.7));
   const pm=new THREE.PMREMGenerator(R),env=W.envScene();W.uSky.value=2.2;scene.environment=pm.fromScene(env,0,.1,2000).texture;scene.environmentIntensity=1.05;W.uSky.value=1.45;
   makeMaterials();fx=new Particles(scene,W.T.noise,Q.mobile?120:260);skids=new Skids(scene,W.T.noise,Q.mobile?1200:3000);
-  cubeRT=null;if(Q.cube){cubeRT=new THREE.CubeRenderTarget(Q.cube,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});cubeCam=new THREE.CubeCamera(.5,1600,cubeRT);scene.add(cubeCam)}
+  // En WebGPU la captura cúbica puede ennegrecer la pintura. Usa el entorno
+  // prefiltrado de la escena y conserva la captura dinámica en WebGL.
+  cubeRT=null;
+  if(Q.cube && R.backend.isWebGLBackend){cubeRT=new THREE.CubeRenderTarget(Q.cube,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});cubeCam=new THREE.CubeCamera(.5,1600,cubeRT);scene.add(cubeCam)}
   W.group.traverse(o=>{if(o.isInstancedMesh&&!/trees/.test(o.name))o.layers.set(1)});W.sun.shadow.autoUpdate=false;
   U={blur:uniform(0),flash:uniform(0),sat:uniform(1.08)};buildPipe();resize();
   prog('Sacando los autos',.3);let got=0;const need=(set.q=='movil'?1.1e6:1.75e6)*IDS.length+4e6,on=n=>{got+=n;prog(null,.3+.6*got/need)};
