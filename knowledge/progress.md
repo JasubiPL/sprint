@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
+| Pintura WebGPU | Codex | codex/correccion-pintura | web/js/main.js | En curso | 2026-12-26 |
+
 ## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
