@@ -75,6 +75,7 @@ def main():
         if a.force or not blend.exists():
             blender(ROOT / "assets/vehicles" / folder / "blender/model.py")
         blender(HERE / "export_raw.py", blend, raw / key)
+        run(sys.executable, HERE / "orient.py", raw / key)
         for level, (suffix, error, rays) in LEVELS.items():
             out = glb / f"{key}-{level}.glb"
             run("node", HERE / "simplify.mjs", raw / key, raw / f"{key}.{suffix}", error, 1)
