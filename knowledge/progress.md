@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
-## Siguientes pasos
+| Sierra Alta | Codex | codex/pista-montana | web/ | En curso | 2026-12-26 |`n## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
