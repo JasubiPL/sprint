@@ -4,13 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 | Codex | Se sustituyeron los recortes por 17 modelos CC0 de Mint con mallas compartidas. |
-| 2026-12-26 | Codex | Público en 19 zonas de Sierra Alta, con visor y exportación. |
-| 2026-12-26 | Codex | Meta, semáforos, parrilla y paneles de frenado revisados en el visor de Sierra Alta. |
-| 2026-12-26 | Codex | Sierra Alta en web, visor y exportación GLB. Pendiente revisión visual y prueba con los modelos generados. |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
-
-| Cycles Sierra Alta | Codex | codex/pista-montana | tools/blender/sierra* | En curso | 2026-12-26 |
 
 ## Siguientes pasos
 
@@ -22,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Codex | [Diez vistas de Sierra Alta en Cycles](../tools/blender/sierra.md), 1920 × 1080 con OptiX y acabado de cámara. |
 | 2026-12-26 | Codex | Se sustituyeron los recortes por 17 modelos CC0 de Mint con mallas compartidas. |
 | 2026-12-26 | Codex | Público en 19 zonas de Sierra Alta, con visor y exportación. |
 | 2026-12-26 | Codex | Meta, semáforos, parrilla y paneles de frenado revisados en el visor de Sierra Alta. |

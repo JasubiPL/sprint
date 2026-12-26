@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Cycles en Sierra Alta
+
+El HDRI de los autos con giro de 45° dejaba la meta en sombra. Con −10° ilumina el pórtico. Usar OptiX en la RTX 4070 y compartir las mallas de los pinos permitió renderizar la pista completa sin convertir las instancias en mallas únicas. Los parámetros y cámaras se conservan en [la guía](../tools/blender/sierra.md).
+
 ## 2026-12-26 · Codex · Modelos de espectadores
 
 Las 17 mallas de Mint usan mapas normales. Calcular tangentes tras ajustar las poses evitó 17 advertencias de portabilidad en el validador glTF. Se comprobó la vista inversa de las señales.
