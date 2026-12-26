@@ -1,5 +1,15 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Claude Code · Taller, menús y manejo del juego web
+
+- **Cualquier color con dos renders:** la luz se suma, así que un auto en negro y otro en blanco bastan. Por canal, `negro + (blanco - negro) × color` da el auto en ese color, con reflejos y rebotes. Hay que mezclar en luz lineal y aplicar AgX después con una tabla (`lut.png`).
+- **Un taller para todos:** `tools/blender/garage.py` abre cualquier auto, quita su estudio y construye el mismo taller con la misma cámara. Al cambiar la imagen, solo cambia el auto. Cada auto tarda cerca de minuto y medio.
+- **Vuelta con frenos:** al frenar a fondo, las llantas delanteras gastaban todo el agarre en frenar y el auto seguía recto. Si el freno cede cuando se gira, 1.5 s de freno con volante a 110 km/h cambian el rumbo 43°, antes 8°. Solo lo usa el jugador con Ayudas encendidas.
+- **Piezas que faltaban en el juego:** Blender dibuja las dos caras y el juego solo la de afuera. En las piezas en espejo un lado quedaba al revés, así que faltaban alerones, espejos y media tira de luces en los once autos. `tools/web/orient.py` lanza rayos desde cada pieza y voltea las que dan la espalda al exterior.
+- **Parrillas de panal:** la del Ferri SF90 XX dejaba el modelo alto en 10 MB. Con un tope de 60 mil triángulos por parrilla en `simplify.mjs` bajó a 6.6 MB.
+- **Captura y render a la vez:** con Cycles usando la GPU, el juego en Chrome sin interfaz puede no alcanzar a cargar y la prueba falla. Van uno después del otro.
+- **Probar la sala sin tocar Supabase:** el service worker responde antes que la intercepción de Puppeteer. Hay que desactivarlo para que la librería simulada entre en lugar de la real.
+
 ## 2026-12-26 · Claude (chat) · Multijugador
 
 - **Rivales:** dibujarlos con 100 ms de retraso los deja más de 5 m atrás a 200 km/h. Se calcula su posición actual con velocidad y giro; con pilotos automáticos y red simulada, el error quedó bajo 0.5 m.

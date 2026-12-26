@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(cars|tex|icons)/(.*)",
+      "source": "/(cars|tex|icons|garage)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
