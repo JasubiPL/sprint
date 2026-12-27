@@ -1,5 +1,10 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Lámina de la forma aérea del Ferri SF90 XX
+
+- En el estudio con ImageGen, conservar el morro del auto hizo que la forma aérea se leyera como un auto con alas. El concepto elegido reconfigura el morro, la cabina y la cola, con el gris y las tomas naranjas como continuidad visual.
+- En la lámina de cuatro vistas, frente y trasera tienen una escala distinta a la planta. Para el bloqueo 3D, tomar la envergadura de la planta como referencia y reescalar las dos vistas a ese ancho.
+
 ## 2026-12-26 · Claude Code · Control en el juego web
 
 - **Varios controles a la vez:** macOS puede agregar uno virtual y ocupar el primer lugar de la lista. Se usa el último que se movió y, si ninguno lo ha hecho, el que tenga `mapping: 'standard'`.

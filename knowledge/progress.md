@@ -5,7 +5,6 @@
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
-| Lámina del Ferri SF90 XX en modo aéreo | Codex | `test/sf90-flight-blueprint` | `assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/` | En curso | 2026-12-26 |
 
 ## Siguientes pasos
 
@@ -17,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Codex | [Ferri SF90 XX en modo aéreo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): lámina de cuatro vistas y referencia en vuelo en `test/sf90-flight-blueprint`, listas para iniciar el bloqueo 3D. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md#controles) v2.0.1: el control funciona en todos los menús y cierra la pausa. Probado por el usuario con un DualSense en Mac. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md) v2.0.0: menús nuevos con [taller](../web/README.md#menús), sala de amigos, carrera limpia y pausa lateral, elegidos por el usuario entre [varias opciones](../art/ui/menu-options/README.md). También [ayuda de giro](../web/README.md#ayuda-de-giro) y el Arger Redeye jugable. Falta probarlo en celulares reales. |
 | 2026-12-26 | Claude Code | [Arger Redeye](../assets/vehicles/dodge/charger-srt-hellcat-redeye-2023/README.md): exterior morado encimado en fotos reales, luces, escudo y placa con su nombre. |
