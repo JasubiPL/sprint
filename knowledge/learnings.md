@@ -1,5 +1,10 @@
 # Bitácora de descubrimientos
 
+## 2026-12-26 · Codex · Transición nanotecnológica del Ferri SF90 XX
+
+- Las poses generadas con el auto y la nave como extremos funcionan como objetivos de silueta. Las referencias intermedias requieren fijar la cámara y el origen del piloto en el bloqueo 3D para obtener continuidad.
+- En la prueba, concentrar las partículas en los límites activos de cada superficie conserva la lectura de ambas formas. Las máscaras por zona y un flujo de partículas permitirían reutilizar las dos mallas con topologías distintas.
+
 ## 2026-12-26 · Codex · Lámina de la forma aérea del Ferri SF90 XX
 
 - En el estudio con ImageGen, conservar el morro del auto hizo que la forma aérea se leyera como un auto con alas. El concepto elegido reconfigura el morro, la cabina y la cola, con el gris y las tomas naranjas como continuidad visual.

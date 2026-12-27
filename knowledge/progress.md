@@ -16,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-26 | Codex | [Transición nanotecnológica del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md): doce poses clave y guía para probar la transición entre las dos mallas en `test/sf90-flight-blueprint`. |
 | 2026-12-26 | Codex | [Ferri SF90 XX en modo aéreo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): lámina de cuatro vistas y referencia en vuelo en `test/sf90-flight-blueprint`, listas para iniciar el bloqueo 3D. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md#controles) v2.0.1: el control funciona en todos los menús y cierra la pausa. Probado por el usuario con un DualSense en Mac. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md) v2.0.0: menús nuevos con [taller](../web/README.md#menús), sala de amigos, carrera limpia y pausa lateral, elegidos por el usuario entre [varias opciones](../art/ui/menu-options/README.md). También [ayuda de giro](../web/README.md#ayuda-de-giro) y el Arger Redeye jugable. Falta probarlo en celulares reales. |

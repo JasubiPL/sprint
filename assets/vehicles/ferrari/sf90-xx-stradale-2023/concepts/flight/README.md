@@ -13,3 +13,5 @@ Estudio visual para modelar una nave atmosférica de carreras a partir del [Ferr
 Las vistas son referencias aproximadas generadas con ImageGen. Se prioriza la planta para el contorno, el perfil para las alturas y la [vista en vuelo elegida](concept.webp) para el volumen y los materiales. Quedan por definir las cotas, el vientre y los puntos de giro del mecanismo.
 
 Para el mapa inicial de transformación, el cofre y las salpicaderas componen el morro, los costados despliegan las alas, el alerón se divide en dos aletas y las ruedas se recogen dentro del fuselaje. Este reparto queda como hipótesis para el primer bloqueo 3D.
+
+La [prueba nanotecnológica](transition/README.md) explora cómo conectar los mismos modelos con un flujo de material en doce poses.
