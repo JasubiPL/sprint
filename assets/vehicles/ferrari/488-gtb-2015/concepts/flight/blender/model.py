@@ -50,9 +50,10 @@ HULL = Skin(PLAN, mid, top, bottom, nose_r=.14, tail_r=.03, cut=.86)
 
 
 def build():
-    M = palette('Rosso corsa | aircraft lacquer', (.175, .005, .015), .62, .27, 1)
-    red, amber = M['red'], lamp('Orange | edge light', (1, .16, .02), 3)
-    core = lamp('Burner | amber', (1, .42, .06), .9)
+    M = palette('Rosso corsa | aircraft lacquer', (.25, .007, .020), .55, .32, .79)
+    red, amber = M['red'], lamp('Orange | edge light', (1, .16, .02), 1.45)
+    core = lamp('Burner | amber', (1, .42, .06), .65)
+    headlights = lamp('Ferri headlight insert', (.81, .89, 1), 2.6)
     hull = HULL.hull('Blended wing shell', M['paint'], M['carbon'], hem=0)
     cx, cy, rx, ry, turn = HOLE
     for s in SIDES:
@@ -64,7 +65,7 @@ def build():
         width = np.interp(y, (1.02, 1.12, 1.35, 1.7, 2.2, 2.9), (0, .22, .36, .355, .29, .18))
         rear = np.concatenate([np.stack([HULL.trail(y)-.1, y*s], 1), np.stack([HULL.trail(y)+width, y*s], 1)[::-1]])
         hull.paint(hull.region('top', rear), M['carbon'])
-        # Scoop: painted ramp at the front, deep dark duct under the rear lip.
+        # The continuous dark ramp sinks into the throat beneath the rear lip.
         hole = ellipse(cx, s*cy, rx, ry, s*turn, 0, 72)
         lip = hull.on('top', hole, .001)
         rim = hull.on('top', ellipse(cx, s*cy, rx+.02, ry+.02, s*turn, 0, 72), -.012)
@@ -72,28 +73,24 @@ def build():
         def depth(x, yy, z):
             u, v = x-cx, (yy*s-cy)
             p, q = (u*np.cos(turn)+v*np.sin(turn))/rx, (-u*np.sin(turn)+v*np.cos(turn))/ry
-            r = min(1, p*p+q*q)
-            return .40*ease(1.0, -.75, p)*(.30+.70*(1-r)**.5)
-        well = hull.dish(hull.region('top', hole), M['duct'], M['paint'], .012, depth)
-        c, d = np.cos(s*turn), np.sin(s*turn)
-        half = np.array(((-1.2, -1.3), (.22, -1.3), (.32, -.6), (.36, 0), (.32, .6), (.22, 1.3), (-1.2, 1.3)))*(rx, ry)
-        back = np.stack([cx+half[:, 0]*c-half[:, 1]*d, s*cy+half[:, 0]*d+half[:, 1]*c], 1)
-        hull.paint(hull.region('top', back, among=well, hidden=True, facing=0), M['duct'])
+            side = ease(1., .38, abs(q))
+            return .36*ease(.87, -.65, p)*(.54+.46*side)
+        hull.dish(hull.region('top', hole), M['duct'], M['duct'], .016, depth)
         line('Scoop lip '+TAG[s], [tuple(p) for p in rim], .020, M['paint'], closed=True)
         a = np.array(lip)
         back = a[[i for i, q in enumerate(hole) if (q[0]-cx)*np.cos(turn)+(q[1]*s-cy)*np.sin(turn) < .55]]
         order = np.argsort([atan2(*((q[1]*s-cy), -(q[0]-cx))) for q in back[:, :2]])
         line('Scoop glow '+TAG[s], [tuple(p) for p in back[order]], .008, amber)
-        leaf = np.array(((2.93, .315), (2.72, .375), (2.52, .455), (2.42, .47), (1.97, .685), (2.18, .675), (2.40, .60), (2.50, .60), (2.70, .50), (2.84, .41)))
+        leaf = np.array(((2.93, .315), (2.72, .375), (2.52, .455), (2.42, .47), (1.97, .685), (2.18, .638), (2.40, .561), (2.50, .554), (2.70, .454), (2.84, .375)))
         eye = hull.region('top', leaf*(1, s))
-        hull.move(eye, M['dark'], M['white'], .012)
+        hull.move(eye, M['dark'], headlights, .012)
         hull.seam('top', curve(((2.70, .0), (2.52, .25*s), (2.10, .46*s), (1.55, .58*s)), .04), M['seam'], .006, .006)
     canopy(hull, GLASS, M).done()
     hull.done()
 
     for s in SIDES:
-        fin = foil('Canted tail fin '+TAG[s], (((-1.00, s*.80, 1.42), (-2.28, s*.92, 1.28), .10), ((-1.20, s*.835, 1.56), (-2.27, s*.95, 1.48), .085),
-                                                ((-1.93, s*1.06, 2.04), (-2.45, s*1.115, 2.07), .024)), M['paint'], sharp=True, bevel=.008)
+        fin = foil('Canted tail fin '+TAG[s], (((-.93, s*.80, 1.375), (-2.29, s*.91, 1.24), .19), ((-1.20, s*.835, 1.56), (-2.27, s*.95, 1.48), .115),
+                                                ((-1.93, s*1.06, 2.04), (-2.45, s*1.115, 2.07), .024)), M['paint'], sharp=True, bevel=.016)
         fin.paint(fin.region(FLANK[s], band(((-1.45, 1.63), (-1.98, 1.61)), .013)), amber)
         fin.done()
         let = foil('Carbon winglet '+TAG[s], (((-1.06, s*2.84, .80), (-2.02, s*2.85, .80), .07), ((-1.03, s*2.86, .90), (-2.16, s*2.88, .92), .075),
