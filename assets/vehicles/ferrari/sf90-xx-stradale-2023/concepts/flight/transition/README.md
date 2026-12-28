@@ -6,6 +6,8 @@ Prueba visual de una transformación por nanomaterial. El gris metálico de la c
 
 Los tiempos son una propuesta para un clip de **0,88 s**. Las imágenes son referencias generadas con ImageGen. La cámara del bloqueo 3D y el anclaje del piloto se comparten entre las dos formas para corregir las pequeñas variaciones de encuadre y proporción de las imágenes.
 
+[Ver las doce poses en un GIF](preview.gif). La reproducción se ralentizó para facilitar la revisión.
+
 | Pose | Tiempo | Geometría y flujo |
 | --- | --- | --- |
 | [01](01.webp) | 0,00 s | Auto completo. Fijar el origen de ambas formas en el asiento del piloto. |
