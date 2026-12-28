@@ -5,7 +5,7 @@ import bpy
 from mathutils import Matrix, Vector
 from math import pi
 
-aircraft, destination = sys.argv[sys.argv.index('--') + 1:]
+aircraft, destination, *options = sys.argv[sys.argv.index('--') + 1:]
 scene = bpy.context.scene
 road = [o for o in scene.objects if o.type in {'CURVE', 'MESH'} and not o.hide_render]
 for obj in scene.objects:
@@ -128,4 +128,9 @@ scene.render.resolution_x, scene.render.resolution_y = 576, 324
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.render.filepath = str(Path(destination).resolve() / 'frame-')
-bpy.ops.render.render(animation=True)
+if options:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from circuit import shoot
+    shoot(scene, road, jet, camera, options)
+else:
+    bpy.ops.render.render(animation=True)
