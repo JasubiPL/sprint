@@ -19,7 +19,6 @@ import bmesh
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from scipy.ndimage import gaussian_filter1d
 
 from loft import fair, natural, pchip
 from vehicle_geometry import line, material, mesh
@@ -463,7 +462,11 @@ def canopy(hull, stations, M, name='Armored canopy', lift=.012, seal=.011, power
         rim[1].append((x, w, hull.hit('top', x, w)[0][2]+.006))
     if not facets:                                       # clean reflections: no ripples taken from the deck
         ring = np.array(ring)
-        soft = gaussian_filter1d(ring[..., 2], 4, axis=0, mode='nearest')
+        offsets = np.arange(-16, 17)
+        weights = np.exp(-.5*(offsets/4)**2)
+        weights /= weights.sum()
+        padded = np.pad(ring[..., 2], ((16, 16), (0, 0)), mode='edge')
+        soft = np.stack([np.convolve(column, weights, mode='valid') for column in padded.T], axis=1)
         fade = np.clip(np.minimum(np.arange(len(xs)), np.arange(len(xs))[::-1])/14, 0, 1)[:, None]
         ring[..., 2] += (soft-ring[..., 2])*fade
     v, f = weld(ring, False, False)
@@ -535,7 +538,8 @@ def palette(name, rgb, metal=.72, rough=.30, coat=.9):
         white=material('LED lamp | white', (.95, .97, 1), .3, emission=7),
         red=material('Red | tail light', (1, .030, .012), .3, emission=3),
     )
-    shader(M['glass'])['Coat Roughness'].default_value = .03
+    shader(M['glass'])['Coat Roughness'].default_value = .085
+    shader(M['glass'])['Roughness'].default_value = .12
     shader(M['paint'])['Coat Roughness'].default_value = .06
     return M
 
@@ -578,6 +582,12 @@ def bounds(objects):
     return p.min(0), p.max(0)
 
 
+def frame_high_camera(obj, mid, reach):
+    direction = np.array((.80, -.62, 1.05))
+    obj.location = tuple(mid+direction/np.linalg.norm(direction)*reach*1.62*1.32)
+    look(obj, mid-np.array((0, 0, .10)))
+
+
 def studio(scene, objects):
     lo, hi = bounds(objects)
     mid, size = (lo+hi)/2, hi-lo
@@ -600,10 +610,10 @@ def studio(scene, objects):
     lit = bpy.data.collections.new('Lit only | aircraft')
     for o in objects:
         lit.objects.link(o)
-    softbox('Key | overhead bank', (2.6, -2.2, 9.0), aim, 1050, (5.5, 2.6), (1, .98, .95))
-    for args in (('Edge | overhead line', (0, 2.2, 5.2), aim, 210, (8.5, .35), (1, 1, 1)),
-                 ('Strip | left flank', (1.0, 7.5, 2.9), aim, 470, (9, 1.0), (.90, .95, 1)),
-                 ('Strip | right flank', (0, -8.0, 2.6), aim, 420, (9, .9), (1, .95, .88)),
+    softbox('Key | overhead bank', (2.6, -2.2, 9.0), aim, 930, (7.0, 4.2), (1, .98, .95))
+    for args in (('Edge | overhead line', (0, 2.2, 5.2), aim, 140, (8.5, 1.1), (1, 1, 1)),
+                 ('Strip | left flank', (1.0, 7.5, 2.9), aim, 420, (9, 1.65), (.90, .95, 1)),
+                 ('Strip | right flank', (0, -8.0, 2.6), aim, 350, (9, 1.5), (1, .95, .88)),
                  ('Rim | tail', (-8, 1.0, 3.4), aim, 520, (6, 1.0), (.92, .96, 1)),
                  ('Fill | nose', (9.0, 2.5, 2.2), aim, 240, (4.0, .9))):
         softbox(*args).light_linking.receiver_collection = lit
@@ -612,13 +622,14 @@ def studio(scene, objects):
     low = tuple(mid-np.array((0, 0, .10)))
     cams = dict(
         hero=camera('01 Hero | front three-quarter', f((1, .80, .50), K), low, 62),
-        rear34=camera('02 Rear three-quarter', f((-1, .80, .46), K), low, 62),
+        rear34=camera('02 Rear three-quarter', f((-1, .80, .46), K*1.075), low, 62),
         high=camera('03 High three-quarter', f((.80, -.62, 1.05), K), low, 62),
         tail=camera('08 Detail | tail', tuple(mid+np.array((-size[0]*.5-2.3, 2.1, 1.55))), (float(lo[0])+size[0]*.17, .1, float(mid[2])), 58),
         nose=camera('09 Detail | nose', tuple(mid+np.array((size[0]*.5+1.9, 2.3, 1.35))), (float(hi[0])-size[0]*.24, .1, float(mid[2])), 58),
         top=camera('04 Plan', (mid[0], mid[1], 14), mid, ortho=1), side=camera('05 Profile', (mid[0], 14, mid[2]), mid, ortho=1),
         front=camera('06 Front', (14, mid[1], mid[2]), mid, ortho=1), rear=camera('07 Rear', (-14, mid[1], mid[2]), mid, ortho=1),
     )
+    frame_high_camera(cams['high'], mid, reach)
     cams['top'].rotation_euler = (0, 0, pi)
     cams['top'].data.ortho_scale = max(size[0], size[1]*1.56)*1.10
     cams['side'].data.ortho_scale = max(size[0], size[2]*1.56)*1.10
@@ -628,8 +639,9 @@ def studio(scene, objects):
     c = scene.cycles
     c.samples, c.use_denoising, c.max_bounces, c.glossy_bounces, c.use_adaptive_sampling = 32, True, 6, 5, True
     c.sample_clamp_indirect = 6
-    scene.view_settings.view_transform = 'Khronos PBR Neutral'
-    scene.view_settings.exposure = .15
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = .35
     scene.render.image_settings.file_format = 'PNG'
     return cams, floor
 
