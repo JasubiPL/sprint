@@ -31,3 +31,13 @@ Los tiempos son una propuesta para un clip de **0,88 s**. Las imágenes son refe
 4. **Juego.** Mantener la trayectoria y velocidad del mismo vehículo al pasar al modo de vuelo. La duración, el punto de entrega al control aéreo y el recorrido de partículas se afinan con el primer bloqueo.
 
 Entre las poses 05 y 07 se concentra el mayor cambio de silueta. En ese tramo, solapar la retirada de la defensa con la construcción del morro y la aparición de las raíces alares. El material debe seguir conectado al vehículo durante el cambio.
+
+## Prueba 3D en Blender
+
+Con el auto y la nave generados, ejecutar desde la raíz del repositorio.
+
+```sh
+blender -b /ruta/auto.blend --python-exit-code 1 -P assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/blender/transition.py -- /ruta/nave.blend /ruta/cuadros
+```
+
+El barrido usa la posición espacial y ruido sobre los dos modelos para recortar las superficies y encender el borde. La prueba abarca 23 poses de 0 a 0,88 s a 25 fps, con cámara fija y cinco muestras por cuadro. El granulado simula el paso de material. Queda pendiente evaluar una fase azul translúcida.
