@@ -6,6 +6,8 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
+| Revisar los Ferri 458 y 488 y completar los ocho exteriores aéreos | Codex | `feat/complete-aircraft-fleet` | `assets/vehicles/*/*/concepts/flight/`, `tools/blender/shared/aircraft*.py` | En curso | 2026-12-28 |
+
 
 ## Siguientes pasos
 
