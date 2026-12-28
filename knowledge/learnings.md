@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-27 · Codex · Holograma del Ferri SF90 XX
+
+Al superponerse las superficies transparentes, las ruedas y la cabina acumulaban demasiado brillo. Reducir la emisión base y concentrar la luz en los puntos y el contorno mejoró la lectura de la transición.
+
 ## 2026-12-27 · Codex · Tomas en vuelo del Ferri SF90 XX
 
 - El compositor de Blender permite iluminar el modelo con un HDRI y usar un fondo alpino independiente por cámara. Revisar primero las tres poses en pequeño reveló recortes de las puntas en perfil y trasera.

@@ -34,6 +34,10 @@ Entre las poses 05 y 07 se concentra el mayor cambio de silueta. En ese tramo, s
 
 ## Prueba 3D en Blender
 
+Prueba visual aprobada el 27 de diciembre de 2026. [Video a velocidad normal y lenta](hologram.mp4)
+
+![Transición holográfica del auto a la nave](hologram.gif)
+
 Con el auto y la nave generados, ejecutar desde la raíz del repositorio.
 
 ```sh
