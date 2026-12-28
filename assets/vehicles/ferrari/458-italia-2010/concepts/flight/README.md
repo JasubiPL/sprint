@@ -1,0 +1,11 @@
+# Ferri 458 Italia · forma aérea
+
+Ala delta curva, una deriva central y tres toberas juntas.
+
+![Concepto en vuelo](concept.webp)
+
+![Planta, perfil izquierdo, frente y trasera](blueprint.webp)
+
+Las vistas son referencias visuales sin cotas. Ajusta planta y perfil por el largo, y frente y trasera por la envergadura antes de modelar.
+
+Imágenes de concepto generadas por Codex con ImageGen para Sprint.
