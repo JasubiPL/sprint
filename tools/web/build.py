@@ -34,6 +34,10 @@ CARS = {
     "demon": ("dodge/challenger-srt-demon-170-2023", "Dodge-Challenger-SRT-Demon-170-2023.blend", "Chaleger_Demon_170"),
     "charger": ("dodge/charger-srt-hellcat-redeye-2023", "Dodge-Charger-SRT-Hellcat-Redeye-2023.blend", "Arger_Redeye"),
 }
+# Forma aerea de un auto: (carpeta del concepto, archivo que genera, nombre)
+AIRCRAFT = {
+    "sf90": ("ferrari/sf90-xx-stradale-2023/concepts/flight", "Ferri-SF90-XX-Aircraft.blend", "Ferri_SF90_XX_Aircraft"),
+}
 # nivel: (sufijo, error maximo en mm, rayos de oclusion)
 LEVELS = {"high": ("hi", 1.1, 128), "medium": ("md", 4.5, 96), "low": ("lo", 14, 64)}
 
@@ -48,6 +52,7 @@ def main():
     p.add_argument("--blender", default=os.getenv("BLENDER") or shutil.which("blender") or MAC)
     p.add_argument("--only", choices=CARS, help="construye un solo auto")
     p.add_argument("--force", action="store_true", help="rehace tambien los .blend")
+    p.add_argument("--air", action="store_true", help="solo las formas aereas; usa el auto ya extraido")
     a = p.parse_args()
     has_blender = bool(shutil.which(a.blender) or Path(a.blender).exists())
     heavy = Path(os.getenv("SPRINT_HEAVY", ROOT / "_out")).resolve()
@@ -66,15 +71,7 @@ def main():
         else:
             run(sys.executable, HERE / "bpy_run.py", script, "--", *args, env=env)
 
-    if not (HERE / "node_modules/meshoptimizer").exists():
-        run("npm", "install", "--prefix", HERE)
-    for key, (folder, name, title) in CARS.items():
-        if a.only and key != a.only:
-            continue
-        blend = heavy / "assets/vehicles" / folder / name
-        if a.force or not blend.exists():
-            blender(ROOT / "assets/vehicles" / folder / "blender/model.py")
-        blender(HERE / "export_raw.py", blend, raw / key)
+    def levels(key, title):
         run(sys.executable, HERE / "orient.py", raw / key)
         for level, (suffix, error, rays) in LEVELS.items():
             out = glb / f"{key}-{level}.glb"
@@ -84,6 +81,27 @@ def main():
             # En base64 dentro de un JSON: algunos alojamientos no sirven .glb.
             data = base64.b64encode(out.read_bytes()).decode()
             (cars / f"{key}-{level}.json").write_text('{"glb":"' + data + '"}')
+
+    if not (HERE / "node_modules/meshoptimizer").exists():
+        run("npm", "install", "--prefix", HERE)
+    for key, (folder, name, title) in CARS.items():
+        if a.only and key != a.only or a.air and key not in AIRCRAFT:
+            continue
+        blend = heavy / "assets/vehicles" / folder / name
+        if not a.air and (a.force or not blend.exists()):
+            blender(ROOT / "assets/vehicles" / folder / "blender/model.py")
+        if not a.air:
+            blender(HERE / "export_raw.py", blend, raw / key)
+            levels(key, title)
+        if key in AIRCRAFT:
+            folder, name, title = AIRCRAFT[key]
+            blend = heavy / "assets/vehicles" / folder / name
+            if a.force or not blend.exists():
+                blender(ROOT / "assets/vehicles" / folder / "blender/model.py", "--blend", blend)
+            blender(HERE / "export_raw.py", blend, raw / f"{key}-air", raw / f"{key}.json")
+            levels(f"{key}-air", title)
+    if a.air:
+        return
     if a.force or not (tex / "leaves.png").exists():
         run(sys.executable, HERE / "bake_tex.py", tex)
     run(sys.executable, HERE / "fans.py")

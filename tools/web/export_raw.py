@@ -1,6 +1,10 @@
-"""Extrae un auto de Sprint a mallas crudas por (nodo, material). uso: blender -b --python export_raw.py -- ENTRADA.blend SALIDA_BASE"""
+"""Extrae un auto de Sprint a mallas crudas por (nodo, material). uso: blender -b --python export_raw.py -- ENTRADA.blend SALIDA_BASE [AUTO.json]
+
+Con AUTO.json (la malla cruda del auto) exporta su forma aerea: la nave queda en los ejes del auto y
+con el piloto en el mismo punto, igual que en concepts/flight/blender/transition.py.
+"""
 import bpy,sys,json,re,numpy as np
-src,out=sys.argv[sys.argv.index('--')+1:][:2]
+src,out,*road=sys.argv[sys.argv.index('--')+1:]
 bpy.ops.wm.open_mainfile(filepath=src,use_scripts=True)
 sc=bpy.context.scene
 WHEEL={'Front left':'FL','Front right':'FR','Rear left':'RL','Rear right':'RR','Front -Y':'FL','Front +Y':'FR','Rear -Y':'RL','Rear +Y':'RR'}
@@ -21,7 +25,9 @@ def node_of(o,col):
     if col in WHEEL:
         return ('caliper_' if o.name.split('.')[0] in('Caliper','Brake caliper') else 'wheel_')+WHEEL[col]
     return 'body'
+AIR=np.array([[-1,0,0,2.30],[0,-1,0,0],[0,0,1,-.45],[0,0,0,1.]])
 for col in sc.collection.children:
+    if road and not col.name.startswith('01 |'): continue
     for o in col.objects:
         if o.type not in('MESH','CURVE','FONT') or o.hide_render or o.name in SKIP: continue
         e=o.evaluated_get(dg); m=e.to_mesh(); m.calc_loop_triangles()
@@ -32,7 +38,7 @@ for col in sc.collection.children:
         tv=np.empty(nt*3,np.int32); m.loop_triangles.foreach_get('vertices',tv)
         tl=np.empty(nt*3,np.int32); m.loop_triangles.foreach_get('loops',tl)
         mi=np.empty(nt,np.int32); m.loop_triangles.foreach_get('material_index',mi)
-        M=np.array(e.matrix_world); N=np.linalg.inv(M[:3,:3]).T
+        M=np.array(e.matrix_world); M=AIR@M if road else M; N=np.linalg.inv(M[:3,:3]).T
         P=co[tv]@M[:3,:3].T+M[:3,3]; Q=cn[tl]@N.T; Q/=np.linalg.norm(Q,axis=1,keepdims=True)+1e-12
         P=P.reshape(-1,3,3); Q=Q.reshape(-1,3,3)
         if np.linalg.det(M[:3,:3])<0: P=P[:,::-1]; Q=Q[:,::-1]
@@ -57,5 +63,6 @@ for (nd,name),l in groups.items():
     f=lambda a:np.stack([a[...,0],a[...,2],-a[...,1]],-1).reshape(-1,3)
     P,Q=f(P),f(Q); buf.write(P.tobytes()); buf.write(Q.tobytes())
     idx.append(dict(node=nd,mat=name,n=len(P),off=off,parts=[(b,len(a)) for a,_,b in l])); off+=len(P)*24
-json.dump(dict(prims=idx,mats=mats,centers=centers,wing=wing),open(out+'.json','w'))
+if road: centers=json.load(open(road[0]))['centers']
+json.dump(dict(air=bool(road),prims=idx,mats=mats,centers=centers,wing=wing),open(out+'.json','w'))
 print('RAW',out,off//72,centers,list(wing))

@@ -17,7 +17,8 @@ def scene(ps,ground):
     T=[p['P'][p['I']] for p in ps if not J['mats'].get(p['mat'],{}).get('lens')]
     if ground: g=8.; T.append(np.array([[[-g,0,-g],[-g,0,g],[g,0,g]],[[-g,0,-g],[g,0,g],[g,0,-g]]],'f4'))
     s=rs.EmbreeScene(); TriangleMesh(s,np.concatenate(T).astype('f4')); return s
-allS=scene(O['prims'],True); wh={w:scene([p for p in O['prims'] if p['node'].endswith('_'+w)],False) for w in C}
+AIR=J.get('air') # la nave no tiene piso ni ruedas
+allS=scene(O['prims'],not AIR); wh={} if AIR else {w:scene([p for p in O['prims'] if p['node'].endswith('_'+w)],False) for w in C}
 rng=np.random.default_rng(3); u=(np.arange(RAYS)+.5)/RAYS; ph=np.arange(RAYS)*2.399963; r=np.sqrt(u)
 H=np.stack([r*np.cos(ph),r*np.sin(ph),np.sqrt(1-u)],1)
 def ao(p):
@@ -49,7 +50,7 @@ def mat(n):
     mid[n]=len(gl['materials']); gl['materials'].append(g); return mid[n]
 groups={}
 for p in J['prims']: groups.setdefault(p['node'],[]).append(p)
-gl['nodes'][0]['extras']=dict(wheels={k:[c[0]-cx,c[2],-c[1],c[3]] for k,c in C.items()})
+gl['nodes'][0]['extras']=dict(wheels={} if AIR else {k:[c[0]-cx,c[2],-c[1],c[3]] for k,c in C.items()})
 W={}
 for n,ms in J['wing'].items():
     ms=[np.array(m) for m in ms]; W[n.replace(' ','_')]=dict(pos=[[m[0,3]-cx,m[2,3],-m[1,3]] for m in ms],tilt=[float(np.arctan2(-m[2,0],m[0,0])) for m in ms])
