@@ -4,6 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Modelo exterior de la nave del Ferri SF90 XX | Codex | `test/sf90-flight-blueprint` | `assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/` | En curso | 2026-12-27 |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
 ## Siguientes pasos
