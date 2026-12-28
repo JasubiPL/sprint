@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[7]/'tools/blender/shared'))
-from aircraft import (FLANK, SIDES, TAG, Skin, band, canopy, curve, ease, ellipse, foil, glow_ring, line, nozzle,
+from aircraft import (FLANK, SIDES, TAG, Skin, band, canopy, curve, ease, ellipse, foil, glow_ring, lamp, line, nozzle,
                       palette, run, smax, table, turned)
 
 # |y|, leading edge, trailing edge. Traced on the plan view of blueprint.webp.
@@ -43,11 +43,12 @@ def top(x, y):
     body = m+(DECK(x)-m)*(1-u**2.4)**1.3
     wing = m+np.interp(y, (0, 1, 2, 3, 3.24), (.24, .20, .125, .085, .05))*(1.08-.35*ease(-.4, -2.2, x))*(.12+.88*ease(.15, 1.5, waist(x)))
     out = smax(body, wing, .04+.12*ease(.2, 1, waist(x)))
-    for c, r in NOZZLES:                                   # the ducts grow out of the deck towards the nozzles
-        k = ease(-.8, -2.4, x)*np.exp(-((y-abs(c))/.155)**2)
-        out = out+(1.02+r+.045-out)*k
-    ridge = DECK(x)+.20*ease(-.75, -1.6, x)*np.clip(1-(y/.17)**2, 0, 1)**2
-    return smax(out, np.where(y < .17, ridge, m), .06)
+    # Work on half the deck so the mirrored outer duct is applied only once.
+    for c, r in NOZZLES[:2]:
+        k = ease(-1.10, -2.46, x)*np.exp(-((y-c)/.19)**2)
+        out = out+np.maximum(1.02+r+.035-out, 0)*k
+    ridge = DECK(x)+.14*ease(-.75, -1.70, x)*np.exp(-(y/.20)**2)
+    return smax(out, ridge-1.7*ease(.05, .44, y), .085)
 
 
 def bottom(x, y):
@@ -62,8 +63,9 @@ HULL = Skin(PLAN, mid, top, bottom, nose_r=.13, tail_r=.05)
 
 
 def build():
-    M = palette('Rosso corsa | aircraft lacquer', (.235, .006, .014), .62, .27, 1)
+    M = palette('Rosso corsa | aircraft lacquer', (.31, .009, .020), .53, .31, .78)
     glow = M['red']
+    intake_trim = lamp('Intake | restrained red trim', (.78, .025, .012), .65)
     hull = HULL.hull('Blended wing shell', M['paint'], M['carbon'])
     for s in SIDES:
         y = np.linspace(.50, 3.05, 40)
@@ -75,7 +77,7 @@ def build():
         well = hull.region('top', hole)
         well = hull.move(well, M['duct'], M['duct'], .07, (0, 0, 1), .97)
         hull.move(well, M['duct'], M['duct'], .10, (0, 0, 1), .80)
-        line('Intake glow '+TAG[s], [tuple(p) for p in lip], .013, glow, closed=True)
+        line('Intake glow '+TAG[s], [tuple(p) for p in lip], .008, intake_trim, closed=True)
         line('Intake lip '+TAG[s], [tuple(p) for p in hull.on('top', ellipse(-.18, s*.625, .782, .187, s*.045, 0, 64), -.004)], .016, M['paint'], closed=True)
     canopy(hull, GLASS, M).done()
     hull.seam('top', curve([(2.62, -.0), (2.80, 0), (3.0, 0)], .05), M['seam'], .005, .004)
@@ -90,12 +92,16 @@ def build():
         fin.move(bar, M['dark'], glow, .004)
     fin.done()
     for i, (y, r) in enumerate(NOZZLES):
-        nozzle(f'Nozzle {i+1}', (-2.47, y, 1.02), r, M, length=.33)
+        nozzle(f'Nozzle {i+1}', (-2.47, y, 1.02), r, M, length=.33, collar=M['titanium'])
     for s in SIDES:
-        for x, d in ((-1.86, -1), (-1.335, 1)):
-            at = np.array((x, s*2.94, 1.165))
-            turned(f'Tip lamp pod {TAG[s]}{d}', at, (d, 0, 0), ((-.22, .05), (-.05, .078), (.02, .080), (.028, .072), (.012, .062), (.012, .001)), M['dark'])
-            glow_ring(f'Tip lamp {TAG[s]}{d}', at+np.array((d*.026, 0, 0)), .056, glow, (d, 0, 0), .0095)
+        y = 2.99
+        for x, direction in ((HULL.trail(y), -1), (HULL.lead(y), 1)):
+            at = np.array((x-direction*.020, s*y, mid(x, y)))
+            axis = (direction, 0, 0)
+            turned(f'Tip lamp seat {TAG[s]}{direction}', at, axis,
+                   ((-.12, .024), (-.025, .058), (.018, .060), (.032, .047), (.022, .001)), M['carbon'])
+            glow_ring(f'Tip lamp {TAG[s]}{direction}', at+np.array(axis)*.029,
+                      .039, glow, axis, .006)
 
 
 if __name__ == '__main__':
