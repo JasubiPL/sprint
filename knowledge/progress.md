@@ -4,7 +4,6 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| Modelo exterior de la nave del Ferri SF90 XX | Codex | `test/sf90-flight-blueprint` | `assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/` | En curso | 2026-12-27 |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
 ## Siguientes pasos
@@ -17,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-27 | Codex | [Forma aérea del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): exterior editable en Blender, seis vistas de revisión y generador en `test/sf90-flight-blueprint`. |
 | 2026-12-26 | Codex | [Transición nanotecnológica del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md): doce poses clave y guía para probar la transición entre las dos mallas en `test/sf90-flight-blueprint`. |
 | 2026-12-26 | Codex | [Ferri SF90 XX en modo aéreo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): lámina de cuatro vistas y referencia en vuelo en `test/sf90-flight-blueprint`, listas para iniciar el bloqueo 3D. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md#controles) v2.0.1: el control funciona en todos los menús y cierra la pausa. Probado por el usuario con un DualSense en Mac. |

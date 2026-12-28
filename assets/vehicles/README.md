@@ -14,7 +14,7 @@
 
 [![Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/renders/hero.webp)](ferrari/sf90-xx-stradale-2023/README.md)
 
-[Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/README.md), basado en el Ferrari SF90 XX Stradale de 2023 · Exterior editable.
+[Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/README.md), basado en el Ferrari SF90 XX Stradale de 2023 · Exterior editable · [Forma aérea de prueba](ferrari/sf90-xx-stradale-2023/concepts/flight/README.md).
 
 [![Claren 720S](mclaren/720s-2017/renders/hero.webp)](mclaren/720s-2017/README.md)
 

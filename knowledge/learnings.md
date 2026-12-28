@@ -1,5 +1,11 @@
 # Bitácora de descubrimientos
 
+## 2026-12-27 · Codex · Modelado de la nave del Ferri SF90 XX
+
+- Unir el ala y los volúmenes de las dos toberas en una superficie por secciones evitó que la nave se leyera como un casco con motores pegados. Se mantuvieron las puntas, la cola y los labios de las tomas como piezas editables.
+- La banda de carbono sigue una fracción suave de la cuerda alar. Umbrales independientes por fila dejaban un borde escalonado visible en el primer render.
+- La revisión en una segunda sesión de Blender confirmó el casco cerrado, materiales, cámara principal y cinco vistas adicionales.
+
 ## 2026-12-26 · Codex · Transición nanotecnológica del Ferri SF90 XX
 
 - Las poses generadas con el auto y la nave como extremos funcionan como objetivos de silueta. Las referencias intermedias requieren fijar la cámara y el origen del piloto en el bloqueo 3D para obtener continuidad.
