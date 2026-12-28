@@ -11,13 +11,14 @@
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Modelar en Blender las formas aéreas nuevas a partir de los conceptos y las láminas de cuatro vistas.
+3. Modelar en Blender las ocho formas aéreas que faltan a partir de los conceptos y las láminas de cuatro vistas. Ya están el Ferri SF90 XX, el 458 y el 488.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude | Naves del [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/concepts/flight/README.md) y del [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/concepts/flight/README.md): exterior en Blender, renders de estudio y módulo común `tools/blender/shared/aircraft.py`. Falta la transformación. |
 | 2026-12-28 | Codex | [Maro ZL1 1LE rediseñado](../assets/vehicles/chevrolet/camaro-zl1-1le-2018/concepts/flight/README.md): lámina de cuatro vistas con ventiladores en posición de despegue vertical. |
 | 2026-12-28 | Codex | Se archivaron diez conceptos aéreos y nueve láminas actuales en la carpeta de cada vehículo. El Maro rediseñado tiene concepto en vuelo y conserva la lámina previa como referencia histórica. |
 | 2026-12-27 | Claude Code | [Piloto de avión](../web/README.md#piloto-de-avión): nivel de prueba donde el Ferri SF90 XX cruza un portal, se vuelve nave y vuela dos tercios de la vuelta. Versión de prueba en [sprint-prueba.jasubip.com](https://sprint-prueba.jasubip.com/?track=piloto), en un proyecto de Vercel separado del juego. Falta probarlo en celulares reales. |

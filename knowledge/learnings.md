@@ -1,5 +1,12 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude · Naves del Ferri 458 y del 488
+
+- **Lámina a metros:** poner una cuadrícula métrica sobre cada vista permite leer las curvas directo. Comparar la silueta del modelo con la lámina muestra lo que sobra y lo que falta en cada vuelta.
+- **Las vistas no coinciden entre sí:** el frente y la trasera están dibujados más altos que el perfil. Manda la planta para el contorno y el perfil para las alturas.
+- **Ala y cuerpo en una sola superficie:** unir las alturas con un máximo suavizado da la transición sin costuras. Los ductos se suman como una curva, porque con ese máximo dejaban escalones.
+- **Reflejos de la cabina:** suavizar a lo largo la altura tomada de la cubierta quita las ondulaciones del cristal.
+
 ## 2026-12-28 · Codex · Referencias de vuelo
 
 Las láminas de ImageGen son estudios visuales. Alinear por largo y envergadura antes de bloquear volumen en Blender. En el U9, la primera lámina repetía las toberas en varias vistas. La corregida usa tomas oscuras delante y las cuatro salidas violetas detrás. Las imágenes publicadas son conceptos originales de Sprint generados con ImageGen.
