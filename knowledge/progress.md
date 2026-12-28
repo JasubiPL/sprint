@@ -6,19 +6,19 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
-| Archivar conceptos de vuelo | Codex | test/sf90-flight-blueprint | ssets/vehicles/*/*/concepts/flight/ | En curso | 2026-12-28 |
 
 ## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Diseñar la forma aérea de cada auto; hoy solo la tiene el Ferri SF90 XX. El usuario define primero el diseño.
+3. Preparar la lámina de cuatro vistas del Maro rediseñado y modelar en Blender las formas aéreas nuevas a partir de los conceptos.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Codex | Se archivaron diez conceptos aéreos y nueve láminas actuales en la carpeta de cada vehículo. El Maro rediseñado tiene concepto en vuelo y conserva la lámina previa como referencia histórica. |
 | 2026-12-27 | Claude Code | [Piloto de avión](../web/README.md#piloto-de-avión): nivel de prueba donde el Ferri SF90 XX cruza un portal, se vuelve nave y vuela dos tercios de la vuelta. Versión de prueba en [sprint-prueba.jasubip.com](https://sprint-prueba.jasubip.com/?track=piloto), en un proyecto de Vercel separado del juego. Falta probarlo en celulares reales. |
 | 2026-12-27 | Codex | [Transición holográfica del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md#prueba-3d-en-blender) aprobada en baja resolución. GIF y video a velocidad normal y lenta en la rama de prueba. |
 | 2026-12-27 | Codex | [Nave del Ferri SF90 XX en vuelo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md#tomas-en-vuelo): frontal, perfil y trasera a 4096 × 2304 en Cycles. |

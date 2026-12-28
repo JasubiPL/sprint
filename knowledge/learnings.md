@@ -1,5 +1,9 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Codex · Referencias de vuelo
+
+Las láminas de ImageGen son estudios visuales. Alinear por largo y envergadura antes de bloquear volumen en Blender. En el U9, la primera lámina repetía las toberas en varias vistas. La corregida usa tomas oscuras delante y las cuatro salidas violetas detrás. Las imágenes publicadas son conceptos originales de Sprint generados con ImageGen.
+
 ## 2026-12-27 · Claude Code · Transformación en tiempo real
 
 - **Misma fórmula en Blender y en el juego:** el barrido se calcula en metros del vehículo, así que el auto se retira donde la nave se descubre y no quedan huecos. Código en `web/js/hologram.js`.
