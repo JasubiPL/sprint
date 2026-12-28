@@ -31,3 +31,19 @@ blender -b --python-exit-code 1 \
 ```
 
 Si se omite `--blend`, el archivo se escribe bajo `SPRINT_HEAVY`. La [bitácora visual](iterations.md) describe los ajustes de silueta y acabado. El modelo está preparado para revisión de exterior y para el bloqueo de la [transición nanotecnológica](transition/README.md).
+
+## Tomas en vuelo
+
+![Vistas frontal, lateral y trasera en vuelo](renders/flight.webp)
+
+Tres tomas en Cycles de **4096 × 2304 px**, hasta 128 muestras y PNG de 16 bits. El fuselaje y sus reflejos se renderizan a partir del `.blend`. El compositor coloca los tres fondos alpinos generados con ImageGen detrás de la nave. La iluminación usa el [HDRI Driving School de Poly Haven](https://polyhaven.com/a/driving_school), CC0, junto con luz solar suave.
+
+```bash
+blender -b /ruta/Ferri-SF90-XX-Aircraft.blend --python-exit-code 1 \
+  --python assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/blender/render_flight.py -- \
+  --plates assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/renders/flight-plates \
+  --environment /ruta/polyhaven/driving_school_8k.hdr \
+  --output /ruta/de/salida/vuelo --width 4096 --samples 128 --device METAL
+```
+
+Elige `--device CPU` en equipos sin Metal. La opción `--views` acepta `front`, `side` y `rear` para repetir una toma.

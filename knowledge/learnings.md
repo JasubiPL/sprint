@@ -1,5 +1,10 @@
 # Bitácora de descubrimientos
 
+## 2026-12-27 · Codex · Tomas en vuelo del Ferri SF90 XX
+
+- El compositor de Blender permite iluminar el modelo con un HDRI y usar un fondo alpino independiente por cámara. Revisar primero las tres poses en pequeño reveló recortes de las puntas en perfil y trasera.
+- En macOS, el compositor de esta versión de Blender requiere acceso al dispositivo Metal aunque Cycles renderice en CPU.
+
 ## 2026-12-27 · Codex · Modelado de la nave del Ferri SF90 XX
 
 - Unir el ala y los volúmenes de las dos toberas en una superficie por secciones evitó que la nave se leyera como un casco con motores pegados. Se mantuvieron las puntas, la cola y los labios de las tomas como piezas editables.

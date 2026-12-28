@@ -16,6 +16,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-27 | Codex | [Nave del Ferri SF90 XX en vuelo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md#tomas-en-vuelo): frontal, perfil y trasera a 4096 × 2304 en Cycles. |
 | 2026-12-27 | Codex | [Forma aérea del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): exterior editable en Blender, seis vistas de revisión y generador en `test/sf90-flight-blueprint`. |
 | 2026-12-26 | Codex | [Transición nanotecnológica del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md): doce poses clave y guía para probar la transición entre las dos mallas en `test/sf90-flight-blueprint`. |
 | 2026-12-26 | Codex | [Ferri SF90 XX en modo aéreo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): lámina de cuatro vistas y referencia en vuelo en `test/sf90-flight-blueprint`, listas para iniciar el bloqueo 3D. |
