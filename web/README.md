@@ -2,7 +2,7 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los once autos del catálogo en dos pistas: el circuito de la [intro](../assets/scenes/race-intro/README.md) y Sierra Alta. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los once autos del catálogo en el circuito de la [intro](../assets/scenes/race-intro/README.md) y en Sierra Alta, más [Piloto de avión](#piloto-de-avión), un nivel especial de 3 vueltas en el que el auto se convierte en nave. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
 | Taller | Pista y carrera |
 | --- | --- |
@@ -15,7 +15,7 @@ Carrera jugable de 4 vueltas con los once autos del catálogo en dos pistas: el 
 Todo ocurre en el taller y sin recargar la página. Se ven todos los autos, colores y pistas a la vez.
 
 - **Taller:** autos en la tira de abajo y colores encima. El auto cambia de pintura al instante, con sus reflejos en el piso.
-- **Pista y carrera:** las dos pistas con foto y trazado, rivales, parrilla y ayudas.
+- **Pista y carrera:** las tres pistas con foto y trazado, rivales, parrilla y ayudas.
 - **Con amigos:** cuenta, crear sala, entrar con código y sala con cuatro lugares.
 - **Ajustes:** controles, gráficos, pantalla completa, instalar y sonido.
 - **Pausa:** seguir, reiniciar, controles y salir. En línea la carrera no se detiene.
@@ -42,6 +42,20 @@ Al ganar las cuatro vueltas del circuito original, los resultados muestran una c
 Se elige en **Pista y carrera** o con `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
 
 Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin generar los autos. Exporta GLB en metros con Y vertical. El importador debe admitir EXT_mesh_gpu_instancing. En el motor de PC habrá que configurar colisiones, niveles de detalle, iluminación y física. El visor usa asfalto convencional para exportarlo y el juego conserva su material procedural.
+
+## Piloto de avión
+
+![Vuelo sobre el lago](garage/track-piloto.webp)
+
+Nivel de prueba para ver la transformación del Ferri SF90 XX dentro del juego. Se elige en **Pista y carrera** o con `?track=piloto`, y siempre se corre con ese auto. No está disponible con amigos: la base de datos solo admite las otras dos pistas.
+
+- **Recorrido:** 3,005 m por vuelta, 67.6 % en vuelo. El portal AVIÓN está en la rampa y el portal AUTO, sobre la recta principal.
+- **Transformación:** 0.88 s, sin quitar el control. `js/hologram.js` repite el barrido, los tiempos y el color de la [prueba en Blender](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md).
+- **Vuelo:** una pista holográfica marca la ruta. La altura máxima es de 130 m sobre el agua y baja al acercarse al aterrizaje. Con Ayudas, la nave sigue la altura de la ruta si no tocas subir ni bajar.
+- **Postas:** nueve anillos por vuelta. Pasar por uno da 1.5 s de impulso; fallarlo solo pierde ese impulso.
+- **Código:** `js/airway.js` (ruta, límites y postas), `js/flight.js` (física) y `js/airscene.js` (escenario).
+
+`node tools/web/piloto.mjs` mide el recorrido y simula carreras completas. La nave se exporta con `python3 tools/web/build.py --air` y necesita `Ferri-SF90-XX-Aircraft.blend` en `$SPRINT_HEAVY`.
 
 ## Probarlo
 
@@ -87,6 +101,7 @@ El menú muestra estos datos y la física los cumple en una recta infinita. `nod
 | Girar | Flechas o A y D | Palanca izquierda | Flechas, volante o deslizar |
 | Acelerar y frenar | Flechas o W y S | Gatillos | Pedales de gas y freno |
 | Derrape | Espacio | B | Botón Derrape; deslizar de Gas a Derrape mantiene el gas |
+| Subir y bajar en vuelo | Espacio o E, Shift o Q | Palanca, hacia arriba o abajo | Botones de flecha |
 | Cámara, volver a pista, pausa | C, R, P | Y, Select, Start | Iconos de arriba |
 
 Con control de PlayStation, los botones equivalentes son R2 y L2 para gas y freno, ○ para derrapar, △ para la cámara, Create para volver a la pista y Options para la pausa. En los menús: cruceta o palanca para moverse, ✕ para elegir, ○ para volver, L1 y R1 para cambiar de auto y Options para correr. El navegador detecta el control al presionar cualquier botón.

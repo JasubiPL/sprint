@@ -13,7 +13,7 @@ let winner;
 first.onFinish=c=>{if(c.isPlayer)winner=c.place};
 first.step(1/120,{},true);
 assert.equal(winner,1);
-selectCourse(true);
+selectCourse('sierra');
 assert.equal(HALF,5);
 assert.equal(WALL,6.4);
 const t=new Track();

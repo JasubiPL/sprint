@@ -1,5 +1,14 @@
 # Bitácora de descubrimientos
 
+## 2026-12-27 · Claude Code · Transformación en tiempo real
+
+- **Misma fórmula en Blender y en el juego:** el barrido se calcula en metros del vehículo, así que el auto se retira donde la nave se descubre y no quedan huecos. Código en `web/js/hologram.js`.
+- **Dos mallas, no una deformación:** cada forma tiene sus materiales y una máscara opuesta. Fuera de la transición solo se dibuja una.
+- **El letrero va después.** «Modo avión» tapaba la transformación; ahora aparece 1.1 s más tarde.
+- **Rivales frente a la cámara:** en vuelo van pegados y tapaban la vista. Se desvanecen con una trama entre 8.5 y 4.5 m.
+- **Fluidez:** con la GPU libre, 3.5 a 4.0 ms por cuadro en vuelo y 6 a 7 ms en asfalto, a 1280 × 720. Con Blender renderizando al mismo tiempo la medida no sirve: baja a la mitad.
+- **Servidor de pruebas:** `python3 -m http.server` perdió archivos con dos navegadores a la vez. Para pruebas en paralelo conviene otro servidor.
+
 ## 2026-12-27 · Codex · Holograma del Ferri SF90 XX
 
 Al superponerse las superficies transparentes, las ruedas y la cabina acumulaban demasiado brillo. Reducir la emisión base y concentrar la luz en los puntos y el contorno mejoró la lectura de la transición.

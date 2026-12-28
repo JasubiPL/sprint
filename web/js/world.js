@@ -26,10 +26,11 @@ class Builder{
   geo(){const g=new THREE.BufferGeometry(),f=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',f(this.p,3));g.setAttribute('normal',f(this.n,3));g.setAttribute('uv',f(this.u,2));g.setAttribute('tint',f(this.c,3));g.setAttribute('pbr',f(this.m,3));g.setIndex(this.i);return g}
 }
 
-function sweep(track,prof,{closed=true,every=1,u=1}={}){ // extiende un perfil [(d,z)] por todo el circuito
-  const n=track.n,p=prof.length,pos=[],uvs=[],line=[],st=[],idx=[];
-  for(let i=0;i<=n;i+=every){const q=track.P[i%n];for(const [d,z] of prof){pos.push(q.x+q.ty*d,z+elevation(q.x+q.ty*d,q.y-q.tx*d),-(q.y-q.tx*d));uvs.push(d*u,i*track.step);line.push(track.line.d[i%n]);st.push(i)}}
-  const r=n/every;for(let i=0;i<r;i++)for(let j=0;j<p-1;j++){const a=i*p+j,b=a+p;idx.push(a,a+1,b+1,a,b+1,b)}
+function sweep(track,prof,{every=1,u=1,end}={}){ // extiende un perfil [(d,z)] por todo el circuito
+  // En la pista con vuelo solo se construye el tramo con asfalto.
+  const n=track.n,A=track.air,from=A?.i0??0,to=end??A?.i1??n,p=prof.length,pos=[],uvs=[],line=[],st=[],idx=[];
+  for(let i=from;i<=to;i+=every){const up=A?.rise(i*track.step)??0;const q=track.P[i%n];for(const [d,z] of prof){pos.push(q.x+q.ty*d,z+up+elevation(q.x+q.ty*d,q.y-q.tx*d),-(q.y-q.tx*d));uvs.push(d*u,i*track.step);line.push(track.line.d[i%n]);st.push(i)}}
+  const r=(to-from)/every;for(let i=0;i<r;i++)for(let j=0;j<p-1;j++){const a=i*p+j,b=a+p;idx.push(a,a+1,b+1,a,b+1,b)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setAttribute('line',new THREE.Float32BufferAttribute(line,1));g.setAttribute('st',new THREE.Float32BufferAttribute(st,1));g.setIndex(idx);g.computeVertexNormals();return g}
 
 function canvasTex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.aniso??8;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;return t}
@@ -83,8 +84,8 @@ export async function buildWorld(scene,track,Q){
   // --- líneas pintadas (calcomanías)
   const paint=new THREE.MeshStandardNodeMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   {const wp=positionWorld.xz;const w=noiseAt(wp.div(3.1)).g,a=texture(T.asphalt,wp.div(4.2)).r;paint.colorNode=attribute('tint','vec3').mul(a.mul(.5).add(.72));paint.opacityNode=smoothstep(.26,.44,w.add(a.mul(.18))).mul(.94);paint.roughnessNode=float(.55)}
-  const D=new Builder(),white=[.78,.77,.73],Z=.006;
-  for(const sd of[1,-1])for(let i=0;i<track.n;i++){const a=i*track.step,b=(i+1)*track.step,[d0,d1]=sd>0?[7.7,7.9]:[-7.9,-7.7],q=(s,d)=>[...track.point(s,d),Z];D.quad(q(a,d0),q(a,d1),q(b,d1),q(b,d0),white)}
+  const D=new Builder(),white=[.78,.77,.73],Z=.006,I0=track.air?.i0??0,I1=track.air?.iw??track.n;
+  for(const sd of[1,-1])for(let i=I0;i<I1;i++){const a=i*track.step,b=(i+1)*track.step,[d0,d1]=sd>0?[7.7,7.9]:[-7.9,-7.7],q=(s,d)=>[...track.point(s,d),Z];D.quad(q(a,d0),q(a,d1),q(b,d1),q(b,d0),white)}
   const flat=(x0,x1,y0,y1,c,z=Z)=>D.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],c);
   W.gridPaint=(slots)=>{for(const g of slots){const [x,y]=track.point(g.s+2.6,g.d);flat(x-.08,x+.1,y-1.25,y+1.25,white);for(const e of[-1.25,1.1])flat(x+.1,x+1.5,y+e,y+e+.15,white)}};
   flat(-1.65,-1.2,-7.7,7.7,white);
@@ -96,7 +97,7 @@ export async function buildWorld(scene,track,Q){
   const ads=canvasTex(1024,1536,(c,w,h)=>{const r=h/6;ADS.forEach(([t,b,f],i)=>{c.save();c.translate(0,i*r);c.beginPath();c.rect(0,0,w,r);c.clip();c.fillStyle=b;c.fillRect(0,0,w,r);c.fillStyle=f;c.globalAlpha=.12;for(let k=-2;k<12;k++){c.beginPath();c.moveTo(k*110,r);c.lineTo(k*110+46,r);c.lineTo(k*110+190,0);c.lineTo(k*110+144,0);c.fill()}c.globalAlpha=1;c.font='italic 900 168px "Saira Condensed",Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,w/2,r/2+10);c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,0,6,r);c.fillRect(w-3,0,3,r);c.restore()})},{aniso:A});
   const wallMat=new THREE.MeshStandardNodeMaterial();{const p=positionWorld,d=noiseAt(vec2(p.x.add(p.z).div(6),p.y.div(3))).g,s=noiseAt(vec2(p.y.div(1.6),p.x.add(p.z).div(48))).b;const dirt=float(1).sub(smoothstep(.9,-.1,p.y).mul(.5)).mul(d.mul(.5).add(.74)).mul(float(1).sub(smoothstep(.55,.8,s).mul(.45)));wallMat.colorNode=texture(ads,uv()).rgb.mul(dirt);wallMat.roughnessNode=float(.5)}
   const wp=[],wu=[],wn=[],wi=[],B=new Builder(),con=[.52,.51,.48],met=[.34,.36,.38],PM=[.42,.85,0];
-  for(const sd of[1,-1])for(let k=0;k<track.n/8;k++){const row=(k*(sd>0?1:5)+(sd>0?0:2))%6;for(let e=0;e<4;e++){const i0=k*8+e*2,s0=i0*track.step,s1=(i0+2)*track.step,a=track.point(s0,sd*WALL),b=track.point(s1,sd*WALL),q=track.at((s0+s1)/2),b0=wp.length/3;
+  for(const sd of[1,-1])for(let k=I0/8;k<I1/8;k++){const row=(k*(sd>0?1:5)+(sd>0?0:2))%6;for(let e=0;e<4;e++){const i0=k*8+e*2,s0=i0*track.step,s1=(i0+2)*track.step,a=track.point(s0,sd*WALL),b=track.point(s1,sd*WALL),q=track.at((s0+s1)/2),b0=wp.length/3;
       const nx=-q.ty*sd,ny=q.tx*sd;[[a,.02],[b,.02],[b,1.0],[a,1.0]].forEach(([v,z],j)=>{wp.push(v[0],z,-v[1]);wn.push(nx,0,-ny);let u=(e+(j==1||j==2?1:0))/4;if(sd>0)u=1-u;wu.push(u,1-(row+(z<.5?.985:.015))/6)});
       wi.push(...(sd>0?[b0,b0+2,b0+1,b0,b0+3,b0+2]:[b0,b0+1,b0+2,b0,b0+2,b0+3]));
       const o=(s,d,z)=>[...track.point(s,sd*d),z],f=(p,q,r,t)=>sd>0?B.quad(p,q,r,t,con):B.quad(q,p,t,r,con);f(o(s0,WALL,1.0),o(s0,WALL+.35,1.0),o(s1,WALL+.35,1.0),o(s1,WALL,1.0));f(o(s0,WALL+.35,1.0),o(s0,WALL+.35,GROUND),o(s1,WALL+.35,GROUND),o(s1,WALL+.35,1.0));f(o(s0,WALL,-.05),o(s0,WALL,.03),o(s1,WALL,.03),o(s1,WALL,-.05))}}
@@ -105,14 +106,14 @@ export async function buildWorld(scene,track,Q){
   // --- valla
   const link=canvasTex(128,128,(c,w)=>{c.clearRect(0,0,w,w);c.strokeStyle='#b9bdc0';c.lineWidth=5;for(let k=-1;k<5;k++){c.beginPath();c.moveTo(k*42.67-20,-20);c.lineTo(k*42.67+148,148);c.moveTo(k*42.67+20+128,-20);c.lineTo(k*42.67-20,148);c.stroke()}},{aniso:A});link.wrapS=link.wrapT=THREE.RepeatWrapping;
   const fm=new THREE.MeshStandardNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,metalness:.6,roughness:.5});fm.colorNode=vec3(.42,.44,.45);const fa=texture(link,vec2(uv().y.mul(3.2),positionLocal.y.mul(3.2))).a;fm.opacityNode=fa.mul(.8);
-  for(const s of[1,-1]){const f=sweep(track,[[s*FENCE,1.0],[s*FENCE,3.3]],{every:2});add(f,fm,{recv:false,order:4})}
-  for(const sd of[1,-1])for(let i=0;i<track.n;i+=4){const [x,y]=track.point(i*track.step,sd*FENCE),q=track.P[i];B.beam([x,y,GROUND],[x,y,3.2],.045,met,PM);B.beam([x,y,3.2],[x-q.ty*sd*.7,y+q.tx*sd*.7,3.85],.035,met,PM);
+  for(const s of[1,-1]){const f=sweep(track,[[s*FENCE,1.0],[s*FENCE,3.3]],{every:2,end:I1});add(f,fm,{recv:false,order:4})}
+  for(const sd of[1,-1])for(let i=I0;i<I1;i+=4){const [x,y]=track.point(i*track.step,sd*FENCE),q=track.P[i];B.beam([x,y,GROUND],[x,y,3.2],.045,met,PM);B.beam([x,y,3.2],[x-q.ty*sd*.7,y+q.tx*sd*.7,3.85],.035,met,PM);
     const [x2,y2]=track.point((i+4)*track.step,sd*FENCE);for(const z of[1.35,3.2])B.beam([x,y,z],[x2,y2,z],.022,met,PM)}
 
   // --- llantas en las curvas
   // Las pilas van pegadas al muro y son decorativas. Una malla por curva, para no dibujar las que no se ven.
   {const m=new THREE.MeshStandardNodeMaterial({roughness:.82});m.colorNode=attribute('icol','vec3').mul(noiseAt(positionWorld.xz.add(positionWorld.y).div(2)).g.mul(.8).add(.6));const base=new THREE.TorusGeometry(.225,.105,Q.ao?7:5,Q.ao?14:10);base.rotateX(Math.PI/2);
-    for(const c of track.curves){const pts=[];for(let s=c.s0-6;s<c.s1+8;s+=.66)pts.push(track.point(s,c.sign*(WALL-.36)));const t=base.clone(),im=new THREE.InstancedMesh(t,m,pts.length*4),M=new THREE.Matrix4(),ic=new Float32Array(pts.length*12);let k=0;
+    for(const c of track.curves){if(c.s0<I0*track.step||c.s1>I1*track.step)continue;const pts=[];for(let s=c.s0-6;s<c.s1+8;s+=.66)pts.push(track.point(s,c.sign*(WALL-.36)));const t=base.clone(),im=new THREE.InstancedMesh(t,m,pts.length*4),M=new THREE.Matrix4(),ic=new Float32Array(pts.length*12);let k=0;
       pts.forEach(([x,y],i)=>{for(let f=0;f<4;f++){M.makeTranslation(x,.09+f*.205,-y);im.setMatrixAt(k,M);ic.set(f==2&&Math.floor(i/4)%2?[.7,.7,.68]:f==3&&Math.floor(i/4)%2?[.55,.02,.02]:[.022,.022,.024],k*3);k++}});
       t.setAttribute('icol',new THREE.InstancedBufferAttribute(ic,3));im.receiveShadow=true;im.computeBoundingSphere();G.add(im)}}
 
@@ -161,7 +162,7 @@ export async function buildWorld(scene,track,Q){
     for(let r=0;r<2;r++)for(let j=0;j<62;j++)B.box(X-.5,X+.5,-13.8+j*.445,-13.8+(j+1)*.445,5.25+r*.43,5.68+r*.43,(r+j)%2?[.015,.015,.017]:wht,[.4,0,0]);
     const sx=-4;for(const y of[-13.4,13.4])B.box(sx-.22,sx+.22,y-.22,y+.22,GROUND,7,met,PM);B.box(sx-.22,sx+.22,-13.6,13.6,6.7,7.1,met,PM);
     W.lamps=[];for(let k=0;k<5;k++){const y=(k-2)*1.15;B.box(sx-.2,sx+.2,y-.46,y+.46,4.9,6.7,dark,[.5,0,0]);const m=new THREE.MeshBasicNodeMaterial();m.color.set(0x160202);W.lamps.push(m);for(const z of[5.35,6.15])for(const f of[1,-1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.05,20),m);c.rotation.z=Math.PI/2;c.position.set(sx+f*.21,z,-y);c.updateMatrix();c.matrixAutoUpdate=false;G.add(c)}}
-    for(let s=20;s<track.length;s+=62){const c=track.curves.some(q=>s>q.s0-10&&s<q.s1+10&&q.sign>0),[x,y]=track.point(s,c?-17:17);if(x>-130&&x<110&&y<32&&y>-32)continue;const q=track.at(s),g=c?1:-1;B.beam([x,y,GROUND],[x,y,14],.13,met,PM);const nx=q.ty*g,ny=-q.tx*g;for(let k=-1;k<2;k++){const a=x+q.tx*k*.9,b=y+q.ty*k*.9;B.box(a-.36,a+.36,b-.3,b+.3,13.8,14.5,dark,[.5,.2,0]);B.box(a+nx*.32-.3,a+nx*.32+.3,b+ny*.32-.22,b+ny*.32+.22,13.86,14.4,[1,.93,.78],[.5,0,6])}B.beam([x-q.tx*1.5,y-q.ty*1.5,14],[x+q.tx*1.5,y+q.ty*1.5,14],.07,met,PM)}
+    for(let s=I0*track.step+20;s<I1*track.step-20;s+=62){const c=track.curves.some(q=>s>q.s0-10&&s<q.s1+10&&q.sign>0),[x,y]=track.point(s,c?-17:17);if(x>-130&&x<110&&y<32&&y>-32)continue;const q=track.at(s),g=c?1:-1;B.beam([x,y,GROUND],[x,y,14],.13,met,PM);const nx=q.ty*g,ny=-q.tx*g;for(let k=-1;k<2;k++){const a=x+q.tx*k*.9,b=y+q.ty*k*.9;B.box(a-.36,a+.36,b-.3,b+.3,13.8,14.5,dark,[.5,.2,0]);B.box(a+nx*.32-.3,a+nx*.32+.3,b+ny*.32-.22,b+ny*.32+.22,13.86,14.4,[1,.93,.78],[.5,0,6])}B.beam([x-q.tx*1.5,y-q.ty*1.5,14],[x+q.tx*1.5,y+q.ty*1.5,14],.07,met,PM)}
     for(const [m,col] of[[150,wht],[100,wht],[50,wht]]){const [x,y]=track.point(track.curves[0].s0-m,-11.2);B.box(x-.05,x+.05,y-.05,y+.05,GROUND,1.3,met,PM)}}
   const board=canvasTex(512,170,(c)=>{['150','100','50'].forEach((t,i)=>{c.fillStyle='#f4f1ea';c.fillRect(i*170,0,170,170);c.fillStyle='#15161a';c.font='900 104px "Saira Condensed",Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,i*170+85,92)})});
   const bm=new THREE.MeshStandardNodeMaterial({map:board,roughness:.5,side:THREE.DoubleSide});[150,100,50].forEach((m,i)=>{const g=new THREE.PlaneGeometry(1.4,1.1),u=g.attributes.uv;for(let k=0;k<4;k++)u.setX(k,(i+u.getX(k))*170/512);const [x,y]=track.point(track.curves[0].s0-m,-11.2),q=add(g,bm,{cast:true});q.position.set(x,1.8,-y);q.rotation.y=Math.PI/2;q.updateMatrix()});
@@ -179,7 +180,10 @@ export async function buildWorld(scene,track,Q){
   const bmat=new THREE.MeshStandardNodeMaterial();{const t=attribute('tint','vec3'),m=attribute('pbr','vec3'),p=uv(),c=texture(T.concrete,p.div(3.6)).r,n=noiseAt(p.div(vec2(5,9))).g,low=smoothstep(1.6,-.1,positionWorld.y).mul(.28);bmat.colorNode=t.mul(c.mul(1.05).add(.36)).mul(n.mul(.35).add(.83)).mul(float(1).sub(low));bmat.roughnessNode=m.x;bmat.metalnessNode=m.y;bmat.emissiveNode=t.mul(m.z)}
   add(B.geo(),bmat,{cast:true,name:'structures'});for(const q of stands)add(q.geo(),bmat).layers.set(1);
 
+  let spots=[[],[]];
+  if(track.air){const {buildAirScene}=await import('./airscene.js');W.air=buildAirScene(G,track,Q,T,rnd);spots=W.air.spots}
   // --- césped y cerros
+  else{
   const gm=new THREE.MeshStandardNodeMaterial({roughness:1});{const p=positionWorld.xz,g=texture(T.grass,p.div(2.6)).rgb,g2=texture(T.grass,p.div(17)).rgb,m=noiseAt(p.div(130)).r,m2=noiseAt(p.div(31)).g,far=smoothstep(20,140,positionWorld.sub(W.uFocus).length()),st=smoothstep(-.12,.12,sin(p.x.mul(.55))).mul(.16).add(.92);
     gm.colorNode=mix(g,g2.mul(1.05),far.mul(.6).add(.2)).mul(mix(vec3(.85,.95,.72),vec3(1.5,1.28,.78),smoothstep(.4,.66,m.mul(.6).add(m2.mul(.4))))).mul(st).mul(1.25)}
   {const g=new THREE.CircleGeometry(330,64);g.rotateX(-Math.PI/2);g.translate(-15,GROUND,-70);add(g,gm)}
@@ -188,6 +192,7 @@ export async function buildWorld(scene,track,Q){
     for(let i=0;i<S;i++)for(let j=0;j<R;j++){const a=i*(R+1)+j,b=a+R+1;ix.push(a,a+1,b+1,a,b+1,b)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();
     const m=new THREE.MeshStandardNodeMaterial({roughness:1,side:THREE.DoubleSide}),p=positionWorld.xz,n=noiseAt(p.div(260)).r.mul(.6).add(noiseAt(p.div(63)).g.mul(.4)),k=noiseAt(p.div(24)).g,f=smoothstep(.42,.52,n);m.colorNode=mix(vec3(.105,.135,.036).mul(k.add(.6)),vec3(.022,.052,.018).mul(k.mul(1.5).add(.35)),f);add(g,m,{recv:false})}
 
+  }
   // --- árboles
   const tree=(kind)=>{const V=[],N=[],U=[],K=[],I=[];const H=kind?9:6.4,seg=6;
     for(let k=0;k<=1;k++)for(let i=0;i<=seg;i++){const a=i/seg*6.283,r=k?.07:.22;V.push(Math.cos(a)*r,k*H*(kind?.92:.6),Math.sin(a)*r);N.push(Math.cos(a),0,Math.sin(a));U.push(0,0);K.push(1)}for(let i=0;i<seg;i++)I.push(i,i+seg+1,i+1,i+1,i+seg+1,i+seg+2);
@@ -196,8 +201,8 @@ export async function buildWorld(scene,track,Q){
     for(let i=0;i<nC;i++){const t=(i+.5)/nC,a=i*2.399;if(kind){const y=1.5+t*(H-1.5),r=(1-t)*2+.15;card(Math.cos(a)*r*.55,y,Math.sin(a)*r*.55,(1-t)*1.25+.55,-a+Math.PI/2,-1.05,y-.8)}
       else{const ph=Math.acos(1-2*t),r=2.05*(.75+rnd()*.35);card(Math.sin(ph)*Math.cos(a)*r,4.6+Math.cos(ph)*r*.82,Math.sin(ph)*Math.sin(a)*r,rnd(1.05,1.5),rnd(0,6.28),rnd(-.6,.6),4.2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('trunk',new THREE.Float32BufferAttribute(K,1));g.setIndex(I);return g};
-  const near=(x,y,m)=>{for(let i=0;i<track.n;i+=6){const p=track.P[i];if((p.x-x)**2+(p.y-y)**2<m*m)return true}return false},spots=[[],[]];
-  for(let i=0,k=0;i<4000&&k<(Q.mobile?230:420);i++){const far=rnd()<.42;let x,y,z=GROUND;if(far){const a=rnd(0,6.28),r=rnd(285,430);x=-15+Math.cos(a)*r;y=70-Math.sin(a)*r;z=r>300?W.hill(a,r):GROUND}else{x=rnd(-275,250);y=rnd(-100,240);const cl=Math.sin(x*.045)*Math.cos(y*.05+1);if(cl<rnd(-.6,.5))continue}
+  const near=(x,y,m)=>{for(let i=0;i<track.n;i+=6){const p=track.P[i];if((p.x-x)**2+(p.y-y)**2<m*m)return true}return false};
+  if(!track.air)for(let i=0,k=0;i<4000&&k<(Q.mobile?230:420);i++){const far=rnd()<.42;let x,y,z=GROUND;if(far){const a=rnd(0,6.28),r=rnd(285,430);x=-15+Math.cos(a)*r;y=70-Math.sin(a)*r;z=r>300?W.hill(a,r):GROUND}else{x=rnd(-275,250);y=rnd(-100,240);const cl=Math.sin(x*.045)*Math.cos(y*.05+1);if(cl<rnd(-.6,.5))continue}
     if(x>-140&&x<122&&y>-36&&y<42)continue;if(near(x,y,20))continue;spots[rnd()<(far?.6:.35)?1:0].push([x,y,z,rnd(.85,1.75)*(far?1.25:1)]);k++}
   spots.forEach((L,k)=>{const g=tree(k),n=L.length,im=new THREE.InstancedMesh(g,null,n),M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),tn=new Float32Array(n*3);L.forEach(([x,y,z,s],i)=>{q.setFromEuler(e.set(0,rnd(0,6.28),0));M.compose(new THREE.Vector3(x,z,-y),q,new THREE.Vector3(s*rnd(.85,1.2),s*rnd(.9,1.25),s*rnd(.85,1.2)));im.setMatrixAt(i,M);const w=k?0:rnd();tn.set([1+w*.75,1+w*.18,.9],i*3)});g.setAttribute('tn',new THREE.InstancedBufferAttribute(tn,3));
     const m=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,alphaTest:.42,roughness:.9}),tr=attribute('trunk','float'),lf=texture(T.leaves,uv());m.colorNode=mix(lf.rgb.mul(attribute('tn','vec3')).mul(1.35),vec3(.075,.05,.035),tr);m.opacityNode=max(lf.a,tr);m.positionNode=positionLocal.add(vec3(sin(time.mul(1.4).add(positionLocal.x.mul(.3))).mul(.035),0,0).mul(positionLocal.y.div(6).clamp(0,1)));
@@ -207,7 +212,7 @@ export async function buildWorld(scene,track,Q){
   // --- luz
   const sun=W.sun=new THREE.DirectionalLight(0xffdcb4,5.4);sun.castShadow=true;const r=W.shadowR=Q.shadowR;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:420});sun.shadow.mapSize.set(Q.shadow,Q.shadow);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=2;scene.add(sun,sun.target);
   const tx=2*r/Q.shadow,R=new THREE.Vector3(),Up=new THREE.Vector3(),F=SUN.clone().negate();R.crossVectors(F,new THREE.Vector3(0,1,0)).normalize();Up.crossVectors(R,F);
-  W.follow=(x,z)=>{const p=new THREE.Vector3(x,elevation(x,-z),z),a=Math.round(p.dot(R)/tx)*tx,b=Math.round(p.dot(Up)/tx)*tx,c=p.dot(F);p.copy(R).multiplyScalar(a).addScaledVector(Up,b).addScaledVector(F,c);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,200);sun.target.updateMatrixWorld()};
+  W.follow=(x,z,y=elevation(x,-z))=>{const p=new THREE.Vector3(x,y,z),a=Math.round(p.dot(R)/tx)*tx,b=Math.round(p.dot(Up)/tx)*tx,c=p.dot(F);p.copy(R).multiplyScalar(a).addScaledVector(Up,b).addScaledVector(F,c);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,200);sun.target.updateMatrixWorld()};
   W.follow(0,0);
   // escena reducida para la iluminación ambiental y los reflejos
   W.envScene=()=>{const s=new THREE.Scene();s.add(new THREE.Mesh(sky.geometry,skyMat));const g=new THREE.Mesh(new THREE.CircleGeometry(1200,40),new THREE.MeshBasicNodeMaterial({color:new THREE.Color(.105,.098,.085)}));g.rotation.x=-Math.PI/2;g.position.y=-1.2;s.add(g);
