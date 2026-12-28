@@ -6,20 +6,20 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
-| Revisar los Ferri 458 y 488 y completar los ocho exteriores aéreos | Codex | `feat/complete-aircraft-fleet` | `assets/vehicles/*/*/concepts/flight/`, `tools/blender/shared/aircraft*.py` | En curso | 2026-12-28 |
 
 
 ## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Modelar en Blender las ocho formas aéreas que faltan a partir de los conceptos y las láminas de cuatro vistas. Ya están el Ferri SF90 XX, el 458 y el 488.
+3. Revisar los exteriores aéreos en condiciones de pista y preparar la transformación y las versiones jugables.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Codex | Revisó los Ferri 458 y 488 y modeló los ocho exteriores restantes. El [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) reúne once naves con sus láminas, vistas de revisión y generadores de Blender. |
 | 2026-12-28 | Claude | Naves del [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/concepts/flight/README.md) y del [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/concepts/flight/README.md): exterior en Blender, renders de estudio y módulo común `tools/blender/shared/aircraft.py`. Falta la transformación. |
 | 2026-12-28 | Codex | [Maro ZL1 1LE rediseñado](../assets/vehicles/chevrolet/camaro-zl1-1le-2018/concepts/flight/README.md): lámina de cuatro vistas con ventiladores en posición de despegue vertical. |
 | 2026-12-28 | Codex | Se archivaron diez conceptos aéreos y nueve láminas actuales en la carpeta de cada vehículo. El Maro rediseñado tiene concepto en vuelo y conserva la lámina previa como referencia histórica. |

@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Codex · Exteriores aéreos de la flota
+
+- **Huecos alares.** Unir dos pieles y cerrar el borde del hueco con un conducto inclinado permite que la abertura exista en tres dimensiones. Un hueco que solo cruza la planta se cierra a la vista frontal.
+- **Formas facetadas.** El perfil delantero ayuda a detectar un fuselaje demasiado angosto aunque la planta se lea bien. Los faros largos se proyectan por tramos cortos para que sigan la carrocería.
+- **Encuadre y luz.** Las aletas, el acristalado y las gargantas cambian de lectura con la luz rasante. La cámara elevada necesita margen extra para incluir los alerones de cola.
+- **Referencias de acabado.** La geometría parte de las láminas originales de Sprint. Se consultaron fotografías de [NASA y Tony Landis](https://www.nasa.gov/news-release/x-48b-bwb-team-completes-phase-1-test-flights/) para las uniones de ala y fuselaje, de [NASA Quesst](https://www.nasa.gov/image-article/wheels-up-for-x-59/) para la transición entre cabina y cubierta y de [NASA y Joby Aviation](https://www.nasa.gov/image-article/jobys-all-electric-vertical-takeoff-landing-evtol-aircraft/) para la relación visual entre góndolas y soportes. El repositorio conserva los renders propios.
+
+
 ## 2026-12-28 · Claude · Naves del Ferri 458 y del 488
 
 - **Lámina a metros:** poner una cuadrícula métrica sobre cada vista permite leer las curvas directo. Comparar la silueta del modelo con la lámina muestra lo que sobra y lo que falta en cada vuelta.
