@@ -56,19 +56,37 @@ def transition(material, incoming):
     field = math_node('ADD', field, math_node('MULTIPLY', z, .045))
     field = math_node('ADD', field, math_node('MULTIPLY', noise.outputs[0], .19))
     progress = nodes.new('ShaderNodeValue').outputs[0]
-    for frame, value in [(1, -.34), (11, .12), (23, .76)]:
+    for frame, value in [(5, -.38), (12, .15), (18, .84)]:
         progress.default_value = value + (.024 if incoming else 0)
         progress.keyframe_insert('default_value', frame=frame)
     delta = math_node('SUBTRACT', field, progress)
     mask = math_node('GREATER_THAN' if incoming else 'LESS_THAN', delta, 0)
-    edge = math_node('LESS_THAN', math_node('ABSOLUTE', delta), .009)
+    edge = math_node('LESS_THAN', math_node('ABSOLUTE', delta), .012)
+    # Project a fine, fixed point field onto the actual 3D surfaces.
+    cells = nodes.new('ShaderNodeTexVoronoi')
+    cells.inputs['Scale'].default_value = 26
+    link(pos, cells.inputs['Vector'])
+    dots = math_node('LESS_THAN', cells.outputs['Distance'], .24)
+    rim = nodes.new('ShaderNodeLayerWeight').outputs['Fresnel']
+    strength = math_node('ADD', .024, math_node('MULTIPLY', dots, 3.3))
+    strength = math_node('ADD', strength, math_node('MULTIPLY', rim, 2.3))
+    strength = math_node('ADD', strength, math_node('MULTIPLY', edge, 6))
     glow = nodes.new('ShaderNodeEmission')
-    glow.inputs[0].default_value = (1, .215, .025, 1)
-    glow.inputs[1].default_value = 2.6
+    glow.inputs[0].default_value = (.005, .51, 1, 1)
+    link(strength, glow.inputs[1])
+    transparent = nodes.new('ShaderNodeBsdfTransparent')
+    projection = nodes.new('ShaderNodeMixShader')
+    projection.inputs[0].default_value = .53
+    link(transparent.outputs[0], projection.inputs[1])
+    link(glow.outputs[0], projection.inputs[2])
     mix = nodes.new('ShaderNodeMixShader')
-    link(edge, mix.inputs[0])
+    phase = nodes.new('ShaderNodeValue').outputs[0]
+    for frame, value in [(1, 0), (6, 1), (18, 1), (23, 0)]:
+        phase.default_value = value
+        phase.keyframe_insert('default_value', frame=frame)
+    link(phase, mix.inputs[0])
     link(original, mix.inputs[1])
-    link(glow.outputs[0], mix.inputs[2])
+    link(projection.outputs[0], mix.inputs[2])
     reveal = nodes.new('ShaderNodeMixShader')
     link(mask, reveal.inputs[0])
     link(mix.outputs[0], reveal.inputs[1])
@@ -81,7 +99,12 @@ for incoming, objects in [(False, road), (True, jet.objects)]:
         transition(mat, incoming)
 
 scene.world = bpy.data.worlds.new('Sky')
-scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.38,.435,.52,1)
+world = scene.world.node_tree
+sky = world.nodes.new('ShaderNodeMixRGB')
+sky.inputs[1].default_value = (.38, .435, .52, 1)
+sky.inputs[2].default_value = (.006, .017, .038, 1)
+world.links.new(world.nodes.new('ShaderNodeLightPath').outputs['Is Camera Ray'], sky.inputs[0])
+world.links.new(sky.outputs[0], world.nodes['Background'].inputs[0])
 for location, energy in [((4, -3, 7), 960), ((-4, 3, 6), 720)]:
     light = bpy.data.lights.new('Softbox', 'AREA')
     light.energy, light.size = energy, 5
@@ -96,9 +119,9 @@ camera.location = (8, 9, 7)
 camera.rotation_euler = (Vector((-.32,.15,1.1))-camera.location).to_track_quat('-Z','Y').to_euler()
 camera.data.lens = 57
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 5
+scene.cycles.samples = 18
 scene.cycles.transparent_max_bounces = 64
-scene.cycles.use_denoising = True
+scene.cycles.use_denoising = False
 scene.render.use_persistent_data = True
 scene.render.film_transparent = False
 scene.render.resolution_x, scene.render.resolution_y = 576, 324

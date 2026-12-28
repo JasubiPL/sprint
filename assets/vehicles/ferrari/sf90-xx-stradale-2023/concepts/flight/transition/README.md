@@ -40,4 +40,4 @@ Con el auto y la nave generados, ejecutar desde la raíz del repositorio.
 blender -b /ruta/auto.blend --python-exit-code 1 -P assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/blender/transition.py -- /ruta/nave.blend /ruta/cuadros
 ```
 
-El barrido usa la posición espacial y ruido sobre los dos modelos para recortar las superficies y encender el borde. La prueba abarca 23 poses de 0 a 0,88 s a 25 fps, con cámara fija y cinco muestras por cuadro. El granulado simula el paso de material. Queda pendiente evaluar una fase azul translúcida.
+El material holográfico aparece en el cuadro 6. El barrido espacial recorre las dos mallas hasta el cuadro 18 y recupera el acabado original en el 23. El efecto de puntos combina Voronoi y Fresnel con emisión cian. La prueba dura 0,88 s a 25 fps y usa 18 muestras por cuadro.
