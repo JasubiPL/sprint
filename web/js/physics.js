@@ -1,4 +1,5 @@
 import {mountain,slope} from './track.js';
+import {fly,takeoff,touchdown,PLAIN,MORPH} from './flight.js';
 // Física de auto: modelo de dos ejes con llantas no lineales, transferencia de peso,
 // carga aerodinámica, motor con marchas y ayudas (ABS, tracción y estabilidad).
 import {WALL} from './track.js';
@@ -7,17 +8,17 @@ const G=9.81, clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 // Potencia, peso, velocidad máxima y 0 a 100 son datos publicados (fuentes en web/README.md). `pull`, `trac` y `drag`
 // están calibrados para que el auto los cumpla en recta; agarre, carga y marchas son valores de juego.
 export const CARS={
-  mustang:{id:'mustang',name:'MUST DH 2026',kind:'V8 5.2 supercargado',color:'#0b3f9c',mass:1859,power:593,hp:806,kmh:290,t100:3.2,redline:7500,idle:850,mu:1.29,aero:1.15,drag:0.653,trac:1.39,pull:0.86,engine:'cross',wheelbase:2.7178,front:.53,len:4.84,wid:1.94,gears:[3.1,2.12,1.58,1.22,.96,.76],note:'Empuja desde abajo y se deja cruzar. Pesa más en las curvas.'},
-  f458:{id:'f458',name:'Ferri 458 Italia',kind:'V8 4.5 atmosférico',color:'#a80b10',mass:1485,power:419,hp:570,kmh:325,t100:3.4,redline:9000,idle:950,mu:1.34,aero:1.05,drag:0.4,trac:1.09,pull:0.66,engine:'flat',wheelbase:2.65,front:.43,len:4.527,wid:1.937,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],note:'Gira a 9,000 rpm. Ligero, preciso y muy noble.'},
-  f488:{id:'f488',name:'Ferri 488 GTB',kind:'V8 3.9 biturbo',color:'#a80b10',mass:1475,power:493,hp:670,kmh:330,t100:3.0,t200:8.3,redline:8000,idle:900,mu:1.35,aero:1.25,drag:0.517,trac:1.2,pull:0.753,engine:'flatT',wheelbase:2.65,front:.43,len:4.568,wid:1.952,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],note:'Equilibrado: salida fuerte y mucho agarre.'},
-  c720:{id:'c720',name:'Claren 720S',kind:'V8 4.0 biturbo',color:'#d6d9de',mass:1419,power:530,hp:720,kmh:341,t100:2.9,t200:7.8,redline:8200,idle:900,mu:1.36,aero:1.3,drag:0.354,trac:1.238,pull:0.74,engine:'flatT2',wheelbase:2.67,front:.42,len:4.543,wid:1.93,gears:[3.98,2.61,1.91,1.48,1.16,.91,.69],wing:1,note:'Alerón activo que frena contigo. Rapidísimo en recta.'},
-  c750:{id:'c750',name:'Claren 750S',kind:'V8 4.0 biturbo',color:'#f2620f',mass:1389,power:552,hp:750,kmh:332,t100:2.8,t200:7.2,redline:8500,idle:900,mu:1.37,aero:1.4,drag:0.352,trac:1.265,pull:0.769,engine:'flatT2',wheelbase:2.67,front:.42,len:4.569,wid:1.93,gears:[3.98,2.61,1.95,1.53,1.21,.96,.74],wing:1,note:'El más ligero y el ganador de la intro. Exige manos.'},
-  u9:{id:'u9',name:'VYD Yangwang U9',kind:'Eléctrico, cuatro motores',color:'#7d8db4',mass:2475,power:960,hp:1306,kmh:309,t100:2.36,redline:16000,idle:0,mu:1.35,aero:1.35,drag:0.759,trac:1.3,pull:3.095,engine:'electric',ev:1,awd:.45,wheelbase:2.90,front:.50,len:4.966,wid:2.029,gears:[1],note:'El que mejor arranca. Frena antes: pesa casi 2.5 toneladas.'},
-  seal:{id:'seal',name:'VYD Seal',kind:'Eléctrico, dos motores',color:'#9db9cb',mass:2185,power:390,hp:530,kmh:180,t100:3.8,redline:15500,idle:0,mu:1.34,aero:.95,drag:0.36,trac:1.1,pull:2.228,engine:'electric',ev:1,awd:.40,wheelbase:2.92,front:.50,len:4.80,wid:1.875,gears:[1],note:'Sedán de calle entre superdeportivos. Arranca fuerte y llega a 180 km/h.'},
-  sf90:{id:'sf90',name:'Ferri SF90 XX',kind:'V8 4.0 biturbo híbrido',color:'#b3b5b8',mass:1560,power:758,hp:1030,kmh:320,t100:2.3,t200:6.5,redline:8000,idle:900,mu:1.38,aero:1.5,drag:0.924,trac:1.173,pull:0.7,engine:'flatT',awd:.30,wheelbase:2.65,front:.44,len:4.85,wid:2.014,gears:[3.98,2.61,1.91,1.48,1.16,.93,.77,.65],note:'Alerón fijo y tres motores eléctricos. El que más se pega en curva.'},
-  zl1:{id:'zl1',name:'Maro ZL1 1LE',kind:'V8 6.2 supercargado',color:'#e8e9ea',mass:1746,power:485,hp:659,kmh:306,t100:3.6,t200:11.0,redline:6500,idle:750,mu:1.35,aero:1.4,drag:0.6646,trac:1.219,pull:0.54,engine:'cross',wheelbase:2.811,front:.53,len:4.812,wid:1.897,gears:[2.66,1.78,1.30,1.0,.80,.63],note:'Muscle car hecho para pista: frena y gira como pocos de su peso.'},
-  demon:{id:'demon',name:'Chaleger Demon 170',kind:'V8 6.2 supercargado, E85',color:'#bdc0c6',mass:1939,power:764,hp:1039,kmh:241,t100:2.3,redline:6500,idle:800,mu:1.24,aero:.9,drag:1.08,trac:2.4,pull:0.804,engine:'cross',wheelbase:2.95,front:.57,len:5.016,wid:2.002,gears:[4.71,3.14,2.10,1.67,1.29,1.0,.84,.67],note:'Más de mil caballos al eje trasero. Vuela en recta y sufre en las curvas.'},
-  charger:{id:'charger',name:'Arger Redeye',kind:'V8 6.2 supercargado',color:'#4a1f78',mass:2111,power:602,hp:818,kmh:327,t100:3.8,redline:6500,idle:800,mu:1.27,aero:1.0,drag:0.393,trac:1.35,pull:0.6,engine:'cross',wheelbase:3.048,front:.56,len:5.105,wid:1.989,gears:[4.71,3.14,2.10,1.67,1.29,1.0,.84,.67],note:'Sedán de cuatro puertas y más de 800 caballos. Pesa, pero corre.'}
+  mustang:{id:'mustang',name:'MUST DH 2026',kind:'V8 5.2 supercargado',color:'#0b3f9c',mass:1859,power:593,hp:806,kmh:290,t100:3.2,redline:7500,idle:850,mu:1.29,aero:1.15,drag:0.653,trac:1.39,pull:0.86,engine:'cross',wheelbase:2.7178,front:.53,len:4.84,wid:1.94,span:4.8,gears:[3.1,2.12,1.58,1.22,.96,.76],note:'Empuja desde abajo y se deja cruzar. Pesa más en las curvas.'},
+  f458:{id:'f458',name:'Ferri 458 Italia',kind:'V8 4.5 atmosférico',color:'#a80b10',mass:1485,power:419,hp:570,kmh:325,t100:3.4,redline:9000,idle:950,mu:1.34,aero:1.05,drag:0.4,trac:1.09,pull:0.66,engine:'flat',wheelbase:2.65,front:.43,len:4.527,wid:1.937,span:6.5,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],note:'Gira a 9,000 rpm. Ligero, preciso y muy noble.'},
+  f488:{id:'f488',name:'Ferri 488 GTB',kind:'V8 3.9 biturbo',color:'#a80b10',mass:1475,power:493,hp:670,kmh:330,t100:3.0,t200:8.3,redline:8000,idle:900,mu:1.35,aero:1.25,drag:0.517,trac:1.2,pull:0.753,engine:'flatT',wheelbase:2.65,front:.43,len:4.568,wid:1.952,span:6.1,gears:[3.08,2.19,1.63,1.29,1.03,.84,.70],note:'Equilibrado: salida fuerte y mucho agarre.'},
+  c720:{id:'c720',name:'Claren 720S',kind:'V8 4.0 biturbo',color:'#d6d9de',mass:1419,power:530,hp:720,kmh:341,t100:2.9,t200:7.8,redline:8200,idle:900,mu:1.36,aero:1.3,drag:0.354,trac:1.238,pull:0.74,engine:'flatT2',wheelbase:2.67,front:.42,len:4.543,wid:1.93,span:7.1,gears:[3.98,2.61,1.91,1.48,1.16,.91,.69],wing:1,note:'Alerón activo que frena contigo. Rapidísimo en recta.'},
+  c750:{id:'c750',name:'Claren 750S',kind:'V8 4.0 biturbo',color:'#f2620f',mass:1389,power:552,hp:750,kmh:332,t100:2.8,t200:7.2,redline:8500,idle:900,mu:1.37,aero:1.4,drag:0.352,trac:1.265,pull:0.769,engine:'flatT2',wheelbase:2.67,front:.42,len:4.569,wid:1.93,span:4.9,gears:[3.98,2.61,1.95,1.53,1.21,.96,.74],wing:1,note:'El más ligero y el ganador de la intro. Exige manos.'},
+  u9:{id:'u9',name:'VYD Yangwang U9',kind:'Eléctrico, cuatro motores',color:'#7d8db4',mass:2475,power:960,hp:1306,kmh:309,t100:2.36,redline:16000,idle:0,mu:1.35,aero:1.35,drag:0.759,trac:1.3,pull:3.095,engine:'electric',ev:1,awd:.45,wheelbase:2.90,front:.50,len:4.966,wid:2.029,span:7.9,gears:[1],note:'El que mejor arranca. Frena antes: pesa casi 2.5 toneladas.'},
+  seal:{id:'seal',name:'VYD Seal',kind:'Eléctrico, dos motores',color:'#9db9cb',mass:2185,power:390,hp:530,kmh:180,t100:3.8,redline:15500,idle:0,mu:1.34,aero:.95,drag:0.36,trac:1.1,pull:2.228,engine:'electric',ev:1,awd:.40,wheelbase:2.92,front:.50,len:4.80,wid:1.875,span:8.3,gears:[1],note:'Sedán de calle entre superdeportivos. Arranca fuerte y llega a 180 km/h.'},
+  sf90:{id:'sf90',name:'Ferri SF90 XX',kind:'V8 4.0 biturbo híbrido',color:'#b3b5b8',mass:1560,power:758,hp:1030,kmh:320,t100:2.3,t200:6.5,redline:8000,idle:900,mu:1.38,aero:1.5,drag:0.924,trac:1.173,pull:0.7,engine:'flatT',awd:.30,wheelbase:2.65,front:.44,len:4.85,wid:2.014,span:5,gears:[3.98,2.61,1.91,1.48,1.16,.93,.77,.65],note:'Alerón fijo y tres motores eléctricos. El que más se pega en curva.'},
+  zl1:{id:'zl1',name:'Maro ZL1 1LE',kind:'V8 6.2 supercargado',color:'#e8e9ea',mass:1746,power:485,hp:659,kmh:306,t100:3.6,t200:11.0,redline:6500,idle:750,mu:1.35,aero:1.4,drag:0.6646,trac:1.219,pull:0.54,engine:'cross',wheelbase:2.811,front:.53,len:4.812,wid:1.897,span:7.3,gears:[2.66,1.78,1.30,1.0,.80,.63],note:'Muscle car hecho para pista: frena y gira como pocos de su peso.'},
+  demon:{id:'demon',name:'Chaleger Demon 170',kind:'V8 6.2 supercargado, E85',color:'#bdc0c6',mass:1939,power:764,hp:1039,kmh:241,t100:2.3,redline:6500,idle:800,mu:1.24,aero:.9,drag:1.08,trac:2.4,pull:0.804,engine:'cross',wheelbase:2.95,front:.57,len:5.016,wid:2.002,span:5.3,gears:[4.71,3.14,2.10,1.67,1.29,1.0,.84,.67],note:'Más de mil caballos al eje trasero. Vuela en recta y sufre en las curvas.'},
+  charger:{id:'charger',name:'Arger Redeye',kind:'V8 6.2 supercargado',color:'#4a1f78',mass:2111,power:602,hp:818,kmh:327,t100:3.8,redline:6500,idle:800,mu:1.27,aero:1.0,drag:0.393,trac:1.35,pull:0.6,engine:'cross',wheelbase:3.048,front:.56,len:5.105,wid:1.989,span:4.9,gears:[4.71,3.14,2.10,1.67,1.29,1.0,.84,.67],note:'Sedán de cuatro puertas y más de 800 caballos. Pesa, pero corre.'}
 };
 for(const c of Object.values(CARS))c.top=c.kmh/3.6;
 
@@ -34,7 +35,7 @@ export class CarBody{
   }
   reset(s,d){
     const p=this.track.at(s),[x,y]=this.track.point(s,d);
-    Object.assign(this,{x,y,h:Math.atan2(p.ty,p.tx),vx:0,vy:0,r:0,delta:0,ax:0,ay:0,gear:1,rpm:this.spec.idle,shiftT:0,thr:0,brk:0,pitch:0,roll:0,heave:0,vp:0,vr:0,wheel:0,slipF:0,slipR:0,spin:0,lock:0,impact:0,scrape:0,hitX:0,hitY:0,wingPos:0,draft:0,boost:0,limiter:0,drift:0,rev:false});
+    Object.assign(this,{x,y,h:Math.atan2(p.ty,p.tx),vx:0,vy:0,r:0,delta:0,ax:0,ay:0,gear:1,rpm:this.spec.idle,shiftT:0,thr:0,brk:0,pitch:0,roll:0,heave:0,vp:0,vr:0,wheel:0,slipF:0,slipR:0,spin:0,lock:0,impact:0,scrape:0,hitX:0,hitY:0,wingPos:0,draft:0,boost:0,limiter:0,drift:0,rev:false},PLAIN);
     this.pr=this.track.project(x,y);this.surface=0;return this;
   }
   get speed(){return Math.hypot(this.vx,this.vy)}
@@ -43,12 +44,21 @@ export class CarBody{
     if(this.spec.ev)return Math.min(t,.9/Math.max(q,.01)); // eléctrico: par constante y luego potencia constante
     const shape=q<.35?lerp(t*.72,t+.06,q/.35):q<.72?lerp(t+.06,1,(q-.35)/.37):lerp(1,.87,(q-.72)/.3);return shape}
   step(dt,inp){
+    const A=this.track.air;
+    if(A){
+      this.form=clamp(this.form+(this.air?dt:-dt)/MORPH,0,1);
+      if(this.air){if(A.has(this.pr.s))return fly(this,dt,inp);touchdown(this)}
+      else if(A.u(this.pr.s)<60&&this.vx>0){takeoff(this);return fly(this,dt,inp)}
+      if(this.z>0||this.vz){this.vz-=16*dt;this.z+=this.vz*dt;if(this.z<=0){this.vp+=this.vz*.10;this.z=this.vz=0}}
+      // En reversa el auto no puede salirse por donde aterrizan los aviones.
+      const s=this.pr.s;if(s<A.road0+6&&this.z<=0){const m=A.road0+6-s;this.x+=this.pr.tx*m;this.y+=this.pr.ty*m;this.vx=Math.max(0,this.vx)}
+    }
     const S=this.spec,m=S.mass,as=this.assist;let {vx,vy,r}=this;
     const v=Math.hypot(vx,vy),pr=this.pr=this.track.project(this.x,this.y,this.pr.i),ad=Math.abs(pr.d);
     this.surface=mountain?(ad>5?2:0):ad>9.2?2:ad>8?1:0;
     // `turn`: manejo de juego para el jugador. Con botones de todo o nada nadie dosifica freno y giro como en un simulador.
     const bend=as.turn&&!this.rev?Math.min(1,Math.abs(inp.steer)):0;
-    const grip=S.mu*this.gripScale*(this.surface==2?.9:this.surface==1?.96:1)*(1+TURN.grip*bend);
+    const grip=S.mu*this.gripScale*(this.surface==2?.9:this.surface==1?.96:1)*(1+TURN.grip*bend)*(this.z>.25?.4:1);
     // Entradas
     this.thr+=clamp(inp.thr-this.thr,-dt*12,dt*7);this.brk+=clamp(inp.brk-this.brk,-dt*14,dt*9);
     let thr=this.thr,brk=this.brk;

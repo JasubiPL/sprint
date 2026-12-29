@@ -18,7 +18,7 @@ Gratis y sin descargas · Computadora y celular
 
 - **Carreras de 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
 - **Con amigos:** salas de hasta 4 jugadores con un enlace o un código. Solo esto necesita cuenta, con usuario y contraseña.
-- **Dos pistas:** un circuito con gradas y Sierra Alta, una carretera de montaña con 51 m de desnivel.
+- **Tres niveles:** un circuito con gradas; Sierra Alta, una carretera de montaña con 51 m de desnivel; y Piloto de avión, 3 vueltas en las que el auto se vuelve nave y vuela sobre un lago. Al ganar uno se avanza al siguiente, y los tres se corren solo o con amigos.
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
 - **Sonido propio** para cada tipo de motor.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción, estabilidad y giro.

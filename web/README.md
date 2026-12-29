@@ -2,7 +2,7 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los once autos del catálogo en dos pistas: el circuito de la [intro](../assets/scenes/race-intro/README.md) y Sierra Alta. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los once autos del catálogo en el circuito de la [intro](../assets/scenes/race-intro/README.md) y en Sierra Alta, más [Piloto de avión](#piloto-de-avión), el tercer nivel, de 3 vueltas, en el que el auto se convierte en nave. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
 | Taller | Pista y carrera |
 | --- | --- |
@@ -15,7 +15,7 @@ Carrera jugable de 4 vueltas con los once autos del catálogo en dos pistas: el 
 Todo ocurre en el taller y sin recargar la página. Se ven todos los autos, colores y pistas a la vez.
 
 - **Taller:** autos en la tira de abajo y colores encima. El auto cambia de pintura al instante, con sus reflejos en el piso.
-- **Pista y carrera:** las dos pistas con foto y trazado, rivales, parrilla y ayudas.
+- **Pista y carrera:** las tres pistas con foto y trazado, rivales, parrilla y ayudas.
 - **Con amigos:** cuenta, crear sala, entrar con código y sala con cuatro lugares.
 - **Ajustes:** controles, gráficos, pantalla completa, instalar y sonido.
 - **Pausa:** seguir, reiniciar, controles y salir. En línea la carrera no se detiene.
@@ -37,11 +37,30 @@ El proyecto de Supabase es `sprint`. Su SQL está en [`supabase/migrations`](../
 
 ## Sierra Alta
 
-Al ganar las cuatro vueltas del circuito original, los resultados muestran una cuenta regresiva de cinco segundos. El botón Sierra Alta permite avanzar antes y cualquier otra opción cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. En Sierra Alta la carrera termina en la tabla de resultados.
+Al ganar una carrera se avanza a la siguiente pista: del circuito a Sierra Alta y de ahí a [Piloto de avión](#piloto-de-avión), donde termina. Los resultados muestran una cuenta regresiva de cinco segundos; el botón con el nombre de la pista permite avanzar antes y cualquier otra opción cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. El orden es el de `COURSES`, en `js/track.js`.
 
 Se elige en **Pista y carrera** o con `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
 
 Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin generar los autos. Exporta GLB en metros con Y vertical. El importador debe admitir EXT_mesh_gpu_instancing. En el motor de PC habrá que configurar colisiones, niveles de detalle, iluminación y física. El visor usa asfalto convencional para exportarlo y el juego conserva su material procedural.
+
+## Piloto de avión
+
+![Vuelo sobre el lago](garage/track-piloto.webp)
+
+Nivel en el que cada uno de los once autos se convierte en su propia nave. Se llega al ganar Sierra Alta, y también se elige en **Pista y carrera**, en una sala con amigos o con `?track=piloto`. Se corre con cualquier auto.
+
+Con amigos, cada equipo envía además altura, cabeceo y alabeo, y `Ghost` hace la transformación de los demás. La base necesita la migración `20261228210000_flight_track.sql`; aplícala antes de publicar.
+
+- **Recorrido:** 3,005 m por vuelta, 67.6 % en vuelo. El portal AVIÓN está en la rampa y el portal AUTO, sobre la recta principal.
+- **Transformación:** 0.88 s, sin quitar el control. `js/hologram.js` repite el barrido, los tiempos y el color de la [prueba en Blender](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md).
+- **Naves:** con el color de serie, cada nave lleva el tono de su lámina. Si eliges otro color, la nave también lo toma. Toberas, rotores, puntas de ala y tono vienen dentro de cada modelo, desde su generador de Blender. El Maro no tiene llamas: giran sus dos ventiladores.
+- **Vuelo:** todas las naves vuelan igual; las diferencias entre autos están en el asfalto. La separación entre naves depende de su envergadura (`span` en `js/physics.js`). Una pista holográfica marca la ruta. La altura máxima es de 130 m sobre el agua y baja al acercarse al aterrizaje. Con Ayudas, la nave sigue la altura de la ruta si no tocas subir ni bajar.
+- **Postas:** nueve anillos por vuelta. Pasar por uno da 1.5 s de impulso; fallarlo solo pierde ese impulso.
+- **Código:** `js/airway.js` (ruta, límites y postas), `js/flight.js` (física) y `js/airscene.js` (escenario).
+
+`node tools/web/piloto.mjs` mide el recorrido y simula carreras completas. `build.py` construye autos y naves; `--air` rehace solo las naves en menos de un minuto si los autos ya están extraídos.
+
+![Las once naves en el juego](renders/flight-fleet.webp)
 
 ## Probarlo
 
@@ -87,6 +106,7 @@ El menú muestra estos datos y la física los cumple en una recta infinita. `nod
 | Girar | Flechas o A y D | Palanca izquierda | Flechas, volante o deslizar |
 | Acelerar y frenar | Flechas o W y S | Gatillos | Pedales de gas y freno |
 | Derrape | Espacio | B | Botón Derrape; deslizar de Gas a Derrape mantiene el gas |
+| Subir y bajar en vuelo | Espacio o E, Shift o Q | Palanca, hacia arriba o abajo | Botones de flecha |
 | Cámara, volver a pista, pausa | C, R, P | Y, Select, Start | Iconos de arriba |
 
 Con control de PlayStation, los botones equivalentes son R2 y L2 para gas y freno, ○ para derrapar, △ para la cámara, Create para volver a la pista y Options para la pausa. En los menús: cruceta o palanca para moverse, ✕ para elegir, ○ para volver, L1 y R1 para cambiar de auto y Options para correr. El navegador detecta el control al presionar cualquier botón.
@@ -140,7 +160,7 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 - Medido en Chrome sobre una Apple M1: 60 cuadros por segundo con ocho autos. Falta medirlo en celulares reales.
 - Con gráficos de móvil, Chrome registra avisos de WebGPU al arrancar; la imagen sale bien. Falta corregirlos.
 - El sonido se revisó por espectro, no de oído.
-- Solo la forma de auto; lancha y avión no están.
+- La forma de avión solo existe en Piloto de avión; la lancha no está.
 - Three.js y la tipografía se cargan de internet.
 En Sierra Alta, pulsa Público varias veces para visitar los 19 grupos. El atlas spectators.png se generó para Sprint. Los planos giran hacia la cámara en el navegador. Para PC hay que implementar esa orientación en el motor de destino.
 

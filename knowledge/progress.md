@@ -6,16 +6,32 @@
 | --- | --- | --- | --- | --- | --- |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
+
+
 ## Siguientes pasos
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
+3. Aplicar en Supabase la migración `20261228210000_flight_track.sql`, publicar el juego con Piloto de avión y probarlo en celulares reales, solo y en salas.
+4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude Code | [Piloto de avión](../web/README.md#piloto-de-avión) pasa a ser el tercer nivel: se avanza a él al ganar Sierra Alta y se puede correr en salas. Probado con dos navegadores y una base local. |
+| 2026-12-28 | Claude | [Piloto de avión](../web/README.md#piloto-de-avión) con los once autos: cada uno se transforma en su nave, con sus llamas, estelas, ventiladores y color. Probado en Chrome sin pantalla con WebGPU y WebGL 2, y con carreras simuladas. Falta publicarlo y probarlo en celulares reales. |
+| 2026-12-28 | Claude | Las diez naves del [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) rehechas sobre su lámina: ocho desde cero y los Ferri 458 y 488 corregidos. Cada ficha tiene la comparación lámina y modelo, y las diferencias que quedan. Aprobadas por el usuario. |
+| 2026-12-28 | Codex | Revisó los Ferri 458 y 488 y modeló los ocho exteriores restantes. El [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) reúne once naves con sus láminas, vistas de revisión y generadores de Blender. |
+| 2026-12-28 | Claude | Naves del [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/concepts/flight/README.md) y del [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/concepts/flight/README.md): exterior en Blender, renders de estudio y módulo común `tools/blender/shared/aircraft.py`. Falta la transformación. |
+| 2026-12-28 | Codex | [Maro ZL1 1LE rediseñado](../assets/vehicles/chevrolet/camaro-zl1-1le-2018/concepts/flight/README.md): lámina de cuatro vistas con ventiladores en posición de despegue vertical. |
+| 2026-12-28 | Codex | Se archivaron diez conceptos aéreos y nueve láminas actuales en la carpeta de cada vehículo. El Maro rediseñado tiene concepto en vuelo y conserva la lámina previa como referencia histórica. |
+| 2026-12-27 | Claude Code | [Piloto de avión](../web/README.md#piloto-de-avión): nivel de prueba donde el Ferri SF90 XX cruza un portal, se vuelve nave y vuela dos tercios de la vuelta. Versión de prueba en [sprint-prueba.jasubip.com](https://sprint-prueba.jasubip.com/?track=piloto), en un proyecto de Vercel separado del juego. Falta probarlo en celulares reales. |
+| 2026-12-27 | Codex | [Transición holográfica del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md#prueba-3d-en-blender) aprobada en baja resolución. GIF y video a velocidad normal y lenta en la rama de prueba. |
+| 2026-12-27 | Codex | [Nave del Ferri SF90 XX en vuelo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md#tomas-en-vuelo): frontal, perfil y trasera a 4096 × 2304 en Cycles. |
+| 2026-12-27 | Codex | [Forma aérea del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): exterior editable en Blender, seis vistas de revisión y generador en `test/sf90-flight-blueprint`. |
+| 2026-12-26 | Codex | [Transición nanotecnológica del Ferri SF90 XX](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md): doce poses clave y guía para probar la transición entre las dos mallas en `test/sf90-flight-blueprint`. |
+| 2026-12-26 | Codex | [Ferri SF90 XX en modo aéreo](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/README.md): lámina de cuatro vistas y referencia en vuelo en `test/sf90-flight-blueprint`, listas para iniciar el bloqueo 3D. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md#controles) v2.0.1: el control funciona en todos los menús y cierra la pausa. Probado por el usuario con un DualSense en Mac. |
 | 2026-12-26 | Claude Code | [Juego web](../web/README.md) v2.0.0: menús nuevos con [taller](../web/README.md#menús), sala de amigos, carrera limpia y pausa lateral, elegidos por el usuario entre [varias opciones](../art/ui/menu-options/README.md). También [ayuda de giro](../web/README.md#ayuda-de-giro) y el Arger Redeye jugable. Falta probarlo en celulares reales. |
 | 2026-12-26 | Claude Code | [Arger Redeye](../assets/vehicles/dodge/charger-srt-hellcat-redeye-2023/README.md): exterior morado encimado en fotos reales, luces, escudo y placa con su nombre. |

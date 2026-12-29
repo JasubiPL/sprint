@@ -17,11 +17,12 @@ def scene(ps,ground):
     T=[p['P'][p['I']] for p in ps if not J['mats'].get(p['mat'],{}).get('lens')]
     if ground: g=8.; T.append(np.array([[[-g,0,-g],[-g,0,g],[g,0,g]],[[-g,0,-g],[g,0,g],[g,0,-g]]],'f4'))
     s=rs.EmbreeScene(); TriangleMesh(s,np.concatenate(T).astype('f4')); return s
-allS=scene(O['prims'],True); wh={w:scene([p for p in O['prims'] if p['node'].endswith('_'+w)],False) for w in C}
+AIR=J.get('air') # la nave no tiene piso ni ruedas: trae toberas, rotores y puntas de ala
+allS=scene(O['prims'],not AIR); wh={} if AIR else {w:scene([p for p in O['prims'] if p['node'].endswith('_'+w)],False) for w in C}
 rng=np.random.default_rng(3); u=(np.arange(RAYS)+.5)/RAYS; ph=np.arange(RAYS)*2.399963; r=np.sqrt(u)
 H=np.stack([r*np.cos(ph),r*np.sin(ph),np.sqrt(1-u)],1)
 def ao(p):
-    paint='clear coat' in p['mat']; EPS=.02 if paint else .0015
+    paint='clear coat' in p['mat'] or J['mats'].get(p['mat'],{}).get('role')=='paint'; EPS=.02 if paint else .0015
     P,N=p['P'],p['N']; N=N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-9); isw=p['node'].startswith(('wheel_','caliper_')); s=wh[p['node'][-2:]] if isw else allS; R=.25 if isw else .9
     up=np.where(np.abs(N[:,1:2])<.9,[[0,1.,0]],[[1.,0,0]]); t=np.cross(up,N); t/=np.linalg.norm(t,axis=1,keepdims=True)+1e-9; b=np.cross(N,t); acc=np.zeros(len(P))
     for h in H:
@@ -46,19 +47,30 @@ def mat(n):
     if m['coat']>.02: g['extensions']['KHR_materials_clearcoat']=dict(clearcoatFactor=m['coat'],clearcoatRoughnessFactor=.03)
     if m['es']>0: g['emissiveFactor']=m['emis']; g['extensions']['KHR_materials_emissive_strength']=dict(emissiveStrength=m['es'])
     if not g['extensions']: del g['extensions']
+    if m.get('role'): g['extras']=dict(role=m['role'])
     mid[n]=len(gl['materials']); gl['materials'].append(g); return mid[n]
 groups={}
 for p in J['prims']: groups.setdefault(p['node'],[]).append(p)
-gl['nodes'][0]['extras']=dict(wheels={k:[c[0]-cx,c[2],-c[1],c[3]] for k,c in C.items()})
+gl['nodes'][0]['extras']=dict(wheels={} if AIR else {k:[c[0]-cx,c[2],-c[1],c[3]] for k,c in C.items()})
 W={}
 for n,ms in J['wing'].items():
     ms=[np.array(m) for m in ms]; W[n.replace(' ','_')]=dict(pos=[[m[0,3]-cx,m[2,3],-m[1,3]] for m in ms],tilt=[float(np.arctan2(-m[2,0],m[0,0])) for m in ms])
 gl['nodes'][0]['extras']['wing']=W
+if AIR:
+    mv=lambda p:[round(p[0]-cx,4),round(p[1],4),round(p[2],4)]
+    # Tono propio de la nave, el de su lamina. `reach`: hasta donde llega el barrido de la transformacion.
+    big=lambda p:np.linalg.norm(np.cross(*(p['P'][p['I'][:,k]]-p['P'][p['I'][:,0]] for k in (1,2))),axis=1).sum()
+    m=J['mats'][max((p for p in J['prims'] if J['mats'][p['mat']]['role']=='paint' and not p['mat'].startswith('Scoop')),key=big)['mat']]
+    Q=np.concatenate([p['P'] for p in O['prims']])
+    gl['nodes'][0]['extras']['air']=dict(jets=[dict(at=mv(j['at']),half=j['half']) for j in AIR['jets']],tips=[mv(t) for t in AIR['tips']],
+        paint=dict(color=m['base'],metal=m['metal'],rough=m['rough'],coat=m['coat']),span=round(float(np.ptp(Q[:,2])),2),
+        reach=round(float(((Q[:,0]+.265)*.096+np.abs(Q[:,2])*.082+(Q[:,1]+.45)*.045).max()+.19),3))
 tris=0
 for nd,ps in groups.items():
     piv=np.zeros(3)
     if nd[:3] in('whe','cal'): c=C[nd[-2:]]; piv=np.array([c[0]-cx,c[2],-c[1]])
     elif nd in W: piv=np.array(W[nd]['pos'][0])
+    elif AIR and nd in AIR['fans']: piv=np.array(AIR['fans'][nd])-[cx,0,0]
     if occ!=base: # en niveles reducidos el cristal sale unos mm para que la chapa no lo atraviese
         for p in ps:
             if 'Privacy glass' in p['mat']: p['P']=p['P']+p['N']*(.006 if '.md' in base else .014)

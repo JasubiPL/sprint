@@ -20,6 +20,8 @@ El alerón es fijo, como en el auto real.
 
 Solo exterior, con cristales opacos. No se modelaron cabina, motor, chasis ni suspensión.
 
+[Forma aérea de prueba](concepts/flight/README.md) · Modelo editable y estudio de transición.
+
 [Ficha técnica](vehicle.json) · [Fuentes](references/README.md) · [Proceso de modelado](iterations.md)
 
 ## Reproducción

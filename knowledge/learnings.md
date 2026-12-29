@@ -1,5 +1,85 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude Code · Piloto de avión en salas
+
+- **Estado en vuelo:** basta agregar altura, velocidad vertical, cabeceo y alabeo al envío. La transformación no viaja: cada equipo la avanza con la duración de siempre. `net-test.mjs` mide también esta pista.
+- **`case` dentro de un `if` en plpgsql:** va entre paréntesis. Sin ellos, el `then` del `case` cierra la condición y la función no compila.
+- **Después de la meta:** el auto sigue en automático y vuelve a despegar. Los avisos de portales y postas solo valen mientras se corre, y la cámara de resultados sigue la altura.
+
+## 2026-12-28 · Claude · Once naves en Piloto de avión
+
+- **Datos en el modelo:** toberas, rotores y puntas de ala se guardan en la raíz de cada nave al generarla. El juego los lee del GLB y no hay posiciones escritas a mano por auto.
+- **Papel del material:** `export_raw.py` marca cada material como pintura, cristal, luz o acabado. Deducirlo del nombre en el juego confundía el panel claro de la cabina con cristal.
+- **Archivo truncado:** con el `bpy` de pip, el proceso puede terminar sin vaciar lo escrito. Al 458 le faltaban 3 KB y `orient.py` fallaba. `export_raw.py` ahora cierra el archivo.
+- **Manchas oscuras en las alas:** las juntas de panel tapaban los rayos de oclusión. La pintura de las naves usa la misma separación de 2 cm que la de los autos.
+- **Peso:** once naves suman 2.0 MB en calidad Móvil y 3.5 MB en las demás. Pesan mucho menos que los autos, así que llevan más detalle por nivel.
+- **Envergadura:** con alas de hasta 8.3 m, el espacio entre naves es un óvalo según su ancho y se abre a 6 m/s. Antes se separaban de golpe al despegar.
+- **Probar sin pantalla:** `self.__sprint = {manual: true}` permite avanzar la carrera cuadro por cuadro con `frame(ms)` y capturar el lienzo.
+
+## 2026-12-28 · Claude · Naves ajustadas a su lámina
+
+- **Comparar en el mismo lugar:** `tools/blender/shared/blueprint.py` guarda la escala de cada lámina. La vista `sheet` rinde el modelo en los mismos píxeles, así que la imagen encimada muestra en rojo lo que falta y en azul lo que sobra. A ojo, una nave 47 % más ancha que su lámina había pasado la revisión.
+- **Paneles con nombre:** para cuerpos facetados, escribir cada vértice leído de la lámina y cada cara con su material (`aircraft_panels.py`). Queda más parecido que un cuerpo por secciones, porque las aristas y los colores caen donde están dibujados.
+- **Alas con hueco:** `Slab` rellena el contorno de la planta y toma la altura de una función. Para que el hueco se vea de frente, el ala va inclinada: borde delantero bajo y trasero alto.
+- **Láminas que se contradicen:** el Seal y el U9 están dibujados desde arriba de frente y por detrás, y varios perfiles están en ángulo. Manda la planta para el contorno y el frente para las alturas. La cámara de la hoja usa el mismo ángulo del dibujo.
+- **Porcentaje de coincidencia:** solo sirve cuando el dibujo es ortográfico. En las vistas en ángulo baja aunque las piezas estén bien. En las naves claras el fondo se confunde con la pintura.
+- **Error que costó tiempo:** el máximo entre cuerpo y ala dejaba la punta plana, porque el cuerpo seguía activo lejos del eje. Hay que apagarlo al salir de su ancho.
+- **Luces de color:** con AgX se lavan. En las vistas de estudio se baja su emisión a 42 %.
+- **Tiempo:** 3 min por nave en 2 núcleos, con las cuatro vistas y tres tomas de estudio a 1200 px.
+
+## 2026-12-28 · Codex · Exteriores aéreos de la flota
+
+- **Huecos alares.** Unir dos pieles y cerrar el borde del hueco con un conducto inclinado permite que la abertura exista en tres dimensiones. Un hueco que solo cruza la planta se cierra a la vista frontal.
+- **Formas facetadas.** El perfil delantero ayuda a detectar un fuselaje demasiado angosto aunque la planta se lea bien. Los faros largos se proyectan por tramos cortos para que sigan la carrocería.
+- **Encuadre y luz.** Las aletas, el acristalado y las gargantas cambian de lectura con la luz rasante. La cámara elevada necesita margen extra para incluir los alerones de cola.
+- **Referencias de acabado.** La geometría parte de las láminas originales de Sprint. Se consultaron fotografías de [NASA y Tony Landis](https://www.nasa.gov/news-release/x-48b-bwb-team-completes-phase-1-test-flights/) para las uniones de ala y fuselaje, de [NASA Quesst](https://www.nasa.gov/image-article/wheels-up-for-x-59/) para la transición entre cabina y cubierta y de [NASA y Joby Aviation](https://www.nasa.gov/image-article/jobys-all-electric-vertical-takeoff-landing-evtol-aircraft/) para la relación visual entre góndolas y soportes. El repositorio conserva los renders propios.
+
+
+## 2026-12-28 · Claude · Naves del Ferri 458 y del 488
+
+- **Lámina a metros:** poner una cuadrícula métrica sobre cada vista permite leer las curvas directo. Comparar la silueta del modelo con la lámina muestra lo que sobra y lo que falta en cada vuelta.
+- **Las vistas no coinciden entre sí:** el frente y la trasera están dibujados más altos que el perfil. Manda la planta para el contorno y el perfil para las alturas.
+- **Ala y cuerpo en una sola superficie:** unir las alturas con un máximo suavizado da la transición sin costuras. Los ductos se suman como una curva, porque con ese máximo dejaban escalones.
+- **Reflejos de la cabina:** suavizar a lo largo la altura tomada de la cubierta quita las ondulaciones del cristal.
+
+## 2026-12-28 · Codex · Referencias de vuelo
+
+Las láminas de ImageGen son estudios visuales. Alinear por largo y envergadura antes de bloquear volumen en Blender. En el U9, la primera lámina repetía las toberas en varias vistas. La corregida usa tomas oscuras delante y las cuatro salidas violetas detrás. Las imágenes publicadas son conceptos originales de Sprint generados con ImageGen.
+
+## 2026-12-27 · Claude Code · Transformación en tiempo real
+
+- **Misma fórmula en Blender y en el juego:** el barrido se calcula en metros del vehículo, así que el auto se retira donde la nave se descubre y no quedan huecos. Código en `web/js/hologram.js`.
+- **Dos mallas, no una deformación:** cada forma tiene sus materiales y una máscara opuesta. Fuera de la transición solo se dibuja una.
+- **El letrero va después.** «Modo avión» tapaba la transformación; ahora aparece 1.1 s más tarde.
+- **Rivales frente a la cámara:** en vuelo van pegados y tapaban la vista. Se desvanecen con una trama entre 8.5 y 4.5 m.
+- **Fluidez:** con la GPU libre, 3.5 a 4.0 ms por cuadro en vuelo y 6 a 7 ms en asfalto, a 1280 × 720. Con Blender renderizando al mismo tiempo la medida no sirve: baja a la mitad.
+- **Servidor de pruebas:** `python3 -m http.server` perdió archivos con dos navegadores a la vez. Para pruebas en paralelo conviene otro servidor.
+
+## 2026-12-27 · Codex · Holograma del Ferri SF90 XX
+
+Al superponerse las superficies transparentes, las ruedas y la cabina acumulaban demasiado brillo. Reducir la emisión base y concentrar la luz en los puntos y el contorno mejoró la lectura de la transición.
+
+## 2026-12-27 · Codex · Tomas en vuelo del Ferri SF90 XX
+
+- El compositor de Blender permite iluminar el modelo con un HDRI y usar un fondo alpino independiente por cámara. Revisar primero las tres poses en pequeño reveló recortes de las puntas en perfil y trasera.
+- En macOS, el compositor de esta versión de Blender requiere acceso al dispositivo Metal aunque Cycles renderice en CPU.
+
+## 2026-12-27 · Codex · Modelado de la nave del Ferri SF90 XX
+
+- Unir el ala y los volúmenes de las dos toberas en una superficie por secciones evitó que la nave se leyera como un casco con motores pegados. Se mantuvieron las puntas, la cola y los labios de las tomas como piezas editables.
+- La banda de carbono sigue una fracción suave de la cuerda alar. Umbrales independientes por fila dejaban un borde escalonado visible en el primer render.
+- La revisión en una segunda sesión de Blender confirmó el casco cerrado, materiales, cámara principal y cinco vistas adicionales.
+
+## 2026-12-26 · Codex · Transición nanotecnológica del Ferri SF90 XX
+
+- Las poses generadas con el auto y la nave como extremos funcionan como objetivos de silueta. Las referencias intermedias requieren fijar la cámara y el origen del piloto en el bloqueo 3D para obtener continuidad.
+- En la prueba, concentrar las partículas en los límites activos de cada superficie conserva la lectura de ambas formas. Las máscaras por zona y un flujo de partículas permitirían reutilizar las dos mallas con topologías distintas.
+
+## 2026-12-26 · Codex · Lámina de la forma aérea del Ferri SF90 XX
+
+- En el estudio con ImageGen, conservar el morro del auto hizo que la forma aérea se leyera como un auto con alas. El concepto elegido reconfigura el morro, la cabina y la cola, con el gris y las tomas naranjas como continuidad visual.
+- En la lámina de cuatro vistas, frente y trasera tienen una escala distinta a la planta. Para el bloqueo 3D, tomar la envergadura de la planta como referencia y reescalar las dos vistas a ese ancho.
+
 ## 2026-12-26 · Claude Code · Control en el juego web
 
 - **Varios controles a la vez:** macOS puede agregar uno virtual y ocupar el primer lugar de la lista. Se usa el último que se movió y, si ninguno lo ha hecho, el que tenga `mapping: 'standard'`.

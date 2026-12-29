@@ -14,7 +14,7 @@
 
 [![Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/renders/hero.webp)](ferrari/sf90-xx-stradale-2023/README.md)
 
-[Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/README.md), basado en el Ferrari SF90 XX Stradale de 2023 · Exterior editable.
+[Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/README.md), basado en el Ferrari SF90 XX Stradale de 2023 · Exterior editable · [Forma aérea de prueba](ferrari/sf90-xx-stradale-2023/concepts/flight/README.md).
 
 [![Claren 720S](mclaren/720s-2017/renders/hero.webp)](mclaren/720s-2017/README.md)
 
@@ -43,6 +43,20 @@
 [![Arger Redeye](dodge/charger-srt-hellcat-redeye-2023/renders/hero.webp)](dodge/charger-srt-hellcat-redeye-2023/README.md)
 
 [Arger Redeye](dodge/charger-srt-hellcat-redeye-2023/README.md), basado en el Dodge Charger SRT Hellcat Redeye Widebody Jailbreak de 2023 · Exterior editable · [Jugable en la web](https://sprint.jasubip.com).
+
+## Formas aéreas
+
+- [Ferri 458 Italia](ferrari/458-italia-2010/concepts/flight/README.md)
+- [Ferri 488 GTB](ferrari/488-gtb-2015/concepts/flight/README.md)
+- [Ferri SF90 XX](ferrari/sf90-xx-stradale-2023/concepts/flight/README.md)
+- [MUST DH 2026](ford/mustang-dark-horse-sc-2026/concepts/flight/README.md)
+- [Maro ZL1 1LE](chevrolet/camaro-zl1-1le-2018/concepts/flight/README.md)
+- [Chaleger Demon 170](dodge/challenger-srt-demon-170-2023/concepts/flight/README.md)
+- [Arger Redeye](dodge/charger-srt-hellcat-redeye-2023/concepts/flight/README.md)
+- [Claren 720S](mclaren/720s-2017/concepts/flight/README.md)
+- [Claren 750S](mclaren/750s-2023/concepts/flight/README.md)
+- [VYD Seal](byd/seal-2022/concepts/flight/README.md)
+- [VYD Yangwang U9](byd/yangwang-u9-2024/concepts/flight/README.md)
 
 ## Cómo añadir un auto
 
