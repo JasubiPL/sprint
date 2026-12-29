@@ -2,7 +2,8 @@
 import {RAMP} from './airway.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x, wrap=a=>((a+Math.PI)%6.283185307+6.283185307)%6.283185307-Math.PI;
 // Velocidades en m/s. lat: aceleración lateral máxima. half: ancho libre de la pista aérea; wall: límite.
-export const AIR={top:90,min:42,thrust:27,brake:22,lat:72,yaw:1.3,bank:1.15,pitch:.46,half:34,wall:48,boost:16};
+// Fuera de half la nave cae hacia slow: drag es la fuerza por cada m/s de más, hasta hard m/s², completa a edge metros de la orilla.
+export const AIR={top:90,min:42,thrust:27,brake:22,lat:72,yaw:1.3,bank:1.15,pitch:.46,half:34,wall:48,boost:16,slow:50,drag:3,hard:34,edge:4};
 export const MORPH=.88;                              // duración aprobada de la transición
 export const yawMax=v=>Math.min(AIR.yaw,AIR.lat/Math.max(v,1));
 export const PLAIN={air:false,form:0,z:0,vz:0,gam:0,bank:0,boostT:0,gate:0,gates:0,out:false};
@@ -44,7 +45,7 @@ export function fly(c,dt,inp){
   const g=v*Math.cos(c.gam);c.x+=g*Math.cos(c.h)*dt;c.y+=g*Math.sin(c.h)*dt;
   // Orilla de la pista aérea: empuja hacia adentro y frena.
   const over=Math.abs(pr.d)-AIR.half;c.out=over>0;
-  if(over>0){const m=Math.sign(pr.d)*(over*1.8*dt+Math.max(0,Math.abs(pr.d)-AIR.wall));c.x-=pr.ty*m;c.y+=pr.tx*m;v-=over*.5*dt}
+  if(over>0){const m=Math.sign(pr.d)*(over*1.8*dt+Math.max(0,Math.abs(pr.d)-AIR.wall));c.x-=pr.ty*m;c.y+=pr.tx*m;v-=Math.min(AIR.hard,Math.max(0,v-AIR.slow)*AIR.drag)*Math.min(1,over/AIR.edge)*dt}
   c.vx=v;c.vy=0;c.ax+=(a-c.ax)*Math.min(1,dt*8);c.ay=0;c.delta=0;c.pitch*=1-Math.min(1,dt*8);c.roll*=1-Math.min(1,dt*8);c.wheel+=v/c.R*dt*.2;
   c.scrape=0;c.slipF=c.slipR=c.spin=c.lock=c.limiter=0;c.gear=c.spec.gears.length;
   c.rpm+=(c.spec.redline*(.5+.32*thr+.13*(c.boostT>0))-c.rpm)*Math.min(1,dt*4);c.boost+=(thr-c.boost)*Math.min(1,dt*3);

@@ -3,10 +3,10 @@
 > Sprint es un juego gratuito de carreras en 3D donde los autos se transforman en avión al cruzar un portal. Tiene 11 autos y 6 pistas; en cuatro de ellas parte de la vuelta se corre volando. Es una app para Android que se instala con un archivo APK. La hizo JasubiP.
 
 - Precio: gratis, sin anuncios ni compras
-- App para Android: versión 1.0.0, 2026-12-28, 134 MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
-- SHA-256 del APK: 2aabc30bbc20965bfafafaf0e42e90a3693bd7ee85647b89c7974b256f1e57ac
+- App para Android: versión 1.0.1, 2026-12-29, 135 MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
+- SHA-256 del APK: 34b9763ec81c6b95390ed6aff7f60b53fae158852cb8325907f60bac4397c868
 - Plataforma: solo Android. La versión para navegador se retiró
-- Internet: solo para descargar el APK
+- Internet: solo para descargar el APK y avisar de versiones nuevas
 - Autor: JasubiP (Jasubi Piñeyro)
 - Idioma: español
 
@@ -20,10 +20,10 @@
 
 - Circuito: 989 m, 8 curvas, 4 vueltas, sin vuelos. Corta y plana, con las gradas llenas al atardecer. La mejor para aprender a frenar.
 - Sierra Alta: 1,977 m, 12 curvas, 4 vueltas, sin vuelos. Carretera de montaña con curvas ciegas, bosque y barrancos.
-- Piloto de avión: 3,005 m, 11 curvas, 3 vueltas, 1 vuelo. El primer vuelo: dos tercios de la vuelta van sobre un lago.
-- Ciudad Neón: 5,055 m, 10 curvas, 2 vueltas, 2 vuelos. De noche y con lluvia. Los vuelos pasan entre rascacielos.
-- Glaciar Boreal: 5,315 m, 15 curvas, 2 vueltas, 2 vuelos. Asfalto con escarcha que resbala y arcos de hielo bajo la aurora.
-- Cañón Rojo: 6,012 m, 16 curvas, 2 vueltas, 3 vuelos. La más larga. Arcos de roca, dunas y ruinas, con tres vuelos por vuelta.
+- Piloto de avión: 3,005 m, 11 curvas, 4 vueltas, 1 vuelo. El primer vuelo: dos tercios de la vuelta van sobre un lago.
+- Ciudad Neón: 5,055 m, 10 curvas, 4 vueltas, 2 vuelos. De noche y con lluvia. Los vuelos pasan entre rascacielos.
+- Glaciar Boreal: 5,315 m, 15 curvas, 4 vueltas, 2 vuelos. Asfalto con escarcha que resbala y arcos de hielo bajo la aurora.
+- Cañón Rojo: 6,012 m, 16 curvas, 4 vueltas, 3 vuelos. La más larga. Arcos de roca, dunas y ruinas, con tres vuelos por vuelta.
 
 ## Autos
 
@@ -41,7 +41,7 @@
 
 ## Instalar en Android
 
-1. Descarga el archivo. Abre esta página en tu celular y toca Descargar el APK. Pesa 134 MB. El navegador avisa que puede ser dañino: lo hace con todo APK que no viene de Play Store.
+1. Descarga el archivo. Abre esta página en tu celular y toca Descargar el APK. Pesa 135 MB. El navegador avisa que puede ser dañino: lo hace con todo APK que no viene de Play Store.
 2. Ábrelo. Toca el aviso de descarga terminada o busca sprint.apk en tu carpeta de descargas.
 3. Da permiso. La primera vez, Android pide permitir que tu navegador instale apps. Actívalo y regresa. Después puedes quitarlo.
 4. Instala y corre. Toca Instalar. Si Play Protect ofrece analizar la app, acepta. Al terminar, abre Sprint.
@@ -54,7 +54,7 @@ Sí. No tiene anuncios ni compras y no pide cuenta.
 
 ### ¿En qué celulares funciona?
 
-En celulares y tabletas con Android 9 o superior y procesador ARM de 64 bits, que son casi todos los actuales. La descarga pesa 134 MB.
+En celulares y tabletas con Android 9 o superior y procesador ARM de 64 bits, que son casi todos los actuales. La descarga pesa 135 MB.
 
 ### ¿Está en Google Play?
 
@@ -70,7 +70,7 @@ Ya no. La versión web se retiró y ahora Sprint se juega solo en la app para An
 
 ### ¿Necesita internet?
 
-Solo para descargar el APK. Las carreras funcionan sin conexión.
+Solo para descargar el APK y para avisarte cuando hay una versión nueva. Las carreras funcionan sin conexión.
 
 ### ¿Cómo se vuela?
 
@@ -82,7 +82,7 @@ Por ahora no. Se corre contra rivales de la computadora, en tres niveles de difi
 
 ### ¿Cómo actualizo la app?
 
-Descarga el APK nuevo desde esta página e instálalo encima. No hace falta borrar la versión anterior.
+Desde la versión 1.0.1, el juego te avisa al abrirlo cuando hay una nueva. Descarga el APK desde el aviso o desde esta página e instálalo encima. No hace falta borrar la versión anterior.
 
 ### ¿Es de código abierto?
 

@@ -62,6 +62,8 @@ public sealed class ShotRunner : MonoBehaviour
             if (a[0] == "menu") { yield return Frames(20); Save(name); continue; }
             if (a[0] == "race") { g.Ui.OpenTrackSheet(); yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
             if (a[0] == "settings") { g.Ui.SetTab(a.Length > 1 ? a[1] : "ctl"); yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
+            // Aviso de versión nueva: update:9.9.9 lo muestra sin internet, y update:web pregunta al sitio.
+            if (a[0] == "update") { if (a[1] == "web") { yield return Updates.Check(); Debug.Log($"SHOT sitio nueva={Updates.Latest ?? "ninguna"}"); } else Updates.Read($"{{\"version\":\"{a[1]}\"}}"); Updates.Told = false; yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
             if (a[0] == "car") { g.Set.car = a[1]; g.Set.color = a.Length > 2 ? "#" + a[2] : ""; g.Ui.Refresh(); continue; }
             if (a[0] == "set") { g.Set.dir = a[1]; if (a.Length > 2) g.Set.throttle = a[2]; continue; }
             if (a[0] == "sound") { yield return Listen(a.Length < 2); continue; }

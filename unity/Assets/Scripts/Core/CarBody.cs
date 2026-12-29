@@ -14,6 +14,8 @@ namespace Sprint.Core
         public const double Radius = .343;
         // Ayuda de giro: agarre extra, freno que cede al doblar y derrape.
         const double TurnGrip = .16, TurnBrake = .42, TurnYaw = 2.3, TurnAngle = .8, TurnFollow = 1.55;
+        // Costo de tocar el muro: parte de la velocidad por cada m/s del golpe, con tope, y frenado del roce en m/s² que dura CrashHold s tras cada toque.
+        const double CrashHit = .002, CrashMax = .2, CrashRub = 12, CrashHold = .06;
 
         public readonly CarSpec Spec; public readonly Track Track;
         public readonly double A, B, Iz, Final;
@@ -21,7 +23,7 @@ namespace Sprint.Core
         public double GripScale = 1, PowerScale = 1;
 
         // Estado
-        public double X, Y, H, Vx, Vy, R, Delta, Ax, Ay, Rpm, ShiftT, Thr, Brk, PitchA, Roll, Vp, Vr, Wheel, SlipF, SlipR, Spin, Lock, Impact, Scrape, HitX, HitY, WingPos, Draft, Boost, Limiter, Drift;
+        public double X, Y, H, Vx, Vy, R, Delta, Ax, Ay, Rpm, ShiftT, Thr, Brk, PitchA, Roll, Vp, Vr, Wheel, SlipF, SlipR, Spin, Lock, Impact, Scrape, HitX, HitY, WingPos, Draft, Boost, Limiter, Drift, Rub;
         public int Gear = 1, Surface; public bool Rev;
         // Vuelo
         public bool Air, Out; public double Form, Z, Vz, Gam, Bank, BoostT; public int Gate, Gates;
@@ -49,7 +51,7 @@ namespace Sprint.Core
         public void Reset(double s, double d)
         {
             var p = Track.At(s); (X, Y) = Track.Point(s, d);
-            H = Math.Atan2(p.Ty, p.Tx); Vx = Vy = R = Delta = Ax = Ay = ShiftT = Thr = Brk = PitchA = Roll = Vp = Vr = Wheel = SlipF = SlipR = Spin = Lock = Impact = Scrape = HitX = HitY = WingPos = Draft = Boost = Limiter = Drift = 0;
+            H = Math.Atan2(p.Ty, p.Tx); Vx = Vy = R = Delta = Ax = Ay = ShiftT = Thr = Brk = PitchA = Roll = Vp = Vr = Wheel = SlipF = SlipR = Spin = Lock = Impact = Scrape = HitX = HitY = WingPos = Draft = Boost = Limiter = Drift = Rub = 0;
             Gear = 1; Rpm = Spec.idle; Rev = false; Plain(); Pr = Track.Project(X, Y); Surface = 0; HasPrev = false;
         }
         public double Speed => Num.Hypot(Vx, Vy);
@@ -188,7 +190,10 @@ namespace Sprint.Core
         void Walls(double dt)
         {
             Scrape = Math.Max(0, Scrape - dt * 6);
+            // El roce frena menos al ir despacio, para poder despegarse del muro.
+            if (Rub > 0) { Rub -= dt; double v = Speed; if (v > 8) Slow(1 - CrashRub * Math.Min(1, (v - 8) / 12) * dt / v); }
             if (Math.Abs(Pr.D) < Track.Wall - 2.9) return;
+            double worst = 0;
             // Las cuatro esquinas se calculan antes de mover el auto, como en la web.
             Span<double> cs = stackalloc double[8];
             for (int i = 0; i < 4; i++) { CornerAt(i, out double a, out double b); cs[i * 2] = a; cs[i * 2 + 1] = b; }
@@ -196,24 +201,26 @@ namespace Sprint.Core
             {
                 double ox = cs[i * 2], oy = cs[i * 2 + 1]; var p = Track.Project(X + ox, Y + oy, Pr.I); double pen = Math.Abs(p.D) - (Track.Wall - .03); if (pen <= 0) continue;
                 double sd = Num.Sign(p.D), nx = -p.Ty * sd, ny = p.Tx * sd; X += nx * pen; Y += ny * pen;
-                Push(ox, oy, nx, ny, .18, .10, null, 0, 0);
+                worst = Math.Max(worst, Push(ox, oy, nx, ny, .18, .10, null, 0, 0)); Rub = CrashHold;
             }
+            if (worst > 0) Slow(1 - Math.Min(CrashMax, worst * CrashHit));
         }
+        void Slow(double k) { Vx *= k; Vy *= k; }
 
         public (double, double) WorldVel() { double c = Math.Cos(H), s = Math.Sin(H); return (Vx * c - Vy * s, Vx * s + Vy * c); }
         void SetWorldVel(double x, double y) { double c = Math.Cos(H), s = Math.Sin(H); Vx = x * c + y * s; Vy = -x * s + y * c; }
 
-        /// <summary>Impulso de contacto en el punto (ox, oy) con normal n. Sin otro auto, choca contra algo fijo.</summary>
-        void Push(double ox, double oy, double nx, double ny, double rest, double fr, CarBody o, double ox2, double oy2)
+        /// <summary>Impulso de contacto en el punto (ox, oy) con normal n. Sin otro auto, choca contra algo fijo. Regresa la velocidad del golpe.</summary>
+        double Push(double ox, double oy, double nx, double ny, double rest, double fr, CarBody o, double ox2, double oy2)
         {
             var (ux, uy) = WorldVel(); double wx = 0, wy = 0; if (o != null) (wx, wy) = o.WorldVel();
-            double px = ux - R * oy - (o != null ? wx - o.R * oy2 : 0), py = uy + R * ox - (o != null ? wy + o.R * ox2 : 0), vn = px * nx + py * ny; if (vn >= 0) return;
+            double px = ux - R * oy - (o != null ? wx - o.R * oy2 : 0), py = uy + R * ox - (o != null ? wy + o.R * ox2 : 0), vn = px * nx + py * ny; if (vn >= 0) return 0;
             double im = 1 / Spec.mass, ii = .55 / Iz, om = o != null ? 1 / o.Spec.mass : 0, oi = o != null ? .55 / o.Iz : 0, rn = ox * ny - oy * nx, rn2 = ox2 * ny - oy2 * nx;
             double j = -(1 + rest) * vn / (im + ii * rn * rn + om + oi * rn2 * rn2), tx = -ny, ty = nx, vt = px * tx + py * ty, jt = Num.Clamp(-vt / (im + om), -fr * j, fr * j);
             double ix = nx * j + tx * jt, iy = ny * j + ty * jt;
             SetWorldVel(ux + ix * im, uy + iy * im); R += (ox * iy - oy * ix) * ii;
             if (o != null) { o.SetWorldVel(wx - ix * om, wy - iy * om); o.R -= (ox2 * iy - oy2 * ix) * oi; o.Impact = Math.Max(o.Impact, -vn); }
-            Impact = Math.Max(Impact, -vn); Scrape = Math.Min(1, Math.Abs(vt) / 25 + .2); HitX = X + ox; HitY = Y + oy;
+            Impact = Math.Max(Impact, -vn); Scrape = Math.Min(1, Math.Abs(vt) / 25 + .2); HitX = X + ox; HitY = Y + oy; return -vn;
         }
 
         /// <summary>Choque entre dos autos: rectángulos orientados con el eje de menor penetración.</summary>

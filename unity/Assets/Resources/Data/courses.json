@@ -27,7 +27,7 @@
   {
    "id": "piloto",
    "name": "Piloto de avión",
-   "laps": 3,
+   "laps": 4,
    "flight": true,
    "theme": "lago",
    "grip": 1,
@@ -178,7 +178,7 @@
   {
    "id": "neon",
    "name": "Ciudad Neón",
-   "laps": 2,
+   "laps": 4,
    "flight": true,
    "theme": "neon",
    "grip": 0.97,
@@ -386,7 +386,7 @@
   {
    "id": "glaciar",
    "name": "Glaciar Boreal",
-   "laps": 2,
+   "laps": 4,
    "flight": true,
    "theme": "glaciar",
    "grip": 0.86,
@@ -627,7 +627,7 @@
   {
    "id": "desierto",
    "name": "Cañón Rojo",
-   "laps": 2,
+   "laps": 4,
    "flight": true,
    "theme": "desierto",
    "grip": 0.95,

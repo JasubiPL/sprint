@@ -27,4 +27,18 @@ public sealed class GoldenTests
             Assert.That(worst, Is.LessThan(.01), id + ": posición"); Assert.That(r.Player.FinishTime, Is.EqualTo(g.finish).Within(.01), id + ": meta"); Assert.That(r.Player.Place, Is.EqualTo(g.place), id + ": lugar");
         }
     }
+
+    [Serializable] public class Slip { public string course, car; public double steer; public bool air; public Car[] samples; }
+    [Serializable] public class Slips { public Slip[] items; }
+
+    [Test]
+    public void LosErroresCuestanLoMismoQueEnLaWeb()
+    {
+        var cars = JsonUtility.FromJson<CarList>(Read("Resources/Data/cars.json")).items; var courses = JsonUtility.FromJson<CourseList>(Read("Resources/Data/courses.json")).items; var slips = JsonUtility.FromJson<Slips>(Read("Tests/Data/slips.json")).items; Assert.That(slips.Length, Is.GreaterThanOrEqualTo(5));
+        foreach (var g in slips)
+        {
+            var t = new Track(courses.First(q => q.id == g.course)); var r = new Race(t, cars, g.car, 0, "normal", 4, true, null, new Rng(1)); var c = r.Player; if (g.air) { var a = t.Air.Legs[0]; Flight.PlaceInAir(c, a.S0 + a.Len * .3); } else { c.Reset(20, 0); c.Vx = 45; }
+            var inp = new CarInput { Thr = 1, Steer = g.steer }; for (int i = 1; i <= g.samples.Length * 30; i++) { c.Step(1 / 120.0, inp); if (i % 30 != 0) continue; var s = g.samples[i / 30 - 1]; string at = $"{g.course} {g.car} {i / 120.0:0.00} s"; Assert.That(c.Vx, Is.EqualTo(s.vx).Within(.01), at + ": velocidad"); Assert.That(Math.Sqrt((c.X - s.x) * (c.X - s.x) + (c.Y - s.y) * (c.Y - s.y) + (c.Z - s.z) * (c.Z - s.z)), Is.LessThan(.01), at + ": posición"); }
+        }
+    }
 }

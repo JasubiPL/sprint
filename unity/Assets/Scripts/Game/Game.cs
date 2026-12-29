@@ -22,7 +22,7 @@ namespace Sprint
         {
             I = this; Set = Config.Load(); Catalog.Load(); if (Array.Find(Catalog.Cars, c => c.id == Set.car) == null) Set.car = "c750"; if (Array.Find(Catalog.Courses, c => c.id == Set.track) == null) Set.track = Catalog.Courses[0].id;
             Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep; cam.enabled = false; rig = new Rig(cam); Audio = new Sound { Volume = Set.sound ? 1 : 0 }; Controls.Vibrate = Set.vibrate; Quality();
-            var ui = new Ui(document); hud = new Hud(ui, this); menu = new Menu(ui, this); ctl = new Controls(hud, Set); menu.Open();
+            var ui = new Ui(document); hud = new Hud(ui, this); menu = new Menu(ui, this); ctl = new Controls(hud, Set); menu.Open(); if (!Application.isEditor) StartCoroutine(Updates.Check());
         }
         public void Quality()
         {

@@ -23,7 +23,7 @@ namespace Sprint
             foreach (var c in Catalog.Cars) { string id = c.id; var k = Ui.Btn(cars.contentContainer, Ui.Glass, () => Pick(id), ""); k.name = id; k.style.marginRight = 6; k.style.flexShrink = 0; k.style.overflow = Overflow.Hidden; Ui.Abs(Ui.Text(k, c.name, 14.5f, "Bold"), 8, 4); var im = Ui.Abs(Box(k), 5, null, 5, 4); im.style.height = Length.Percent(58); Ui.Image(im, Resources.Load<Texture2D>($"Garage/{id}-side")); }
             race = Ui.Btn(body, Ui.None, TrackSheet); Ui.Fill(Ui.Skew(race, Ui.C(18, 19, 24, .88f))); race.style.flexDirection = FlexDirection.Row; race.style.alignItems = Align.Center; Ui.Pad(race, 4, 20); trackMap = new Svg("", new Rect(0, 0, 100, 74), 7) { Tint = Ui.Yel, Closed = true }; Ui.Margin(Ui.Size(trackMap, 42, 32), 0, 10); race.Add(trackMap); var tx = Box(race); tx.style.flexGrow = 1; trackName = Ui.Text(tx, "", 17, "Bold"); trackSub = Ui.Text(tx, "", 14.5f, "Medium", Ui.Dim); Ui.Ico(race, "next");
             go = Ui.Btn(body, Ui.None, g.Run, "go"); Ui.Fill(Ui.Skew(go, Ui.Red)); go.style.alignItems = Align.Center; go.style.justifyContent = Justify.Center; goText = Ui.Big(go, "Correr", 46); root.RegisterCallback<GeometryChangedEvent>(_ => Layout());
-            sheet = Ui.Fill(Box(u.Root)); On(sheet, false); load = Ui.Fill(Box(u.Root, Color.black)); load.pickingMode = PickingMode.Position; load.style.alignItems = Align.Center; load.style.justifyContent = Justify.Center; var logo = Box(load); Ui.Image(logo, Resources.Load<Texture2D>("Ui/jasubip")); logo.style.height = Length.Percent(42); logo.style.width = Length.Percent(40); Ui.Margin(Ui.Text(load, "jasubip.com", 28, "ExtraBold"), 14); var bb = Box(load, Ui.C(246, 243, 236, .16f)); Ui.Margin(Ui.Size(bb, 260, 5), 14, 0, 8); bb.style.overflow = Overflow.Hidden; bar = Ui.Abs(Box(bb, Ui.Yel), 0, 0, null, 0, 80); msg = Ui.Text(load, "", 17, "SemiBold", Ui.Dim); loading = true; intro = 2.2f; On(bb, false); barBox = bb; logoBox = logo;
+            sheet = Ui.Fill(Box(u.Root)); On(sheet, false); load = Ui.Fill(Box(u.Root, Color.black)); load.pickingMode = PickingMode.Position; load.style.alignItems = Align.Center; load.style.justifyContent = Justify.Center; var logo = Box(load); Ui.Image(logo, Resources.Load<Texture2D>("Ui/jasubip")); logo.style.height = Length.Percent(42); logo.style.width = Length.Percent(40); Ui.Margin(Ui.Text(load, "JasubiP", 28, "ExtraBold"), 14); var bb = Box(load, Ui.C(246, 243, 236, .16f)); Ui.Margin(Ui.Size(bb, 260, 5), 14, 0, 8); bb.style.overflow = Overflow.Hidden; bar = Ui.Abs(Box(bb, Ui.Yel), 0, 0, null, 0, 80); msg = Ui.Text(load, "", 17, "SemiBold", Ui.Dim); loading = true; intro = 2.2f; On(bb, false); barBox = bb; logoBox = logo;
         }
         readonly VisualElement body, info, barBox, logoBox; readonly Button race, go; readonly Label goText; float intro;
         void Layout()
@@ -52,11 +52,12 @@ namespace Sprint
         public void Open() { On(root, true); CloseSheet(); Refresh(); Center(); }
         public void Close() { On(root, false); CloseSheet(); }
         public void CloseSheet() { open = ""; next = null; On(sheet, false); sheet.Clear(); }
-        public void Back() { if (open is "race" or "settings") CloseSheet(); else if (open == "" && !game.InRace && !loading) Application.Quit(); }
+        public void Back() { if (open is "race" or "settings" or "update") CloseSheet(); else if (open == "" && !game.InRace && !loading) Application.Quit(); }
         public void Loader(bool on, string text = "") { loading = on; intro = 0; On(load, on); On(barBox, on); msg.text = text; }
         public void Update(float dt)
         {
             if (intro > 0 && (intro -= dt) <= 0) { loading = false; On(load, false); } if (loading) { loadT += dt; bar.style.left = Mathf.PingPong(loadT * 260, 180); }
+            if (!loading && !game.InRace && open == "" && Updates.Latest != null && !Updates.Told) UpdateSheet();
             if (!game.InRace) bay.Update(dt); if (next != null) { int a = Mathf.CeilToInt(left); left -= dt; int b = Mathf.CeilToInt(left); if (left <= 0) { var f = next; next = null; f(); } else if (a != b) nextText.text = $"{nextName} en {b} s".ToUpperInvariant(); }
         }
 
@@ -96,7 +97,13 @@ namespace Sprint
         }
         void About(VisualElement c)
         {
-            var r = Ui.Row(c); r.style.alignItems = Align.Center; Ui.Pad(r, 6, 0); var im = Ui.Size(Box(r), 130, 152); Ui.Image(im, Resources.Load<Texture2D>("Ui/jasubip")); var x = Box(r); x.style.flexShrink = 1; Ui.Margin(x, 0, 0, 0, 22); var t = Ui.Text(x, "Sprint es un juego de carreras en 3D con autos que se transforman en avión. Hecho por JasubiP.", 18); t.style.whiteSpace = WhiteSpace.Normal; var go = Ui.Row(x); Ui.Margin(go, 12, 0, 12); Ui.Margin(Ui.Bt(go, "jasubip.com", "", () => Application.OpenURL("https://www.jasubip.com"), Ui.Red, 20), 0, 8); Ui.Bt(go, "Código en GitHub", "", () => Application.OpenURL("https://github.com/JasubiPL/sprint")); var s = Ui.Text(x, "© 2026 JasubiPL. Proyecto independiente, sin relación con los fabricantes de los autos. Fuente Saira Condensed, licencia OFL.", 14, "Medium", Ui.Dim); s.style.whiteSpace = WhiteSpace.Normal;
+            var r = Ui.Row(c); r.style.alignItems = Align.Center; Ui.Pad(r, 6, 0); var im = Ui.Size(Box(r), 130, 152); Ui.Image(im, Resources.Load<Texture2D>("Ui/jasubip")); var x = Box(r); x.style.flexShrink = 1; Ui.Margin(x, 0, 0, 0, 22); var t = Ui.Text(x, "Sprint es un juego de carreras en 3D con autos que se transforman en avión. Hecho por JasubiP.", 18); t.style.whiteSpace = WhiteSpace.Normal; Ui.Margin(Ui.Text(x, "Versión " + Application.version, 18, "Bold", Ui.Yel), 8); if (Updates.Latest != null) { var nv = Ui.Row(x); Ui.Margin(nv, 8); Ui.Bt(nv, "Descargar la " + Updates.Latest, "", Updates.Download, Ui.Red, 20); } var go = Ui.Row(x); Ui.Margin(go, 12, 0, 12); Ui.Margin(Ui.Bt(go, "jasubip.com", "", () => Application.OpenURL("https://www.jasubip.com"), Updates.Latest == null ? Ui.Red : null, 20), 0, 8); Ui.Bt(go, "Código en GitHub", "", () => Application.OpenURL("https://github.com/JasubiPL/sprint")); var s = Ui.Text(x, "© 2026 JasubiPL. Proyecto independiente, sin relación con los fabricantes de los autos. Fuente Saira Condensed, licencia OFL.", 14, "Medium", Ui.Dim); s.style.whiteSpace = WhiteSpace.Normal;
+        }
+        void UpdateSheet()
+        {
+            Updates.Told = true; Panel("update", "Hay una versión nueva", out var c); var t = Ui.Text(c, $"Ya puedes descargar Sprint {Updates.Latest}. Tienes la {Application.version}.", 20, "SemiBold"); t.style.whiteSpace = WhiteSpace.Normal;
+            var s = Ui.Margin(Ui.Text(c, "Se descarga con tu navegador. Al terminar, abre el archivo e instálalo encima: tus récords y ajustes se quedan.", 17, "Medium", Ui.Dim), 8, 0, 18); s.style.whiteSpace = WhiteSpace.Normal;
+            var go = Ui.Row(c); Ui.Margin(Ui.Bt(go, "Descargar", "", () => { CloseSheet(); Updates.Download(); }, Ui.Red, 22), 0, 8); Ui.Bt(go, "Ahora no", "", CloseSheet, null, 22);
         }
         VisualElement Aside(string title) { float sc = ui.Scale; var S = View.Safe; var a = Ui.Abs(Box(sheet, Ui.C(18, 19, 24, .94f)), 0, 0, null, 0); a.pickingMode = PickingMode.Position; a.style.width = Mathf.Clamp(View.Width / sc * .31f, 236, 320) + S.x / sc; a.style.paddingLeft = S.x / sc + 14; a.style.paddingRight = 14; a.style.paddingTop = 14; Ui.Margin(Ui.Big(a, title, 42), 0, 0, 6, 8); return a; }
         public void PauseSheet(bool ctl = false)

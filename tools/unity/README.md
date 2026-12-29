@@ -26,7 +26,7 @@ tools/unity/build.sh apk           # _out/unity/sprint.apk firmado
 SPRINT_SHOTS="menu;race;circuito:14;neon:20:2;piloto:0:0:20" tools/unity/build.sh shots
 ```
 
-Cada paso es `pista:segundos:cámara`. Un cuarto número espera al primer vuelo y avanza esos cuadros. `piloto:hands` suelta los controles al despegar y anota la velocidad. Las imágenes quedan en `_out/unity/shots`.
+Cada paso es `pista:segundos:cámara`. Un cuarto número espera al primer vuelo y avanza esos cuadros. `piloto:hands` suelta los controles al despegar y anota la velocidad. `update:9.9.9` muestra el aviso de versión nueva y `update:web` pregunta al sitio. Las imágenes quedan en `_out/unity/shots`.
 
 `sound` graba 16 s de lo que suena en el taller y al salir a la pista; `sound:0` lo hace sin música. `cine:pista` congela el auto al cruzar el portal y lo captura como auto, mezcla y nave.
 
@@ -46,6 +46,12 @@ Cada paso es `pista:segundos:cámara`. Un cuarto número espera al primer vuelo 
 | `Shaders/World.shader` | Un material por clase de objeto, con las fórmulas de la web |
 
 Los ejes de Unity son `x`, altura y `y` de la pista. Los autos miran a `+Z`.
+
+## Aviso de versión nueva
+
+Al abrir, la app lee `https://sprint.jasubip.com/version.json`. Si ahí hay una versión mayor que la suya, muestra un aviso con botón para descargarla, una vez por apertura; el botón también queda en Ajustes, Acerca de, junto a la versión instalada. Sin internet no pasa nada. La versión 1.0.0 no trae este aviso.
+
+Para publicar una versión, sube `bundleVersion` y `bundleVersionCode` en `Assets/Editor/Build.cs`, repite `setup` y `apk`, y sigue los pasos de la [portada](../../web/README.md#portada).
 
 ## Diferencias con la web
 

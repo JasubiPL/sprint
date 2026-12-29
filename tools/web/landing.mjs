@@ -1,4 +1,4 @@
-// Genera la portada del sitio (web/index.html), robots.txt, sitemap.xml y llms.txt. uso: node tools/web/landing.mjs
+// Genera la portada del sitio (web/index.html), robots.txt, sitemap.xml, llms.txt y version.json, que la app consulta para avisar de versiones nuevas. uso: node tools/web/landing.mjs
 // Los datos salen del juego y del APK: así la página, los datos estructurados y llms.txt nunca se contradicen.
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -7,7 +7,8 @@ import {Track,selectCourse} from '../../web/js/track.js';
 
 const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root)),out=(p,s)=>writeFileSync(new URL('web/'+p,root),s);
 const SITE='https://sprint.jasubip.com/',REPO='https://github.com/JasubiPL/sprint',AUTHOR='https://www.jasubip.com/';
-const VERSION='1.0.0',DATE='2026-12-28',apk=read('_out/unity/sprint.apk'),MB=Math.round(apk.length/1e6),SHA=createHash('sha256').update(apk).digest('hex');
+const VERSION=/bundleVersion: (\S+)/.exec(read('unity/ProjectSettings/ProjectSettings.asset'))[1],DATE='2026-12-29',apk=read('_out/unity/sprint.apk'),MB=Math.round(apk.length/1e6),SHA=createHash('sha256').update(apk).digest('hex');
+if(!String(read('web/vercel.json')).includes(`/android-v${VERSION}/sprint.apk`))throw new Error(`La redirección de /sprint.apk en web/vercel.json no apunta a la versión ${VERSION}`);
 const CARS=JSON.parse(read('unity/Assets/Resources/Data/cars.json')).items,COURSES=JSON.parse(read('unity/Assets/Resources/Data/courses.json')).items;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),n=x=>x.toLocaleString('en-US');
 
@@ -31,10 +32,10 @@ const FAQ=[
   ['¿Está en Google Play?','No. Por ahora se descarga como archivo APK desde esta página. El archivo está publicado en el GitHub del proyecto.'],
   ['¿Hay versión para iPhone?','No. Por ahora Sprint solo está para Android.'],
   ['¿Se puede jugar en el navegador?','Ya no. La versión web se retiró y ahora Sprint se juega solo en la app para Android.'],
-  ['¿Necesita internet?','Solo para descargar el APK. Las carreras funcionan sin conexión.'],
+  ['¿Necesita internet?','Solo para descargar el APK y para avisarte cuando hay una versión nueva. Las carreras funcionan sin conexión.'],
   ['¿Cómo se vuela?','Al cruzar un portal, el auto se transforma en su nave. La nave acelera sola: tú giras, subes, bajas y frenas. Al cruzar el portal de salida vuelve a ser auto y sigues en el asfalto.'],
   ['¿Se puede jugar con amigos?','Por ahora no. Se corre contra rivales de la computadora, en tres niveles de dificultad.'],
-  ['¿Cómo actualizo la app?','Descarga el APK nuevo desde esta página e instálalo encima. No hace falta borrar la versión anterior.'],
+  ['¿Cómo actualizo la app?','Desde la versión 1.0.1, el juego te avisa al abrirlo cuando hay una nueva. Descarga el APK desde el aviso o desde esta página e instálalo encima. No hace falta borrar la versión anterior.'],
   ['¿Es de código abierto?','El código se puede leer en GitHub, pero todos los derechos están reservados: no se permite copiarlo ni redistribuirlo sin permiso.']];
 
 const plain=s=>s.replace(/<[^>]+>/g,'');
@@ -88,7 +89,7 @@ const html=`<!DOCTYPE html>
 <section class="what paper" id="que-es"><div class="in">
   <h2>Qué es Sprint</h2>
   <p class="lead">${WHAT}</p>
-  <dl><div><dt>Precio</dt><dd>Gratis, sin anuncios</dd></div><div><dt>Cuenta</dt><dd>No hace falta</dd></div><div><dt>Internet</dt><dd>Solo para descargarlo</dd></div><div><dt>Carreras</dt><dd>De 5 u 8 autos, 2 a 4 vueltas</dd></div></dl>
+  <dl><div><dt>Precio</dt><dd>Gratis, sin anuncios</dd></div><div><dt>Cuenta</dt><dd>No hace falta</dd></div><div><dt>Internet</dt><dd>Para descargarlo y avisar de versiones nuevas</dd></div><div><dt>Carreras</dt><dd>De 5 u 8 autos, 4 vueltas</dd></div></dl>
 </div></section>
 
 <section class="app" id="app"><div class="in">
@@ -127,6 +128,7 @@ function map(t,c){
   return `<path d="${t.map}"/>`+legs.map(l=>`<path class="fly" d="${seg(l.s0/k.length,l.s1/k.length)}"/>`).join('');
 }
 out('index.html',html);
+out('version.json',JSON.stringify({version:VERSION})+'\n');
 out('robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 out('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n<url><loc>${SITE}</loc><lastmod>${DATE}</lastmod>${['landing/og.jpg','landing/app-flight.webp',...TRACKS.map(t=>`garage/track-${t.id}.webp`)].map(i=>`<image:image><image:loc>${SITE}${i}</image:loc></image:image>`).join('')}</url>\n</urlset>\n`);
 out('llms.txt',`# Sprint
@@ -137,7 +139,7 @@ out('llms.txt',`# Sprint
 - App para Android: versión ${VERSION}, ${DATE}, ${MB} MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
 - SHA-256 del APK: ${SHA}
 - Plataforma: solo Android. La versión para navegador se retiró
-- Internet: solo para descargar el APK
+- Internet: solo para descargar el APK y avisar de versiones nuevas
 - Autor: JasubiP (Jasubi Piñeyro)
 - Idioma: español
 

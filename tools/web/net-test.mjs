@@ -11,7 +11,7 @@ for(const id of ['circuito','piloto','desierto']){ // --- error de posición con
     const laps=lapsOf(id),A=new Race(track,{grid:grid(0),laps}),B=new Race(track,{grid:grid(1),laps});A.start();B.start();
     const q=[],err=[],jump=[],dt=1/60;let now=0,next=0,prev=null,forms=0,was=false,wrong=0;
     const truth=A.player,g=B.cars[0];
-    while(!truth.done&&now<200e3){
+    while(!truth.done&&now<600e3){
       A.step(dt/2,{},true);A.step(dt/2,{},true);now+=dt*1000;
       if(now>=next){next=now+every;const s=JSON.parse(JSON.stringify(pack(truth,now)));assert.ok(valid(s));if(Math.random()>loss)q.push([now+lag+Math.random()*jit,s])}
       for(let i=q.length-1;i>=0;i--)if(q[i][0]<=now)g.remote.push(q.splice(i,1)[0][1],now);

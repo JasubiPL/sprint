@@ -6,6 +6,8 @@ namespace Sprint.Core
     public static class Flight
     {
         public const double Top = 90, Min = 42, Thrust = 27, Brake = 22, Lat = 72, Yaw = 1.3, Bank = 1.15, Pitch = .46, Half = 34, Wall = 48, Boost = 16;
+        // Fuera de Half la nave cae hacia Slow: Drag es la fuerza por cada m/s de más, hasta Hard m/s², completa a Edge metros de la orilla.
+        public const double Slow = 50, Drag = 3, Hard = 34, Edge = 4;
         public const double Morph = .88;             // duración de la transformación
         public static double YawMax(double v) => Math.Min(Yaw, Lat / Math.Max(v, 1));
 
@@ -57,7 +59,7 @@ namespace Sprint.Core
             double g = v * Math.Cos(c.Gam); c.X += g * Math.Cos(c.H) * dt; c.Y += g * Math.Sin(c.H) * dt;
             // Orilla de la pista aérea: empuja hacia adentro y frena.
             double over = Math.Abs(pr.D) - Half; c.Out = over > 0;
-            if (over > 0) { double m = Num.Sign(pr.D) * (over * 1.8 * dt + Math.Max(0, Math.Abs(pr.D) - Wall)); c.X -= pr.Ty * m; c.Y += pr.Tx * m; v -= over * .5 * dt; }
+            if (over > 0) { double m = Num.Sign(pr.D) * (over * 1.8 * dt + Math.Max(0, Math.Abs(pr.D) - Wall)); c.X -= pr.Ty * m; c.Y += pr.Tx * m; v -= Math.Min(Hard, Math.Max(0, v - Slow) * Drag) * Math.Min(1, over / Edge) * dt; }
             c.Vx = v; c.Vy = 0; c.Ax += (a - c.Ax) * Math.Min(1, dt * 8); c.Ay = 0; c.Delta = 0; c.PitchA *= 1 - Math.Min(1, dt * 8); c.Roll *= 1 - Math.Min(1, dt * 8); c.Wheel += v / CarBody.Radius * dt * .2;
             c.Scrape = 0; c.SlipF = c.SlipR = c.Spin = c.Lock = c.Limiter = 0; c.Gear = c.Spec.gears.Length;
             c.Rpm += (c.Spec.redline * (.5 + .32 * thr + (c.BoostT > 0 ? .13 : 0)) - c.Rpm) * Math.Min(1, dt * 4); c.Boost += (thr - c.Boost) * Math.Min(1, dt * 3);
