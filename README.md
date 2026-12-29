@@ -16,14 +16,23 @@ Gratis y sin descargas · Computadora y celular
 
 ## Qué trae
 
-- **Carreras de 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
+- **Carreras de 2 a 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
 - **Con amigos:** salas de hasta 4 jugadores con un enlace o un código. Solo esto necesita cuenta, con usuario y contraseña.
-- **Tres niveles:** un circuito con gradas; Sierra Alta, una carretera de montaña con 51 m de desnivel; y Piloto de avión, 3 vueltas en las que el auto se vuelve nave y vuela sobre un lago. Al ganar uno se avanza al siguiente, y los tres se corren solo o con amigos.
+- **[Seis pistas](#las-pistas):** dos de asfalto y cuatro que alternan auto y avión. Al ganar una se avanza a la siguiente, y todas se corren solo o con amigos.
+- **Autos que vuelan:** al cruzar un portal, cada auto se transforma en su propia nave, sin cortes y sin perder el control.
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
 - **Sonido propio** para cada tipo de motor.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción, estabilidad y giro.
 - **Teclado, control de PlayStation o Xbox, o pantalla táctil.** Con control se juega todo, también los menús. En celular se ajustan los botones y la sensibilidad.
 - **Instalable** como aplicación. Después de la primera carga abre sin internet.
+
+## Las pistas
+
+| | |
+| --- | --- |
+| ![Circuito](web/garage/track-circuito.webp) **1. Circuito** · 989 m, 4 vueltas, con las gradas llenas al atardecer | ![Sierra Alta](web/garage/track-sierra.webp) **2. Sierra Alta** · 1,977 m, 4 vueltas, carretera de montaña con 51 m de desnivel |
+| ![Piloto de avión](web/garage/track-piloto.webp) **3. Piloto de avión** · 3,005 m, 3 vueltas, un vuelo sobre un lago | ![Ciudad Neón](web/garage/track-neon.webp) **4. Ciudad Neón** · 5,055 m, 2 vueltas, dos vuelos entre rascacielos de noche y con lluvia |
+| ![Glaciar Boreal](web/garage/track-glaciar.webp) **5. Glaciar Boreal** · 5,315 m, 2 vueltas, dos vuelos bajo la aurora y asfalto resbaloso con escarcha | ![Cañón Rojo](web/garage/track-desierto.webp) **6. Cañón Rojo** · 6,012 m, 2 vueltas, tres vuelos entre arcos de roca, dunas y ruinas |
 
 | Elige tu auto en el taller | Juega en el celular |
 | --- | --- |
@@ -87,7 +96,7 @@ Los detalles y la publicación en Vercel están en la [guía del juego web](web/
 
 ## Hacia dónde va
 
-Las versiones 1.x y 2.x son la carrera web, con autos en tierra. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
+Las versiones 1.x y 2.x son la carrera web con autos en tierra; la 3.0 suma el avión. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
 
 El motor de esa versión sigue abierto. Consulta las [decisiones](knowledge/decisions.md) y los [avances](knowledge/progress.md).
 

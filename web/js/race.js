@@ -9,7 +9,7 @@ export const LEVELS={facil:{name:'Fácil',skill:.86,band:.05},normal:{name:'Norm
 class Driver{ // piloto automático sobre la trazada
   constructor(car,track,skill){this.car=car;this.track=track;this.skill=skill;this.off=0;this.offT=0;this.wob=Math.random()*9;this.stuck=0;this.inp={thr:0,brk:0,steer:0,hb:false};this.profile()}
   profile(){
-    const S=this.car.spec,t=this.track,n=t.n,v=this.v=new Float32Array(n),mu=S.mu*.93*this.skill,st=t.step;
+    const S=this.car.spec,t=this.track,n=t.n,v=this.v=new Float32Array(n),mu=S.mu*.93*this.skill*t.grip,st=t.step;
     for(let i=0;i<n;i++){const k=Math.max(Math.abs(t.line.k[i]),1e-4),d=k-mu*S.aero*.5/S.mass;v[i]=Math.min(S.top,Math.sqrt(mu*G/Math.max(d,1e-5)));if(t.air?.has(i*st))v[i]=Math.min(AIR.top*1.2,Math.sqrt(AIR.lat*.8*this.skill/k))}
     for(let q=0;q<2;q++)for(let i=n-1;i>=0;i--){const j=(i+1)%n,lat=v[j]*v[j]*Math.abs(t.line.k[j]),a=t.air?.has(j*st)?13:Math.sqrt(Math.max(9,(mu*G)**2-lat*lat))*.86;v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*a*st))}
   }
@@ -33,7 +33,7 @@ class Driver{ // piloto automático sobre la trazada
   }
   // En el aire apunta a la siguiente posta y regula la altura.
   fly(v,scale){
-    const c=this.car,t=this.track,A=t.air,look=20+v*.6,s=c.pr.s+look,u=A.u(c.pr.s)+look,[x,y]=t.point(s,A.offset(u)+clamp(this.off,-8,8)),gx=x-c.x,gy=y-c.y;
+    const c=this.car,t=this.track,A=t.air.at(c.pr.s),look=20+v*.6,s=c.pr.s+look,u=A.u(c.pr.s)+look,[x,y]=t.point(s,A.offset(u)+clamp(this.off,-8,8)),gx=x-c.x,gy=y-c.y;
     const ang=mod(Math.atan2(gy,gx)-c.h+Math.PI,Math.PI*2)-Math.PI,e=this.v[(c.pr.i+Math.round(v*.3/t.step))%t.n]*scale-v;
     this.stuck=0;return Object.assign(this.inp,{steer:clamp(2*v*Math.sin(ang)/Math.hypot(gx,gy)/yawMax(v)*1.15,-1,1),climb:clamp((A.guide(u)-c.z)/look/AIR.pitch,-1,1)||1e-6,thr:clamp(e*.5+.3,0,1),brk:e<-2?clamp(-e*.2,0,1):0});
   }

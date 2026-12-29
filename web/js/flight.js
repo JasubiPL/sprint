@@ -17,12 +17,12 @@ export function touchdown(c){
 }
 // Pone al avión sobre la línea ideal, para «volver a la pista».
 export function placeInAir(c,s){
-  const A=c.track.air,u=A.u(s),p=c.track.at(s);[c.x,c.y]=c.track.point(s,A.offset(u));
+  const A=c.track.air.at(s),u=A.u(s),p=c.track.at(s);[c.x,c.y]=c.track.point(s,A.offset(u));
   Object.assign(c,PLAIN,{h:Math.atan2(p.ty,p.tx),air:true,form:1,z:A.guide(u),vx:60,vy:0,gate:A.gates.filter(g=>g.u<u).length});
   c.pr=c.track.project(c.x,c.y);
 }
 export function fly(c,dt,inp){
-  const t=c.track,A=t.air,pr=c.pr,u=A.u(pr.s),turn=c.assist.turn;let v=c.vx;
+  const t=c.track,pr=c.pr,A=t.air.at(pr.s),u=A.u(pr.s),turn=c.assist.turn;let v=c.vx;
   c.thr+=clamp(inp.thr-c.thr,-dt*8,dt*6);c.brk+=clamp(inp.brk-c.brk,-dt*10,dt*8);c.boostT=Math.max(0,c.boostT-dt);
   // Empuje: con gas a fondo se estabiliza en la velocidad tope; una posta la sube un momento.
   const thr=c.boostT>0?Math.max(c.thr,.85):c.thr,top=AIR.top*(.9+.1*c.powerScale)+(c.boostT>0?AIR.boost:0);
@@ -50,7 +50,7 @@ export function fly(c,dt,inp){
   c.rpm+=(c.spec.redline*(.5+.32*thr+.13*(c.boostT>0))-c.rpm)*Math.min(1,dt*4);c.boost+=(thr-c.boost)*Math.min(1,dt*3);
   c.pr=t.project(c.x,c.y,pr.i);
   const gate=A.gates[c.gate],now=A.u(c.pr.s);
-  if(gate&&now>=gate.u&&now<A.len){const hit=Math.hypot(c.pr.d-gate.d,c.z+.9-gate.z)<gate.r;if(hit){c.gates++;c.boostT=1.5}c.onGate?.(c.gate,hit);c.gate++}
+  if(gate&&now>=gate.u&&now<A.len){const hit=Math.hypot(c.pr.d-gate.d,c.z+.9-gate.z)<gate.r;if(hit){c.gates++;c.boostT=1.5}c.onGate?.(c.gate,hit,A);c.gate++}
 }
 // Toque entre dos aviones: se separan sin girar.
 export function bump(a,b){

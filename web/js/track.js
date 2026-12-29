@@ -1,14 +1,13 @@
-import {Airway} from './airway.js';
+import {Airway,Airways} from './airway.js';
+import {AIR_COURSES} from './courses.js';
 // Trazado del circuito de Sprint (mismos vértices y radios que f1_track.py).
 // Plano (x, y) en metros. d > 0 es la derecha del sentido de marcha.
 const V=[[150,0,40],[-190,0,40],[-215,100,38],[-125,160,40],[-65,88,38],[45,88,38],[100,150,38],[190,105,38]];
-// Piloto de avión: la misma recta de gradas; el resto rodea un lago y se vuela.
-const valley=[[440,0,110],[-230,0,60],[-262,170,62],[-690,317,115],[-645,520,110],[-340,470,120],[-140,615,115],[125,545,115],[215,345,105],[455,295,115],[560,90,115]];
-export const COURSES=['circuito','sierra','piloto'];   // también es el orden de avance al ganar
+export const COURSES=['circuito','sierra','piloto','neon','glaciar','desierto'];   // también es el orden de avance al ganar
 export const nextOf=id=>COURSES[COURSES.indexOf(id)+1]??null;
-export const lapsOf=id=>id==='piloto'?3:4;
+export const lapsOf=id=>AIR_COURSES[id]?.laps??4;
 const asked=globalThis.document?.documentElement.hasAttribute('data-sierra')?'sierra':new URLSearchParams(globalThis.location?.search).get('track');
-export let course,mountain,flight;
+export let course,mountain,flight;                  // flight: datos de la pista con vuelo, o undefined
 export const elevation=(x,y)=>mountain ? .125*(Math.hypot(y,32)-32) : 0;
 export const slope=y=>mountain ? .125*y/Math.hypot(y,32) : 0;
 const ridge=[[170,0,54],[-155,0,65],[-285,87,40],[-90,126,29],[-263,215,36],
@@ -19,7 +18,7 @@ export let HALF, KERB, WALL;
 // Actualiza también los límites que consumen la física, las cámaras y la IA.
 export function selectCourse(id){
   course=COURSES.includes(id)?id:'circuito';
-  const sierra=mountain=course==='sierra';flight=course==='piloto';
+  const sierra=mountain=course==='sierra';flight=AIR_COURSES[course];
   HALF=sierra?5:8;
   KERB=sierra?5.6:9.2;
   WALL=sierra?6.4:12;
@@ -28,7 +27,7 @@ selectCourse(asked);
 const TAU=Math.PI*2, mod=(a,b)=>((a%b)+b)%b;
 
 export class Track{
-  constructor(vertices=mountain?ridge:flight?valley:V,scale=1){
+  constructor(vertices=mountain?ridge:flight?.points??V,scale=1){
     const V=vertices.map(row=>row.map(v=>v*scale));
     const n=V.length,h=[],tg=[],turn=[];
     for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n];h.push(Math.atan2(b[1]-a[1],b[0]-a[0]))}
@@ -58,8 +57,11 @@ export class Track{
     this.P=[];for(let i=0;i<this.n;i++)this.P.push(this.at(i*this.step));
     this.finishS=this.segs[0][2]-FINISH_X;      // la recta principal avanza hacia -X
     this.startS=this.segs[0][2]-START_X;
-    // Portales: el de despegue tras la segunda curva; el de aterrizaje, al final de la recta de meta.
-    if(vertices===valley)this.air=new Airway(this,this.curves[1].s1+235,this.segs[0][2]-322);
+    this.grip=1;
+    if(vertices===flight?.points){
+      this.grip=flight.grip;
+      this.air=new Airways(flight.legs.map(l=>new Airway(this,this.curves[l.from[0]].s1+l.from[1],Array.isArray(l.to)?this.curves[l.to[0]].s0-l.to[1]:this.segs[0][2]-l.to,l,flight)),this);
+    }
     this.line=this.#racingLine();
   }
   at(s){
@@ -90,7 +92,7 @@ export class Track{
         const gx=X(a)-4*X(b)+6*X(i)-4*X(c)+X(e),gy=Y(a)-4*Y(b)+6*Y(i)-4*Y(c)+Y(e);
         d[i]=Math.max(-LIM,Math.min(LIM,d[i]-1.25*(gx*nx+gy*ny)/6));
       }
-      if(N>=496)break;
+      if(N>=Math.max(496,this.length/7))break;
       const D=new Float64Array(N*2);for(let i=0;i<N;i++){D[2*i]=d[i];D[2*i+1]=(d[i]+d[(i+1)%N])/2}d=D;N*=2;
     }
     const n=this.n,out={d:new Float32Array(n),x:new Float32Array(n),y:new Float32Array(n),k:new Float32Array(n)};

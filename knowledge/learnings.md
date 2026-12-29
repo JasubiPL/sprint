@@ -1,5 +1,14 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude Code · Pistas con vuelo por ambiente
+
+- **Varios vuelos por vuelta:** separar los datos (`courses.js`) del código permitió pasar de una a cuatro pistas sin tocar la física. La simulación avisó de lo que no se veía en el plano: pendientes de más de 26° y postas que ni el piloto automático alcanzaba.
+- **Asfalto mojado:** oscurecerlo y poner reflejos de color alargados en la dirección de la calle se ve mojado; bajar solo la rugosidad se ve sucio. Los charcos reflejan las luces del entorno, así que una luz cálida los volvía café.
+- **Guías sobre fondos claros:** la luz aditiva se lava en nieve y arena. Ahí van en color sólido: violeta en el hielo y azul en el desierto.
+- **Grietas del hielo:** deformar la retícula con la textura de ruido a resolución completa daba motas negras. Con su versión reducida (`level(4)`) salen líneas continuas.
+- **Ventanas:** una retícula igual en todos los edificios delata el truco. Cambiar el ancho por edificio, bajar persianas y agregar locales en planta baja lo corrige.
+- **Rendimiento:** ciudad, hielo y desierto se arman con objetos repetidos y texturas ya existentes. Miden 5.1 a 5.5 ms por cuadro en la Mac de prueba, contra 8.8 de Sierra Alta.
+
 ## 2026-12-28 · Claude Code · Piloto de avión en salas
 
 - **Estado en vuelo:** basta agregar altura, velocidad vertical, cabeceo y alabeo al envío. La transformación no viaja: cada equipo la avanza con la duración de siempre. `net-test.mjs` mide también esta pista.
