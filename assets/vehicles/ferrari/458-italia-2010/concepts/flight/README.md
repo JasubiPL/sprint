@@ -2,29 +2,32 @@
 
 Ala delta curva, una deriva central y tres toberas juntas.
 
-![Render del modelo en Blender](renders/hero.webp)
+## Exterior en Blender
+
+Casco de una pieza con ala curva, cabina larga, dos tomas ovaladas, deriva central con filo rojo y tres toberas juntas. Los aros de las puntas van pegados al borde del ala.
+
+![Vista de estudio](renders/hero.webp)
 
 ![Tres cuartos trasero](renders/rear34.webp)
 
-![Planta, perfil, frente y trasera del modelo](renders/orthographic.webp)
+![La lámina y el modelo en la misma posición](renders/comparison.webp)
 
-## Modelo
+La envolvente mide **5,90 × 6,48 × 1,82 m** (largo, ancho y alto). Es una escala de trabajo, sin cotas oficiales. El morro apunta hacia +X, la izquierda hacia +Y y arriba hacia +Z. La raíz contiene las posiciones de las salidas y de las puntas, junto al marcador del piloto para alinear la forma terrestre.
 
-La envolvente mide **5,90 × 6,48 × 1,82 m** (largo, ancho y alto). Es una escala de trabajo inferida del concepto. Usa los mismos ejes que la nave del [Ferri SF90 XX](../../../sf90-xx-stradale-2023/concepts/flight/README.md): +X hacia el morro, +Y a la izquierda y +Z hacia arriba, con el marcador `Pilot anchor | align to road model`. La raíz guarda la posición de las toberas (`jets`) y de las puntas (`tips`) para la animación.
+- **Coincidencia con la lámina:** planta 99 %, perfil 94 %, frente 91 %, trasera 91 %. Es el área común entre las dos siluetas.
+- **Diferencias:** el frente y la trasera están dibujados cerca de 17 % más altos que el perfil. La cabina quedó en un punto medio.
 
-- **Coincidencia con la lámina:** planta 98 %, perfil 95 %, frente 83 %, trasera 84 %. Es el área común entre las dos siluetas.
-- **Alturas:** el frente y la trasera de la lámina están dibujados más altos que el perfil. El modelo sigue el perfil.
-
-Ejecuta desde la raíz de Sprint con Blender 5.3.1. El `.blend` se guarda fuera del repositorio.
+Ejecuta desde la raíz de Sprint. Sustituye `blender` por la ruta del ejecutable de Blender 5.3.1 si hace falta.
 
 ```bash
-blender --background --python-exit-code 1 --python assets/vehicles/ferrari/458-italia-2010/concepts/flight/blender/model.py -- \
-  --blend /ruta/de/salida/Ferri-458-Italia-Aircraft.blend \
-  --renders /ruta/de/salida/renders --views hero rear34 high top side front rear \
-  --size 1120 --samples 128
+blender --background --python-exit-code 1 \
+  --python assets/vehicles/ferrari/458-italia-2010/concepts/flight/blender/model.py -- \
+  --blend "/ruta/fuera-del-repo/Ferri-458-Italia-Aircraft.blend" \
+  --renders "/ruta/fuera-del-repo/renders" --views sheet hero rear34 high \
+  --size 1200 --samples 28
 ```
 
-Si se omite `--blend`, el archivo se escribe bajo `SPRINT_HEAVY`. Las piezas comunes están en [`aircraft.py`](../../../../../../tools/blender/shared/aircraft.py) y las correcciones, en la [bitácora visual](iterations.md).
+La vista `sheet` rinde planta, perfil, frente y trasera en la posición exacta de la lámina. Con [`blueprint.py`](../../../../../../tools/blender/shared/blueprint.py) se obtiene la comparación. También se puede definir `SPRINT_HEAVY` y omitir `--blend`. Consulta la [bitácora de revisión](iterations.md).
 
 ## Referencias
 
