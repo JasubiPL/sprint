@@ -16,6 +16,7 @@
 - **2026-12-23 · Repositorio:** un commit por auto. Suben los scripts de regeneración y los renders, nunca los modelos.
 - **2026-12-26 · Multijugador web:** con Supabase, máximo 4 jugadores por sala, cuentas con usuario y contraseña, sin correo.
 - **2026-12-28 · Motor:** Unity. La primera versión es la [app para Android](../tools/unity/README.md).
+- **2026-12-29 · Versiones:** la app lleva su propia serie, con etiquetas `android-vX.Y.Z`, y sigue después de la 1.0.1. La serie `v1.0.0` a `v3.0.0` queda cerrada como historia del juego web.
 
 ## Preguntas abiertas
 
