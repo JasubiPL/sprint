@@ -12,7 +12,7 @@
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Aplicar en Supabase `20261228210000_flight_track.sql` y `20261228220000_three_worlds.sql` para que las salas acepten las pistas con vuelo, y probarlas en celulares reales.
+3. Probar las pistas con vuelo en celulares reales, solo y en salas. La base de Supabase ya las acepta desde el 2026-12-28.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
