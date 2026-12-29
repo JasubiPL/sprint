@@ -15,13 +15,13 @@
 3. Probar el APK 1.0.0 en celulares reales: botones, música y pistas con vuelo.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 5. [Multijugador en la app](pending-fixes.md), en su propia rama. Primero, probar WebRTC entre dos celulares reales.
-6. Publicar el APK 1.0.1: aplicar la migración de 4 vueltas, subir el APK a GitHub y después la [portada](../web/README.md#portada).
+6. Publicar la [portada](../web/README.md#portada) de la 1.0.1, ya generada: activa la descarga nueva y el aviso de actualización.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
-| 2026-12-29 | Claude Code | APK 1.0.1, sin publicar: [chocar o recargarse en el muro y salirse volando](../web/README.md#errores-que-cuestan) quitan velocidad, igual a jugador y rivales y en las tres dificultades; todas las pistas a 4 vueltas; la versión se ve en Acerca de y la app [avisa si hay una nueva](../tools/unity/README.md#aviso-de-versión-nueva). Falta probarlo en un celular real. |
+| 2026-12-29 | Claude Code | [APK 1.0.1](https://github.com/JasubiPL/sprint/releases/tag/android-v1.0.1): [chocar o recargarse en el muro y salirse volando](../web/README.md#errores-que-cuestan) quitan velocidad, igual a jugador y rivales y en las tres dificultades; todas las pistas a 4 vueltas; la versión se ve en Acerca de y la app [avisa si hay una nueva](../tools/unity/README.md#aviso-de-versión-nueva). El inicio dice JasubiP en vez de la dirección del sitio. Probado por USB en un celular real, de donde salió el [ajuste del muro](learnings.md); falta la opinión del usuario al manejarlo. |
 | 2026-12-28 | Claude Code | APK 1.0.0: los botones táctiles ya no desaparecen en celulares que registran un sensor como control, el taller tiene [música y efectos propios](../tools/unity/README.md#música-y-efectos) y los botones se leen sobre fondos claros. Comprobado en el emulador con un control falso. |
 | 2026-12-28 | Claude Code | [Portada](../web/README.md#portada) para `sprint.jasubip.com` con descarga del APK, GitHub y jasubip.com. El juego web deja de publicarse por decisión del usuario; su código se queda como base de la app. |
 | 2026-12-28 | Claude Code | [Sprint para Android con Unity](../tools/unity/README.md): las seis pistas, los once autos con sus naves, menús, controles táctiles y sonidos de la web en un APK firmado de 126 MB. En modo avión acelera sola. La física da las mismas carreras que la web. Probado en el emulador; faltan un celular real y las salas con amigos. |

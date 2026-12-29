@@ -4,6 +4,7 @@
 
 - **Qué se probó:** quitar velocidad por cada golpe y, aparte, frenar mientras dura el roce. Con el primer ajuste un toque de 5° quitaba 18 %; casi todo venía del roce, no del golpe.
 - **Lo que funcionó:** medir golpes por ángulo con `node tools/web/speed-loss.mjs` antes y después, y calibrar con esos números.
+- **Probar la trampa, no solo el golpe:** en un celular real, ir a fondo sin girar y rebotando en los muros quedaba en primer lugar. En la 1.0.0 ganaba siempre. Subir el roce de 7 a 12 m/s² lo cerró en los once autos y casi no cambió el golpe suelto.
 - **Las carreras de referencia no bastaban:** el piloto automático casi no toca el muro ni se sale volando. `slips.json` lleva esos errores a propósito y comprueba que Unity y la web pierdan lo mismo.
 - **Topes escondidos al alargar carreras:** `net-test.mjs` cortaba a los 200 s, y las salas daban 75 s a quien llega después del primero.
 

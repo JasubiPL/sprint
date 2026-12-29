@@ -134,7 +134,7 @@ En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o Web
 
 Tocar el muro o salirse de la pista volando quita velocidad, igual para el jugador y los rivales y en las tres dificultades. `CRASH`, en `js/physics.js`, guarda los valores del muro.
 
-- **Muro:** a 200 km/h, un golpe de 35° quita cerca de 35 % y un toque de 5°, 12 %. Recargarse en él frena 7 m/s²: con gas a fondo el auto apenas mantiene su velocidad.
+- **Muro:** a 200 km/h, un golpe de 35° quita cerca de 36 % y un toque de 5°, 16 %. Recargarse en él frena 12 m/s²: a fondo ya no se gana velocidad. Así, dar la vuelta a fondo y sin girar, rebotando en los muros, deja en último lugar.
 - **Aire:** ver Salirse, en [Pistas con vuelo](#pistas-con-vuelo).
 
 `node tools/web/speed-loss.mjs` mide estos casos y falla si se salen de lo acordado.
