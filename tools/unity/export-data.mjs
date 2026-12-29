@@ -6,6 +6,7 @@ import {CARS} from '../../web/js/physics.js';
 import {AIR_COURSES} from '../../web/js/courses.js';
 import {COURSES,Track,selectCourse,lapsOf} from '../../web/js/track.js';
 import {Race} from '../../web/js/race.js';
+import {placeInAir} from '../../web/js/flight.js';
 import * as M from '../../web/js/menu.js';
 const [data,tests]=process.argv.slice(2);if(!tests)throw new Error('Faltan las carpetas de salida');
 for(const d of [data,tests])mkdirSync(d,{recursive:true});
@@ -34,3 +35,14 @@ for(const id of COURSES){
   }
 }
 writeFileSync(join(tests,'golden.json'),JSON.stringify({items:runs}));
+
+// Errores: el auto se recarga y choca con los muros, o la nave se sale de la pista. Las carreras de arriba casi nunca lo hacen.
+const slips=[];
+for(const [course,car,steer,air] of [['circuito','f458',-.1,false],['circuito','demon',.3,false],['sierra','u9',-.2,false],['piloto','f458',1,true],['desierto','seal',-1,true]]){
+  selectCourse(course);const track=new Track(),race=new Race(track,{player:car,rivals:0,level:'normal',laps:4,assists:true}),c=race.player,samples=[];let touch=0,out=0;
+  if(air){const A=track.air.legs[0];placeInAir(c,A.s0+A.len*.3)}else{c.reset(20,0);c.vx=45}
+  for(let i=1;i<=120*6;i++){c.step(1/120,{thr:1,brk:0,steer,hb:false,climb:0});if(c.rub>0)touch++;if(c.out)out++;if(i%30==0)samples.push({x:c.x,y:c.y,h:c.h,vx:c.vx,z:c.z,rpm:c.rpm,progress:0})}
+  if(!(air?out:touch))throw new Error(`${course} ${car}: el caso ya no toca el muro ni se sale`);
+  slips.push({course,car,steer,air,samples});console.log('error',course,car,air?`fuera ${(out/120).toFixed(1)} s`:`en el muro ${(touch/120).toFixed(1)} s`,'queda a',(c.speed*3.6).toFixed(0),'km/h');
+}
+writeFileSync(join(tests,'slips.json'),JSON.stringify({items:slips}));

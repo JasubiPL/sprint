@@ -25,6 +25,9 @@ for(const c of Object.values(CARS))c.top=c.kmh/3.6;
 // Ayuda de giro: agarre extra al girar, freno que cede al doblar y derrape (giro en rad/s, ángulo tope y qué tanto sigue el rumbo al cofre).
 export const TURN={grip:.16,brake:.42,yaw:2.3,angle:.8,follow:1.55};
 
+// Costo de tocar el muro. hit: parte de la velocidad que se pierde por cada m/s contra el muro, hasta max; rub: frenado del roce en m/s², que dura hold segundos tras cada toque.
+export const CRASH={hit:.002,max:.2,rub:7,hold:.06};
+
 export class CarBody{
   constructor(spec,track){
     this.spec=spec;this.track=track;this.b=spec.wheelbase*spec.front;this.a=spec.wheelbase-this.b;
@@ -35,7 +38,7 @@ export class CarBody{
   }
   reset(s,d){
     const p=this.track.at(s),[x,y]=this.track.point(s,d);
-    Object.assign(this,{x,y,h:Math.atan2(p.ty,p.tx),vx:0,vy:0,r:0,delta:0,ax:0,ay:0,gear:1,rpm:this.spec.idle,shiftT:0,thr:0,brk:0,pitch:0,roll:0,heave:0,vp:0,vr:0,wheel:0,slipF:0,slipR:0,spin:0,lock:0,impact:0,scrape:0,hitX:0,hitY:0,wingPos:0,draft:0,boost:0,limiter:0,drift:0,rev:false},PLAIN);
+    Object.assign(this,{x,y,h:Math.atan2(p.ty,p.tx),vx:0,vy:0,r:0,delta:0,ax:0,ay:0,gear:1,rpm:this.spec.idle,shiftT:0,thr:0,brk:0,pitch:0,roll:0,heave:0,vp:0,vr:0,wheel:0,slipF:0,slipR:0,spin:0,lock:0,impact:0,scrape:0,hitX:0,hitY:0,wingPos:0,draft:0,boost:0,limiter:0,drift:0,rub:0,rev:false},PLAIN);
     this.pr=this.track.project(x,y);this.surface=0;return this;
   }
   get speed(){return Math.hypot(this.vx,this.vy)}
@@ -140,25 +143,30 @@ export class CarBody{
   corners(){const c=Math.cos(this.h),s=Math.sin(this.h),l=this.spec.len/2-.12,w=this.spec.wid/2-.04;return[[l,w],[l,-w],[-l,w],[-l,-w]].map(([a,b])=>[a*c-b*s,a*s+b*c])}
   #walls(dt){
     this.scrape=Math.max(0,this.scrape-dt*6);
+    // El roce frena menos al ir despacio, para poder despegarse del muro.
+    if(this.rub>0){this.rub-=dt;const v=this.speed;if(v>8)this.#slow(1-CRASH.rub*Math.min(1,(v-8)/12)*dt/v)}
     if(Math.abs(this.pr.d)<WALL-2.9)return;
+    let worst=0;
     for(const [ox,oy] of this.corners()){
       const p=this.track.project(this.x+ox,this.y+oy,this.pr.i),pen=Math.abs(p.d)-(WALL-.03);if(pen<=0)continue;
       const sd=Math.sign(p.d),nx=-p.ty*sd,ny=p.tx*sd;this.x+=nx*pen;this.y+=ny*pen;
-      this.impulse(ox,oy,nx,ny,.18,.10,1e9);
+      worst=Math.max(worst,this.impulse(ox,oy,nx,ny,.18,.10,1e9));this.rub=CRASH.hold;
     }
+    if(worst>0)this.#slow(1-Math.min(CRASH.max,worst*CRASH.hit));
   }
+  #slow(k){this.vx*=k;this.vy*=k}
   worldVel(){const c=Math.cos(this.h),s=Math.sin(this.h);return[this.vx*c-this.vy*s,this.vx*s+this.vy*c]}
   setWorldVel(X,Y){const c=Math.cos(this.h),s=Math.sin(this.h);this.vx=X*c+Y*s;this.vy=-X*s+Y*c}
-  // Impulso de contacto en el punto (ox,oy) con normal n. other: otro auto o masa infinita.
+  // Impulso de contacto en el punto (ox,oy) con normal n. other: otro auto o masa infinita. Regresa la velocidad del golpe.
   impulse(ox,oy,nx,ny,rest,fr,other,ox2=0,oy2=0){
     const o=typeof other==='object'?other:null;let [ux,uy]=this.worldVel(),[wx,wy]=o?o.worldVel():[0,0];
-    const px=ux-this.r*oy-(o?wx-o.r*oy2:0),py=uy+this.r*ox-(o?wy+o.r*ox2:0),vn=px*nx+py*ny;if(vn>=0)return;
+    const px=ux-this.r*oy-(o?wx-o.r*oy2:0),py=uy+this.r*ox-(o?wy+o.r*ox2:0),vn=px*nx+py*ny;if(vn>=0)return 0;
     const im=1/this.spec.mass,ii=.55/this.Iz,om=o?1/o.spec.mass:0,oi=o?.55/o.Iz:0,rn=ox*ny-oy*nx,rn2=ox2*ny-oy2*nx;
     const j=-(1+rest)*vn/(im+ii*rn*rn+om+oi*rn2*rn2),tx=-ny,ty=nx,vt=px*tx+py*ty,jt=clamp(-vt/(im+om),-fr*j,fr*j);
     const ix=nx*j+tx*jt,iy=ny*j+ty*jt;
     this.setWorldVel(ux+ix*im,uy+iy*im);this.r+=(ox*iy-oy*ix)*ii;
     if(o){o.setWorldVel(wx-ix*om,wy-iy*om);o.r-=(ox2*iy-oy2*ix)*oi;o.impact=Math.max(o.impact,-vn)}
-    this.impact=Math.max(this.impact,-vn);this.scrape=Math.min(1,Math.abs(vt)/25+.2);this.hitX=this.x+ox;this.hitY=this.y+oy;
+    this.impact=Math.max(this.impact,-vn);this.scrape=Math.min(1,Math.abs(vt)/25+.2);this.hitX=this.x+ox;this.hitY=this.y+oy;return -vn;
   }
 }
 
