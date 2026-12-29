@@ -1,6 +1,7 @@
 """Build the Ferri SF90 XX aircraft in metres. Nose +X, left +Y, up +Z."""
 
 import argparse
+import json
 import os
 import sys
 from math import cos, exp, pi, sin, sqrt
@@ -432,6 +433,9 @@ def build_scene():
     root = bpy.data.objects.new('Ferri SF90 XX | aircraft root', None)
     model.objects.link(root)
     root.empty_display_size = .22
+    # Where the game draws the flames and the wing tip trails.
+    root['jets'] = json.dumps([dict(at=[-2.63, s*.293, 1.234], axis=[-1, 0, 0], half=[.19, .19]) for s in (1, -1)])
+    root['tips'] = json.dumps([[-2.18, s*2.5, 1.17] for s in (1, -1)])
     for obj in list(model.objects):
         if obj != root:
             obj.parent = root

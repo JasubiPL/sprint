@@ -54,6 +54,9 @@ export function fly(c,dt,inp){
 }
 // Toque entre dos aviones: se separan sin girar.
 export function bump(a,b){
-  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d>5||Math.abs(a.z-b.z)>1.5)return;
-  const m=(5-d)/2/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m;
+  // El espacio de cada par es un óvalo: 5 m a lo largo y la mitad de cada envergadura a lo ancho.
+  const dx=b.x-a.x,dy=b.y-a.y,c=Math.cos(a.h),s=Math.sin(a.h),wide=(a.spec.span+b.spec.span)/2;if(Math.abs(a.z-b.z)>1.5)return;
+  const q=Math.hypot((dx*c+dy*s)/5,(dy*c-dx*s)/wide)||.01;if(q>1)return;
+  // Se apartan a 6 m/s por lado: al despegar juntos, las alas se abren sin brincos.
+  const m=Math.min((1/q-1)/2,.05/(Math.hypot(dx,dy)||1));a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m;
 }

@@ -48,8 +48,7 @@ export class Race{
         Object.assign(body,{id:g.car,pid:g.id,nick:g.name,isPlayer:!!g.me,slot:k,laps:0,lap:0,progress:0,lapStart:0,lapTimes:[],best:Infinity,done:false,gone:false,finishTime:0,place:k+1,color:g.color||null,variant:grid.slice(0,k).filter(q=>q.car===g.car).length});
         this.place(body,k);if(g.me){this.player=body;body.assist={abs:assists,tc:assists,esp:assists,steer:true,turn:assists};body.driver=new Driver(body,track,.95)}else body.remote=new Ghost();this.cars.push(body)});
       this.order=[...this.cars];return}
-    // En «Piloto de avión» todos corren con el único auto que tiene forma aérea.
-    const roster=track.air?[player]:Object.keys(CARS),ids=(track.air?roster:roster.filter(k=>k!==player)).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+    const ids=Object.keys(CARS).filter(k=>k!==player).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
     // Rivales al azar, sin repetir mientras alcancen; en la parrilla conservan el orden de CARS.
     const all=Object.keys(CARS),order=Array.from({length:rivals},(_,i)=>ids[i%ids.length]).sort((a,b)=>all.indexOf(a)-all.indexOf(b));
     const pos=Math.floor(rivals*.75);                       // el jugador sale atrás

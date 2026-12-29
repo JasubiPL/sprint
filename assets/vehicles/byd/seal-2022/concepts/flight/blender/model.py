@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[7]/'tools/blender/shared'))
-from aircraft import (JETS, SIDES, TAG, Slab, band, canopy, curve, dome, flake, glow_ring, lamp, line, material, palette, round_edge, run, table, trace, turned)
+from aircraft import (SIDES, TAG, Slab, band, canopy, curve, dome, flake, glow_ring, jet, lamp, line, material, palette, round_edge, run, table, trace, turned)
 from aircraft_panels import blade, prism, wing
 
 HALF = table(((3.10, .0), (3.07, .10), (2.98, .205), (2.80, .315), (2.50, .415), (2.0, .53), (1.5, .585), (1.0, .605), (.5, .585), (0, .53), (-.4, .465), (-.8, .345), (-1.05, .235), (-1.17, .13), (-1.21, 0)))
@@ -91,7 +91,7 @@ def build():
         turned('Engine cone '+t, c, ax, ((.20, .002), (.30, .045), (.40, .06)), M['titanium'])
         glow_ring('Intake light '+t, (2.226, s*1.535, 1.88), .200, cyan, ax, .015)
         glow_ring('Outlet light '+t, (.800, s*1.535, 1.88), .170, cyan, ax, .013)
-        JETS.append(dict(at=[.80, round(s*1.535, 3), 1.88], axis=[-1, 0, 0], r=.17))
+        jet((.80, s*1.535, 1.88), (.17, .17))
         box('Engine roof', 1.05, 2.00, 1.40, 1.67, 2.125, 2.186, dark)
         box('Engine roof plate', 1.27, 1.84, 1.44, 1.63, 2.18, 2.198, steel)
         for x0, x1, y0, y1 in ((1.86, 1.89, 1.43, 1.60), (1.55, 1.71, 1.515, 1.55), (1.34, 1.52, 1.515, 1.55), (1.30, 1.33, 1.47, 1.60), (1.12, 1.24, 1.55, 1.575), (1.12, 1.24, 1.49, 1.515)):

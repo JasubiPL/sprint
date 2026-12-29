@@ -6,8 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[7]/'tools/blender/shared'))
-import bpy
-from aircraft import SIDES, TAG, ellipse, flake, glow_ring, lamp, material, palette, run, turned
+from aircraft import SIDES, TAG, ellipse, flake, flatten, glow_ring, lamp, material, palette, run, turned
 from aircraft_panels import fan, honeycomb, prism, rod, shell
 
 BODY = """
@@ -222,9 +221,7 @@ def build():
             rod(f'Ram {name} {t}', np.array(at)-(0, .055, 0), np.array(at)+(0, .055, 0), ((0, r*.8), (.08, r), (.92, r), (1, r*.8)), black)
     pod.done(18)
     # The front and the profile were drawn with different heights: this is the value between both.
-    for o in bpy.context.scene.objects:
-        o.scale.z = .92
-        o.location.z = .64*(1-.92)
+    flatten(.92)
 
 
 if __name__ == '__main__':

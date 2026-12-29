@@ -1,5 +1,15 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude · Once naves en Piloto de avión
+
+- **Datos en el modelo:** toberas, rotores y puntas de ala se guardan en la raíz de cada nave al generarla. El juego los lee del GLB y no hay posiciones escritas a mano por auto.
+- **Papel del material:** `export_raw.py` marca cada material como pintura, cristal, luz o acabado. Deducirlo del nombre en el juego confundía el panel claro de la cabina con cristal.
+- **Archivo truncado:** con el `bpy` de pip, el proceso puede terminar sin vaciar lo escrito. Al 458 le faltaban 3 KB y `orient.py` fallaba. `export_raw.py` ahora cierra el archivo.
+- **Manchas oscuras en las alas:** las juntas de panel tapaban los rayos de oclusión. La pintura de las naves usa la misma separación de 2 cm que la de los autos.
+- **Peso:** once naves suman 2.0 MB en calidad Móvil y 3.5 MB en las demás. Pesan mucho menos que los autos, así que llevan más detalle por nivel.
+- **Envergadura:** con alas de hasta 8.3 m, el espacio entre naves es un óvalo según su ancho y se abre a 6 m/s. Antes se separaban de golpe al despegar.
+- **Probar sin pantalla:** `self.__sprint = {manual: true}` permite avanzar la carrera cuadro por cuadro con `frame(ms)` y capturar el lienzo.
+
 ## 2026-12-28 · Claude · Naves ajustadas a su lámina
 
 - **Comparar en el mismo lugar:** `tools/blender/shared/blueprint.py` guarda la escala de cada lámina. La vista `sheet` rinde el modelo en los mismos píxeles, así que la imagen encimada muestra en rojo lo que falta y en azul lo que sobra. A ojo, una nave 47 % más ancha que su lámina había pasado la revisión.

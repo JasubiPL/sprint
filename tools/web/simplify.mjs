@@ -21,7 +21,7 @@ for(const p of meta.prims){
   const guide=/Light guide/.test(p.mat);
   // Una parrilla de celdas con mucho detalle pesa más que toda la carrocería: en niveles reducidos se simplifica más.
   const dense=/Grille/.test(p.mat)&&idx.length>150000&&+errmm>2;
-  const e=+errmm/1000*(guide?.12:small?.6:/clear coat|Privacy glass/.test(p.mat)?.45:dense?2.6:1), sc=S.getScale(P,3);
+  const e=+errmm/1000*(guide?.12:small?.6:/clear coat|Privacy glass/.test(p.mat)||/paint|glass/.test(meta.mats[p.mat]?.role)?.45:dense?2.6:1), sc=S.getScale(P,3);
   let min=0; const isPaint=/clear coat/.test(p.mat); if(isPaint) min=Math.min(idx.length,Math.floor(+budget)*3);
   let [r]=S.simplifyWithAttributes(idx,P,3,N,3,[.35*e*20,.35*e*20,.35*e*20].map(x=>Math.min(x,.5)),null,Math.min(min,idx.length),e/sc,['Prune']);
   // En el nivel alto el panal del SF90 XX sumaba 230 mil triángulos: sube el error hasta entrar en el tope.

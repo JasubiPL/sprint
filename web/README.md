@@ -47,15 +47,18 @@ Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin 
 
 ![Vuelo sobre el lago](garage/track-piloto.webp)
 
-Nivel de prueba para ver la transformación del Ferri SF90 XX dentro del juego. Se elige en **Pista y carrera** o con `?track=piloto`, y siempre se corre con ese auto. No está disponible con amigos: la base de datos solo admite las otras dos pistas.
+Nivel de prueba en el que cada uno de los once autos se convierte en su propia nave. Se elige en **Pista y carrera** o con `?track=piloto`, y se corre con cualquier auto contra rivales distintos. No está disponible con amigos: la base de datos solo admite las otras dos pistas.
 
 - **Recorrido:** 3,005 m por vuelta, 67.6 % en vuelo. El portal AVIÓN está en la rampa y el portal AUTO, sobre la recta principal.
 - **Transformación:** 0.88 s, sin quitar el control. `js/hologram.js` repite el barrido, los tiempos y el color de la [prueba en Blender](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md).
-- **Vuelo:** una pista holográfica marca la ruta. La altura máxima es de 130 m sobre el agua y baja al acercarse al aterrizaje. Con Ayudas, la nave sigue la altura de la ruta si no tocas subir ni bajar.
+- **Naves:** con el color de serie, cada nave lleva el tono de su lámina. Si eliges otro color, la nave también lo toma. Toberas, rotores, puntas de ala y tono vienen dentro de cada modelo, desde su generador de Blender. El Maro no tiene llamas: giran sus dos ventiladores.
+- **Vuelo:** todas las naves vuelan igual; las diferencias entre autos están en el asfalto. La separación entre naves depende de su envergadura (`span` en `js/physics.js`). Una pista holográfica marca la ruta. La altura máxima es de 130 m sobre el agua y baja al acercarse al aterrizaje. Con Ayudas, la nave sigue la altura de la ruta si no tocas subir ni bajar.
 - **Postas:** nueve anillos por vuelta. Pasar por uno da 1.5 s de impulso; fallarlo solo pierde ese impulso.
 - **Código:** `js/airway.js` (ruta, límites y postas), `js/flight.js` (física) y `js/airscene.js` (escenario).
 
-`node tools/web/piloto.mjs` mide el recorrido y simula carreras completas. La nave se exporta con `python3 tools/web/build.py --air` y necesita `Ferri-SF90-XX-Aircraft.blend` en `$SPRINT_HEAVY`.
+`node tools/web/piloto.mjs` mide el recorrido y simula carreras completas. `build.py` construye autos y naves; `--air` rehace solo las naves en menos de un minuto si los autos ya están extraídos.
+
+![Las once naves en el juego](renders/flight-fleet.webp)
 
 ## Probarlo
 

@@ -1,5 +1,5 @@
 import {mountain,elevation,slope} from './track.js';
-import {Morph,jets} from './hologram.js';
+import {Morph,jets,SWEEP_END} from './hologram.js';
 // Carga los GLB de los autos y los arma: carrocería, ruedas, pinzas, alerón y luces.
 import * as THREE from 'three/webgpu';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -19,10 +19,12 @@ function unpack(b){const t=new TextDecoder().decode(b),s=t.slice(t.indexOf(':"')
 
 // Junta las mallas de un nodo por clase de material; los datos PBR van por vértice.
 function bake(root){
-  const out={nodes:{},extras:root.userData};root.updateMatrixWorld(true);
+  const out={nodes:{},extras:root.userData},air=!!out.extras.air;root.updateMatrixWorld(true);
   for(const nd of root.children){
     const inv=nd.matrixWorld.clone().invert(),cls={};
     nd.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=m.name;let c='trim';
+      // Las naves traen su papel escrito; en los autos se deduce del nombre del material.
+      if(air){const r=m.userData.role,g={lamp:1,tail:2}[r]||0;(cls[g?'light':r]??=[]).push({o,m,grp:g});return}
       if(m.transparent)c='lens';else if(/Velocity|Rosso corsa|Glacier|Papaya|Periwinkle|Arctic|Launch silver|Summit white|Triple nickel|Plum purple|Satin silver/.test(n))c='paint';else if(/Privacy glass|^Canopy$/.test(n))c='glass';
       else for(const k in LIGHT)if(LIGHT[k].test(n))c='light';
       let grp=0;for(const k in LIGHT)if(LIGHT[k].test(n))grp=+k;(cls[c]??=[]).push({o,m,grp})});
@@ -37,7 +39,7 @@ function bake(root){
     out.nodes[nd.name]=res}
   return out}
 
-export function loadCar(id,lod,onBytes){const k=id+'-'+lod;if(!cache.has(k))cache.set(k,fetchBuf(`cars/${k}.json`,onBytes).then(unpack).then(b=>loader.parseAsync(b,'')).then(g=>bake(g.scene.children[0]?.children.length>3?g.scene.children[0]:g.scene)).catch(e=>{cache.delete(k);throw e}));return cache.get(k)}
+export function loadCar(id,lod,onBytes){const k=id+'-'+lod;if(!cache.has(k))cache.set(k,fetchBuf(`cars/${k}.json`,onBytes).then(unpack).then(b=>loader.parseAsync(b,'')).then(g=>bake(g.scene.children[0])).catch(e=>{cache.delete(k);throw e}));return cache.get(k)}
 export const clearCars=()=>cache.clear();
 
 let shared;
@@ -50,11 +52,11 @@ function common(){
   return{trim,glass,lens}}
 
 export class CarModel{
-  constructor(id,color,{shadow=true,morph=false}={}){this.id=id;this.root=new THREE.Group();this.chassis=new THREE.Group();this.root.add(this.chassis);this.lods={};this.spin=0;this.shadow=shadow;
+  constructor(id,color,{shadow=true,morph=false,stock=false}={}){this.id=id;this.stock=stock;this.root=new THREE.Group();this.chassis=new THREE.Group();this.root.add(this.chassis);this.lods={};this.spin=0;this.shadow=shadow;
     this.uTail=uniform(1);this.uBrake=uniform(0);this.uFront=uniform(1);this.uBlur=uniform(0);
     const m=attribute('pbr','vec4'),ao=m.z,nv=normalView.dot(positionViewDirection).clamp(0,1);this.col=uniform(lin(color));
-    const p=this.paint=new THREE.MeshPhysicalNodeMaterial({metalness:.42,roughness:.3,clearcoat:1,clearcoatRoughness:.025});
-    p.colorNode=mix(this.col.mul(.62),this.col.mul(1.12),nv.pow(1.3)).mul(ao.mul(.5).add(.5));p.aoNode=ao;
+    const p=this.paint=new THREE.MeshPhysicalNodeMaterial({metalness:.42,roughness:.3,clearcoat:1,clearcoatRoughness:.025}),coat=this.coat=c=>mix(c.mul(.62),c.mul(1.12),nv.pow(1.3)).mul(ao.mul(.5).add(.5));
+    p.colorNode=coat(this.col);p.aoNode=ao;
     const l=this.light=new THREE.MeshStandardNodeMaterial(),g=m.w;l.colorNode=attribute('tint','vec3');l.roughnessNode=m.x.max(.12);l.metalnessNode=m.y;
     const is=k=>float(1).sub(abs(g.sub(k)).mul(2).clamp(0,1));l.emissiveNode=attribute('glow','vec3').mul(is(1).mul(this.uFront).add(is(2).mul(this.uTail.add(this.uBrake.mul(3.2))))).add(vec3(5,.05,.02).mul(is(3).add(is(2).mul(.35))).mul(this.uBrake));
     // sombra de contacto
@@ -65,18 +67,21 @@ export class CarModel{
   // Con forma aérea: dos juegos de materiales, el del auto se retira y el de la nave se descubre.
   #morph(){
     const M=this.morph=new Morph(),copy=m=>{const c=m.clone();for(const k of ['colorNode','emissiveNode','roughnessNode','metalnessNode','aoNode','opacityNode'])if(m[k])c[k]=m[k];return c},own=common();
-    this.airMats={paint:M.wrap(copy(this.paint),true),light:M.wrap(copy(this.light),true)};
+    // La nave lleva el tono de su lámina con el auto en color de serie, o el color elegido.
+    const skin=copy(this.paint);this.airCol=uniform(this.col.value.clone());skin.colorNode=this.coat(this.airCol);
+    this.airMats={paint:M.wrap(skin,true),light:M.wrap(copy(this.light),true)};
     for(const k in own){this.airMats[k]=M.wrap(copy(own[k]),true);this.mats[k]=M.wrap(own[k],false)}
     M.wrap(this.paint,false);M.wrap(this.light,false);
-    // La carrocería de la nave es aluminio satinado, menos brillante que la pintura del auto.
-    Object.assign(this.airMats.paint,{metalness:.8,roughness:.36,clearcoat:.35,clearcoatRoughness:.18});
     this.uJet=uniform(0);
   }
   addAir(data){
-    const G=this.air=new THREE.Group();
-    for(const n in data.nodes)for(const c in data.nodes[n].geo){const q=new THREE.Mesh(data.nodes[n].geo[c],this.airMats[c]);q.castShadow=this.shadow&&c!='light';q.receiveShadow=true;G.add(q)}
-    this.jets=jets(this.uJet);G.add(this.jets);G.visible=false;this.root.add(G);return this}
-  setColor(c){this.col.value.copy(lin(c))}
+    const G=this.air=new THREE.Group(),a=data.extras.air,p=a.paint;this.fans=[];
+    for(const n in data.nodes){const d=data.nodes[n],g=new THREE.Group();g.position.copy(d.pos);G.add(g);if(/^fan_/.test(n))this.fans.push(g);
+      for(const c in d.geo){const q=new THREE.Mesh(d.geo[c],this.airMats[c]);q.castShadow=this.shadow&&c!='light';q.receiveShadow=true;g.add(q)}}
+    Object.assign(this.airMats.paint,{metalness:p.metal,roughness:p.rough,clearcoat:p.coat,clearcoatRoughness:.12});if(this.stock)this.airCol.value.setRGB(...p.color);
+    // El barrido termina donde acaba la nave: las de mucha envergadura llegan más lejos.
+    this.morph.end=Math.max(SWEEP_END,a.reach+.03);this.tips=a.tips;
+    this.jets=jets(this.uJet,a.jets);G.add(this.jets);G.visible=false;this.root.add(G);return this}
   setEnv(tex){for(const m of [this.paint,this.airMats?.paint])if(m){m.envMap=tex;m.needsUpdate=true}}
   // hace visible todo lo que aparece más tarde, para compilarlo antes de correr
   warm(){this.show(this.cur);for(const G of Object.values(this.lods))for(const w of Object.values(G.userData.wheels))w.disc.visible=true;if(this.air)this.air.visible=true}
@@ -96,6 +101,8 @@ export class CarModel{
     this.morph.set(f,r);for(const k in this.lods)this.lods[k].visible=k===this.cur&&f<.8;
     this.air.visible=f>.15;this.low=!b.air&&z<.6;this.blob.visible=this.low;
     const p=b.air?.35+.45*b.thr+(b.boostT>0?.5:0):0;this.uJet.value+=(p*Math.max(0,f*2-1)-this.uJet.value)*.18;this.jets.visible=this.uJet.value>.02;this.jets.scaleTo((.5+this.uJet.value*1.5)*(.93+Math.random()*.14));
+    // Rotores: giran más con gas. El paso queda por debajo de media aspa para que no parezcan ir al revés.
+    if(this.air.visible)this.fans.forEach((g,i)=>g.rotation.y+=(i%2?-1:1)*(.16+.1*this.uJet.value));
   }
   // Coloca el auto según la física. El modelo mira hacia -X.
   sync(b){const r=this.root,X=b.rx??b.x,Y=b.ry??b.y,H=b.rh??b.h,wh=b.rw??b.wheel;r.position.set(X,mountain?elevation(X,Y):(b.rz??b.z??0)+(b.surface==1&&!b.z?.03:0),-Y);r.rotation.y=H+Math.PI;

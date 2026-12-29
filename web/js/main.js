@@ -48,8 +48,7 @@ let want=course;
 let track=new Track();
 const audio=new Audio(phone);
 const recordKey=()=>course=='circuito'?set.car:course+':'+set.car;
-// Autos con forma aérea. «Piloto de avión» solo se corre con ellos.
-const AIRCRAFT='sf90',preparing=()=>({sierra:'Preparando Sierra Alta',piloto:'Preparando el lago y los portales'})[course];
+const preparing=()=>({sierra:'Preparando Sierra Alta',piloto:'Preparando el lago y los portales'})[course];
 let R,scene,cam,W,pipe,Q,fx,skids,race=null,models=[],mode='load',ready=false,madeQ='',waiting=false,camMode=0,paused=false,U,cubeCam,cubeRT,prScale=1,booted=false;
 
 // ---------- arranque del motor gráfico
@@ -73,12 +72,12 @@ async function boot(){
   if(Q.live&&R.backend.isWebGLBackend){cubeRT=new THREE.CubeRenderTarget(Q.cube,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});cubeCam=new THREE.CubeCamera(.5,1600,cubeRT);scene.add(cubeCam)}
   W.group.traverse(o=>{if(o.isInstancedMesh&&!/trees/.test(o.name))o.layers.set(1)});W.sun.shadow.autoUpdate=false;
   U={blur:uniform(0),flash:uniform(0),sat:uniform(1.08)};buildPipe();resize();
-  prog('Sacando los autos',.3);let got=0;const ids=flight?[AIRCRAFT]:IDS,mine=flight?AIRCRAFT:set.car,need=(set.q=='movil'?1.1e6:1.75e6)*ids.length+4e6,on=n=>{got+=n;prog(null,.3+.6*got/need)};
-  const lod=Q.mobile?'low':'medium';await Promise.all([loadCar(mine,Q.mobile?'medium':'high',on),...ids.map(i=>loadCar(i,lod,on)),...(flight?[Q.mobile?'medium':'high',lod].map(l=>loadCar(mine+'-air',l,on)):[])]);
+  prog('Sacando los autos',.3);let got=0;const mine=set.car,need=(set.q=='movil'?1.1e6:1.75e6)*IDS.length*(flight?1.17:1)+4e6,on=n=>{got+=n;prog(null,.3+.6*got/need)};
+  const lod=Q.mobile?'low':'medium';await Promise.all([loadCar(mine,Q.mobile?'medium':'high',on),...IDS.map(i=>loadCar(i,lod,on)),...(flight?[loadCar(mine+'-air',Q.mobile?'medium':'high',on),...IDS.map(i=>loadCar(i+'-air',lod,on))]:[])]);
   W.gridPaint(Array.from({length:8},(_,k)=>({s:track.startS-1-k*7.5-2.4,d:k%2?3:-3})));W.finishPaint();
   prog('Afinando motores',.94);await audio.ready;drawScreen();
   // Un auto en la parrilla mientras se compila, para que la primera salida no espere.
-  {const m=new CarModel(mine,stockColor(mine),{morph:flight}),g=track.point(track.startS-13,-1),l=Q.mobile?'medium':'high',b={x:g[0],y:g[1],h:Math.PI,pitch:0,roll:0,delta:0,wheel:0,vx:0,vy:0,brk:0,wingPos:0,surface:0,form:0,z:0,gam:0,bank:0};
+  {const m=new CarModel(mine,stockColor(mine),{morph:flight,stock:true}),g=track.point(track.startS-13,-1),l=Q.mobile?'medium':'high',b={x:g[0],y:g[1],h:Math.PI,pitch:0,roll:0,delta:0,wheel:0,vx:0,vy:0,brk:0,wingPos:0,surface:0,form:0,z:0,gam:0,bank:0};
     m.add(l,await loadCar(mine,l)).show(l);if(flight)m.addAir(await loadCar(mine+'-air',l));m.sync(b);scene.add(m.root);models=[m];look(g[0]+6,1.4,-g[1]+3,g[0],.6,-g[1],50);W.follow(g[0],-g[1]);await warm();dropModels()}
   prog(null,1);frame.last=0;ready=true;if(!dbg.manual)R.setAnimationLoop(frame);else frame(16);dbg.ready?.();
 }
@@ -120,12 +119,12 @@ function ui(){const c=CARS[set.car],n=x=>x.toLocaleString('en-US');$('cname').te
   [[c.hp/1306,n(c.hp)+' cv'],[c.kmh/341,c.kmh+' km/h'],[2.3/c.t100,c.t100+' s'],[c.mass/2475,n(c.mass)+' kg']].forEach(([v,t],i)=>{const e=$('stats').children[i];e.querySelector('i').style.width=clamp(v*100,8,100)+'%';e.lastChild.textContent=t});
   const cur=paintOf(),L=[...new Set([stockColor(set.car),...COLORS])];$('sws').innerHTML=L.map(k=>`<button class="sw" data-c="${k}" style="--c:${k}" aria-pressed="${k==cur}" aria-label="Color ${k}"><i></i></button>`).join('');
   for(const b of $('cars').children)b.setAttribute('aria-pressed',b.dataset.car==set.car);
-  const t=M.trackOf(want);$('race').innerHTML=`${M.mapSVG(t)}<span class="tx">${t.name}<small>${net?net.isHost?'Tú eliges la pista':'La elige el anfitrión':t.only&&set.car!=AIRCRAFT?'Se corre con el '+CARS[AIRCRAFT].name:LEVELS[set.level].name+', '+(set.rivals+1)+' autos'}</small></span>${M.ico('next')}`;
+  const t=M.trackOf(want);$('race').innerHTML=`${M.mapSVG(t)}<span class="tx">${t.name}<small>${net?net.isHost?'Tú eliges la pista':'La elige el anfitrión':LEVELS[set.level].name+', '+(set.rivals+1)+' autos'}</small></span>${M.ico('next')}`;
   $('friends').innerHTML=M.ico('team')+`<span>${net?net.code+' · '+Math.max(1,net.players.length)+' de 4':'Con amigos'}</span>`;$('friends').classList.toggle('on',!!net);$('go').querySelector('span').textContent=net?'Sala':'Correr';
   bay.show(set.car,cur).catch(fail);if(net&&(net.look.car!==set.car||net.look.color!==set.color))net.setLook(myLook())}
 const center=(smooth=true)=>{const s=$('cars'),b=s.querySelector('[aria-pressed=true]');if(b)s.scrollTo({left:b.offsetLeft-(s.clientWidth-b.offsetWidth)/2,behavior:smooth?'smooth':'auto'})};
 // Adelanta el modelo elegido y las fotos de los vecinos cuando la mano descansa.
-const ahead=()=>{clearTimeout(ahead.t);ahead.t=setTimeout(()=>{const i=IDS.indexOf(set.car);for(const d of [1,-1])bay.load(IDS.at((i+d)%IDS.length)).catch(()=>{});if(ready)loadCar(set.car,Q.mobile?'medium':'high').catch(()=>{})},700)};
+const ahead=()=>{clearTimeout(ahead.t);ahead.t=setTimeout(()=>{const i=IDS.indexOf(set.car);for(const d of [1,-1])bay.load(IDS.at((i+d)%IDS.length)).catch(()=>{});if(ready)for(const k of flight?[set.car,set.car+'-air']:[set.car])loadCar(k,Q.mobile?'medium':'high').catch(()=>{})},700)};
 const pick=id=>{if(id==set.car)return;set.car=id;set.color=null;save();ui();center();ahead()};
 const turn=d=>pick(IDS[(IDS.indexOf(set.car)+d+IDS.length)%IDS.length]);
 $('cars').onclick=e=>{const b=e.target.closest('.car');if(b)pick(b.dataset.car)};
@@ -133,7 +132,7 @@ $('cars').addEventListener('wheel',e=>{if(e.deltaY&&!e.deltaX){e.preventDefault(
 $('sws').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;set.color=b.dataset.c==stockColor(set.car)?null:b.dataset.c;save();ui()};
 $('go').onclick=()=>run();$('race').onclick=()=>net?lobby():raceSheet();$('oSet').onclick=()=>settings();
 async function run(){
-  if(net)return lobby();if(waiting)return;if(want=='piloto'&&set.car!=AIRCRAFT)pick(AIRCRAFT);if(isT()&&set.full&&!standalone()&&!document.fullscreenElement)goFull();
+  if(net)return lobby();if(waiting)return;if(isT()&&set.full&&!standalone()&&!document.fullscreenElement)goFull();
   audio.start().catch(e=>console.error('audio',e));                 // el sonido solo arranca dentro del toque
   closeSheet();waiting=true;loader(1);try{await apply();if(!dbg.error)await startRace()}finally{waiting=false}
 }
@@ -154,7 +153,7 @@ function settings(){
 $('sheet').addEventListener('click',e=>{
   if(e.target===$('sheet')&&$('sheet').classList.contains('panel')||e.target.closest('[data-close]'))return closeSheet();
   const g=e.target.closest('[data-tab]');if(g){tab=g.dataset.tab;return settings()}
-  const t=e.target.closest('[data-track]');if(t){const v=t.dataset.track;if(net){if(net.isHost)net.setTrack(v);return}want=v;if(v=='piloto')pick(AIRCRAFT);setURL();ui();raceSheet();return later()}
+  const t=e.target.closest('[data-track]');if(t){const v=t.dataset.track;if(net){if(net.isHost)net.setTrack(v);return}want=v;setURL();ui();raceSheet();return later()}
   const b=e.target.closest('.seg button');if(!b||!b.dataset.k)return;const k=b.dataset.k;if(k=='full')return togFull();if(!KEYED[k])return;
   set[k]=KEYED[k][+b.dataset.i][0];save();for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b);
   if(k=='vol')audio.setVolume(set.vol);if(k=='q')later();if(CTL.some(c=>c[0]==k)){touch.reset();touch.layout()}if(mode=='menu')ui()});
@@ -164,11 +163,11 @@ let phase='',phaseT=0,litN=0,finT=0,playerPos=0;
 async function startRace(grid=null){
   if(!grid&&net)return lobby();
   const online=!!grid;loader(1);prog('Afinando motores',1);audio.setVolume(set.vol);const au=audio.start().catch(e=>console.error('audio',e));
-  try{race=new Race(track,{player:flight?AIRCRAFT:set.car,laps:flight?3:4,rivals:set.rivals,level:set.level,assists:set.assist,color:set.color,grid});race.online=online;dropModels();
+  try{race=new Race(track,{player:set.car,laps:flight?3:4,rivals:set.rivals,level:set.level,assists:set.assist,color:set.color,grid});race.online=online;dropModels();
     const lo='low',md=Q.mobile?'low':'medium',hi=Q.mobile?'medium':'high';
-    for(const b of race.cars){const col=online?b.color||stockColor(b.id,b.variant&&1):b.isPlayer?set.color||stockColor(b.id):flight?COLORS.filter(c=>c!=(set.color||'#d6d9de'))[b.slot%7]:stockColor(b.id,b.variant||(b.id==set.car?1:0));b.hex=col;if(flight&&!b.isPlayer)b.nick='Piloto '+(b.slot+1);const m=new CarModel(b.id,col,{morph:flight});m.body=b;
+    for(const b of race.cars){const col=online?b.color||stockColor(b.id,b.variant&&1):b.isPlayer?set.color||stockColor(b.id):stockColor(b.id,b.variant||(b.id==set.car?1:0));b.hex=col;const m=new CarModel(b.id,col,{morph:flight,stock:col==stockColor(b.id)});m.body=b;
       if(b.isPlayer){m.add(hi,await loadCar(b.id,hi));if(cubeRT&&Q.live)m.setEnv(cubeRT.texture);m.show(hi);m.root.traverse(o=>o.layers.set(2));race.pm=m}else{m.add(md,await loadCar(b.id,md));m.show(md)}
-      if(flight){m.addAir(await loadCar(b.id+'-air',b.isPlayer?hi:md));if(b.isPlayer){m.root.traverse(o=>o.layers.set(2));b.onGate=onGate;b.onForm=onForm}m.trail=new Trail(scene,col)}
+      if(flight){m.addAir(await loadCar(b.id+'-air',b.isPlayer?hi:md));if(b.isPlayer){m.root.traverse(o=>o.layers.set(2));b.onGate=onGate;b.onForm=onForm}m.trail=new Trail(scene,col,m.tips)}
       m.sync(b);scene.add(m.root);models.push(m)}
     await Promise.race([au,new Promise(r=>setTimeout(r,2500))]);audio.setCars(race.cars);const rc=race;if(!audio.loops)au.then(()=>{if(race===rc)audio.setCars(rc.cars)});
     race.onLap=onLap;race.onFinish=onFinish;race.player.onShift=()=>{shake=Math.max(shake,.12)};

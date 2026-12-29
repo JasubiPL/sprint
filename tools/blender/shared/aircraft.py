@@ -538,7 +538,7 @@ def nozzle(name, centre, r, M, axis=(-1, 0, 0), length=.30, collar=None, glow=No
         for k, t, d in ((.28, .06, .14), (.80, .26, .14), (.80, .15, .05), (.28, -.06, .05)):
             blades.append(c+ax*length*d+(y*cos(a+t)+z*sin(a+t))*r*k)
     mesh(name+' vanes', [tuple(p) for p in blades], [tuple(range(i, i+4)) for i in range(0, len(blades), 4)], M['titanium'], smooth=False)
-    JETS.append(dict(at=[round(float(q), 3) for q in c+ax*length], axis=[round(float(q), 3) for q in ax], r=round(float(r*tilt), 3)))
+    jet(c+ax*length, (r*tilt, r*tilt), ax)
 
 
 def pipe(name, centre, r, M, length=.30, axis=(-1, 0, 0), taper=.95, wall=.13, shell=None, glow=None, bands=(), rings=0, shape=None, squash=1., throat=None):
@@ -560,7 +560,8 @@ def pipe(name, centre, r, M, length=.30, axis=(-1, 0, 0), taper=.95, wall=.13, s
         for i in range(rings):
             q = tip*(1-wall)*(.92-.40*i/max(rings, 1))
             turned(f'{name} rim {i+1}', c, ax, fix(((length*.50, q*.93), (length*.60, q), (length*.60, q*.955), (length*.50, q*.90))), glow if i % 2 == 0 else M['brass'], shape=shape)
-    JETS.append(dict(at=[round(float(q), 3) for q in c+ax*length], axis=[round(float(q), 3) for q in ax], r=round(float(tip*min(1, squash)), 3)))
+    wide, tall = np.abs(np.array(shape)).max(0) if shape is not None else (1, 1)
+    jet(c+ax*length, (tip*wide, tip*tall*squash), ax)
 
 
 def trace(hull, name, view, outline, wire, mat, lift=.004, closed=True, step=.02):
@@ -627,7 +628,24 @@ def glow_ring(name, centre, r, mat, axis=(-1, 0, 0), wire=.012, dark=None):
 
 
 # ---------------------------------------------------------------- materials
-JETS = []
+JETS = []       # outlets and rotors that the game animates, filled by nozzle, pipe and fan
+FANS = []
+
+
+def jet(at, half, axis=(-1, 0, 0)):
+    """Registers an outlet: centre of the opening and half its width and height."""
+    JETS.append(dict(at=[round(float(q), 3) for q in at], axis=[round(float(q), 3) for q in axis], half=[round(float(q), 3) for q in half]))
+
+
+def flatten(k, base=.64):
+    """Shrinks the whole aircraft in height from its belly, with its outlets and rotors."""
+    for o in bpy.context.scene.objects:
+        o.scale.z = k
+        o.location.z = base*(1-k)
+    for q in JETS+FANS:
+        q['at'][2] = round(base+(q['at'][2]-base)*k, 3)
+    for q in JETS:
+        q['half'][1] = round(q['half'][1]*k, 3)
 
 
 def shader(mat):
@@ -928,6 +946,7 @@ def run(title, folder, filename, build, pilot, tips=(), profile=None):
     scene = bpy.context.scene
     scene.unit_settings.system = 'METRIC'
     JETS.clear()
+    FANS.clear()
     build()
     parts = list(scene.objects)
     model = collect(f'01 | {title} Aircraft', parts)
@@ -936,7 +955,7 @@ def run(title, folder, filename, build, pilot, tips=(), profile=None):
     root.empty_display_size = .22
     for o in parts:
         o.parent = root
-    root['jets'] = json.dumps(JETS)
+    root['jets'], root['fans'] = json.dumps(JETS), json.dumps(FANS)
     root['tips'] = json.dumps([list(map(float, t)) for t in tips])
     anchor = bpy.data.objects.new('Pilot anchor | align to road model', None)
     model.objects.link(anchor)

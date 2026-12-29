@@ -6,8 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[7]/'tools/blender/shared'))
-import bpy
-from aircraft import SIDES, TAG, canopy, flake, glow_ring, lamp, line, material, mesh, palette, pipe, run, turned
+from aircraft import SIDES, TAG, canopy, flake, flatten, glow_ring, lamp, line, material, mesh, palette, pipe, run, turned
 from aircraft_panels import honeycomb, louvres, prism, shell, wing
 from badge import shield
 
@@ -168,9 +167,7 @@ def build():
     louvres(scoop, 'Scoop', 'front', mouth, [((-.52, z), (.52, z)) for z in (1.625, 1.67, 1.715)], M, .12, .010)
     scoop.done(18)
     # The front was drawn taller than the profile: this is the value between both.
-    for o in bpy.context.scene.objects:
-        o.scale.z = .95
-        o.location.z = .64*(1-.95)
+    flatten(.95)
 
 
 if __name__ == '__main__':

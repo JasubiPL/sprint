@@ -154,8 +154,9 @@ def rod(name, a, b, profile, mat):
 
 def fan(name, centre, r, M, blades=9, hub=.26, twist=.42):
     """Rotor facing up: swept blades around a domed hub."""
-    from aircraft import dome, foil, turned
+    from aircraft import FANS, dome, foil, turned
     x, y, z = centre
+    FANS.append(dict(name=name, at=[x, y, z], r=r))
     turned(name+' hub', (x, y, z-.10), (0, 0, 1), ((0, r*hub), (.09, r*hub), (.11, r*hub*.96)), M['titanium'], up=(0, 1, 0), closed_ends=True)
     dome(name+' spinner', (x, y, z), (r*hub*.95, r*hub*.95, r*.22), M['steel'])
     for i in range(blades):

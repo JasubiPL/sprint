@@ -34,12 +34,24 @@ CARS = {
     "demon": ("dodge/challenger-srt-demon-170-2023", "Dodge-Challenger-SRT-Demon-170-2023.blend", "Chaleger_Demon_170"),
     "charger": ("dodge/charger-srt-hellcat-redeye-2023", "Dodge-Charger-SRT-Hellcat-Redeye-2023.blend", "Arger_Redeye"),
 }
-# Forma aerea de un auto: (carpeta del concepto, archivo que genera, nombre)
+# Forma aerea de cada auto: archivo que genera su concepto en <carpeta>/concepts/flight
 AIRCRAFT = {
-    "sf90": ("ferrari/sf90-xx-stradale-2023/concepts/flight", "Ferri-SF90-XX-Aircraft.blend", "Ferri_SF90_XX_Aircraft"),
+    "mustang": "MUST-DH-2026-Aircraft.blend",
+    "f458": "Ferri-458-Italia-Aircraft.blend",
+    "f488": "Ferri-488-GTB-Aircraft.blend",
+    "c720": "Claren-720S-Aircraft.blend",
+    "c750": "Claren-750S-Aircraft.blend",
+    "u9": "VYD-Yangwang-U9-Aircraft.blend",
+    "seal": "VYD-Seal-Aircraft.blend",
+    "sf90": "Ferri-SF90-XX-Aircraft.blend",
+    "zl1": "Maro-ZL1-1LE-Aircraft.blend",
+    "demon": "Chaleger-Demon-170-Aircraft.blend",
+    "charger": "Arger-Redeye-Aircraft.blend",
 }
 # nivel: (sufijo, error maximo en mm, rayos de oclusion)
 LEVELS = {"high": ("hi", 1.1, 128), "medium": ("md", 4.5, 96), "low": ("lo", 14, 64)}
+# Las naves pesan una decima parte que los autos: se permiten mas detalle.
+AIR_LEVELS = {"high": ("hi", .7, 128), "medium": ("md", 2.5, 96), "low": ("lo", 7, 64)}
 
 
 def run(*cmd, env=None):
@@ -71,9 +83,9 @@ def main():
         else:
             run(sys.executable, HERE / "bpy_run.py", script, "--", *args, env=env)
 
-    def levels(key, title):
+    def levels(key, title, table=LEVELS):
         run(sys.executable, HERE / "orient.py", raw / key)
-        for level, (suffix, error, rays) in LEVELS.items():
+        for level, (suffix, error, rays) in table.items():
             out = glb / f"{key}-{level}.glb"
             run("node", HERE / "simplify.mjs", raw / key, raw / f"{key}.{suffix}", error, 1)
             run(sys.executable, HERE / "pack.py", raw / f"{key}.{suffix}", raw / f"{key}.hi",
@@ -85,7 +97,7 @@ def main():
     if not (HERE / "node_modules/meshoptimizer").exists():
         run("npm", "install", "--prefix", HERE)
     for key, (folder, name, title) in CARS.items():
-        if a.only and key != a.only or a.air and key not in AIRCRAFT:
+        if a.only and key != a.only:
             continue
         blend = heavy / "assets/vehicles" / folder / name
         if not a.air and (a.force or not blend.exists()):
@@ -93,13 +105,12 @@ def main():
         if not a.air:
             blender(HERE / "export_raw.py", blend, raw / key)
             levels(key, title)
-        if key in AIRCRAFT:
-            folder, name, title = AIRCRAFT[key]
-            blend = heavy / "assets/vehicles" / folder / name
-            if a.force or not blend.exists():
-                blender(ROOT / "assets/vehicles" / folder / "blender/model.py", "--blend", blend)
-            blender(HERE / "export_raw.py", blend, raw / f"{key}-air", raw / f"{key}.json")
-            levels(f"{key}-air", title)
+        flight = folder + "/concepts/flight"
+        blend = heavy / "assets/vehicles" / flight / AIRCRAFT[key]
+        if a.force or not blend.exists():
+            blender(ROOT / "assets/vehicles" / flight / "blender/model.py", "--blend", blend)
+        blender(HERE / "export_raw.py", blend, raw / f"{key}-air", raw / f"{key}.json")
+        levels(f"{key}-air", title + "_Aircraft", AIR_LEVELS)
     if a.air:
         return
     if a.force or not (tex / "leaves.png").exists():
