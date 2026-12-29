@@ -12,13 +12,14 @@
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Publicar las once naves en la versión de prueba y probar Piloto de avión en celulares reales.
+3. Aplicar en Supabase la migración `20261228210000_flight_track.sql`, publicar el juego con Piloto de avión y probarlo en celulares reales, solo y en salas.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude Code | [Piloto de avión](../web/README.md#piloto-de-avión) pasa a ser el tercer nivel: se avanza a él al ganar Sierra Alta y se puede correr en salas. Probado con dos navegadores y una base local. |
 | 2026-12-28 | Claude | [Piloto de avión](../web/README.md#piloto-de-avión) con los once autos: cada uno se transforma en su nave, con sus llamas, estelas, ventiladores y color. Probado en Chrome sin pantalla con WebGPU y WebGL 2, y con carreras simuladas. Falta publicarlo y probarlo en celulares reales. |
 | 2026-12-28 | Claude | Las diez naves del [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) rehechas sobre su lámina: ocho desde cero y los Ferri 458 y 488 corregidos. Cada ficha tiene la comparación lámina y modelo, y las diferencias que quedan. Aprobadas por el usuario. |
 | 2026-12-28 | Codex | Revisó los Ferri 458 y 488 y modeló los ocho exteriores restantes. El [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) reúne once naves con sus láminas, vistas de revisión y generadores de Blender. |

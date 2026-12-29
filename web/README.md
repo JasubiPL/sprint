@@ -2,7 +2,7 @@
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
-Carrera jugable de 4 vueltas con los once autos del catálogo en el circuito de la [intro](../assets/scenes/race-intro/README.md) y en Sierra Alta, más [Piloto de avión](#piloto-de-avión), un nivel especial de 3 vueltas en el que el auto se convierte en nave. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
+Carrera jugable de 4 vueltas con los once autos del catálogo en el circuito de la [intro](../assets/scenes/race-intro/README.md) y en Sierra Alta, más [Piloto de avión](#piloto-de-avión), el tercer nivel, de 3 vueltas, en el que el auto se convierte en nave. Usa Three.js sobre WebGPU y pasa a WebGL 2 si el navegador no lo admite. Es un prototipo: **no decide el motor del juego**, que sigue abierto en [`decisions.md`](../knowledge/decisions.md).
 
 | Taller | Pista y carrera |
 | --- | --- |
@@ -37,7 +37,7 @@ El proyecto de Supabase es `sprint`. Su SQL está en [`supabase/migrations`](../
 
 ## Sierra Alta
 
-Al ganar las cuatro vueltas del circuito original, los resultados muestran una cuenta regresiva de cinco segundos. El botón Sierra Alta permite avanzar antes y cualquier otra opción cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. En Sierra Alta la carrera termina en la tabla de resultados.
+Al ganar una carrera se avanza a la siguiente pista: del circuito a Sierra Alta y de ahí a [Piloto de avión](#piloto-de-avión), donde termina. Los resultados muestran una cuenta regresiva de cinco segundos; el botón con el nombre de la pista permite avanzar antes y cualquier otra opción cancela el avance. Se conservan el auto, el color, la dificultad, la parrilla y las ayudas. Cada pista guarda sus récords por separado. El orden es el de `COURSES`, en `js/track.js`.
 
 Se elige en **Pista y carrera** o con `?track=sierra`. La carretera mide 1 977 m en 3D, con 10 m de asfalto y 51 m de desnivel. La física usa coordenadas en planta y proyecta la gravedad sobre la pendiente. Ejecuta `node tools/web/sierra.mjs` desde la raíz para medir el recorrido y simular cuatro vueltas.
 
@@ -47,7 +47,9 @@ Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin 
 
 ![Vuelo sobre el lago](garage/track-piloto.webp)
 
-Nivel de prueba en el que cada uno de los once autos se convierte en su propia nave. Se elige en **Pista y carrera** o con `?track=piloto`, y se corre con cualquier auto contra rivales distintos. No está disponible con amigos: la base de datos solo admite las otras dos pistas.
+Nivel en el que cada uno de los once autos se convierte en su propia nave. Se llega al ganar Sierra Alta, y también se elige en **Pista y carrera**, en una sala con amigos o con `?track=piloto`. Se corre con cualquier auto.
+
+Con amigos, cada equipo envía además altura, cabeceo y alabeo, y `Ghost` hace la transformación de los demás. La base necesita la migración `20261228210000_flight_track.sql`; aplícala antes de publicar.
 
 - **Recorrido:** 3,005 m por vuelta, 67.6 % en vuelo. El portal AVIÓN está en la rampa y el portal AUTO, sobre la recta principal.
 - **Transformación:** 0.88 s, sin quitar el control. `js/hologram.js` repite el barrido, los tiempos y el color de la [prueba en Blender](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md).
@@ -158,7 +160,7 @@ Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx ver
 - Medido en Chrome sobre una Apple M1: 60 cuadros por segundo con ocho autos. Falta medirlo en celulares reales.
 - Con gráficos de móvil, Chrome registra avisos de WebGPU al arrancar; la imagen sale bien. Falta corregirlos.
 - El sonido se revisó por espectro, no de oído.
-- Solo la forma de auto; lancha y avión no están.
+- La forma de avión solo existe en Piloto de avión; la lancha no está.
 - Three.js y la tipografía se cargan de internet.
 En Sierra Alta, pulsa Público varias veces para visitar los 19 grupos. El atlas spectators.png se generó para Sprint. Los planos giran hacia la cámara en el navegador. Para PC hay que implementar esa orientación en el motor de destino.
 

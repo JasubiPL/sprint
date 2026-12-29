@@ -1,5 +1,11 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude Code · Piloto de avión en salas
+
+- **Estado en vuelo:** basta agregar altura, velocidad vertical, cabeceo y alabeo al envío. La transformación no viaja: cada equipo la avanza con la duración de siempre. `net-test.mjs` mide también esta pista.
+- **`case` dentro de un `if` en plpgsql:** va entre paréntesis. Sin ellos, el `then` del `case` cierra la condición y la función no compila.
+- **Después de la meta:** el auto sigue en automático y vuelve a despegar. Los avisos de portales y postas solo valen mientras se corre, y la cámara de resultados sigue la altura.
+
 ## 2026-12-28 · Claude · Once naves en Piloto de avión
 
 - **Datos en el modelo:** toberas, rotores y puntas de ala se guardan en la raíz de cada nave al generarla. El juego los lee del GLB y no hay posiciones escritas a mano por auto.
