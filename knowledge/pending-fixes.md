@@ -30,6 +30,29 @@ Rama: `bugfix/multiplayer-and-speed-loss`. **Nada de esto está hecho todavía.*
 
 **Hoy:** al final de `Fly`, en `unity/Assets/Scripts/Core/Flight.cs`, pasar de 34 m del centro (`Half`) frena 0.5 m/s² por cada metro de más, con límite a 48 m (`Wall`). A 5 m fuera son 2.5 m/s², contra un empuje de hasta 27, y además la nave acelera sola.
 
+## 4. Mínimo 4 vueltas en todas las pistas
+
+**Problema:** cuatro de las seis pistas tienen menos de 4 vueltas.
+
+**Se espera:** que ninguna carrera baje de 4 vueltas.
+
+| Pista | Hoy | Debe ser | Carrera hoy | Con 4 vueltas |
+| --- | --- | --- | --- | --- |
+| Circuito | 4 | 4 | 2.2 min | Igual |
+| Sierra Alta | 4 | 4 | 4.1 min | Igual |
+| Piloto de avión | 3 | 4 | 2.2 min | Unos 3 min |
+| Ciudad Neón | 2 | 4 | 3 min | Unos 6 min |
+| Glaciar Boreal | 2 | 4 | 3.3 min | Unos 6.5 min |
+| Cañón Rojo | 2 | 4 | 3.4 min | Unos 6.5 min |
+
+Los tiempos de hoy son del piloto automático con el Ferri 458, tomados de `golden.json`. Los de 4 vueltas son una estimación.
+
+**Dónde se cambia**
+
+- `laps` de cada pista en `web/js/courses.js`. De ahí sale `unity/Assets/Resources/Data/courses.json` con `tools/unity/export-data.mjs`; no se edita a mano.
+- La base de Supabase repite las vueltas para las salas: hace falta una migración nueva, y revisar el margen que tiene quien llega después del primero.
+- Los textos que dicen "2 a 4 vueltas" o las vueltas por pista: `README.md`, `web/README.md` y `tools/web/landing.mjs`.
+
 ## Por definir con el usuario
 
 - Cuánta velocidad se pierde en cada caso.

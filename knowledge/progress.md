@@ -14,7 +14,7 @@
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
 3. Probar el APK 1.0.0 en celulares reales: botones, música y pistas con vuelo.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
-5. [Correcciones pendientes](pending-fixes.md): multijugador en la app y pérdida de velocidad al chocar con el muro o salirse de la pista volando. Sin empezar, en `bugfix/multiplayer-and-speed-loss`.
+5. [Correcciones pendientes](pending-fixes.md): multijugador en la app, pérdida de velocidad al chocar con el muro o salirse de la pista volando, y mínimo 4 vueltas en todas las pistas. Sin empezar, en `bugfix/multiplayer-and-speed-loss`.
 
 ## Historial
 
