@@ -4,6 +4,7 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
+| Juego para Android con Unity (APK) | Claude Code | `feat/unity-android` | `unity/`, `tools/unity/` | APK 0.1.0 compilado y probado en emulador; falta probarlo en un celular real y el visto bueno del usuario | 2026-12-28 |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
 
@@ -19,6 +20,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude Code | [Sprint para Android con Unity](../tools/unity/README.md): las seis pistas, los once autos con sus naves, menús, controles táctiles y sonidos de la web en un APK firmado de 126 MB. En modo avión acelera sola. La física da las mismas carreras que la web. Probado en el emulador; faltan un celular real y las salas con amigos. |
 | 2026-12-28 | Claude Code | [Juego web](../web/README.md#menús): al abrir se ve el escudo de JasubiP y su sitio sobre fondo negro, y Ajustes tiene la pestaña Acerca de. Probado en Chrome en tamaños de computadora y celular, con teclado y con un control simulado. |
 | 2026-12-28 | Claude Code | Tres [pistas con vuelo](../web/README.md#pistas-con-vuelo) nuevas: Ciudad Neón, Glaciar Boreal y Cañón Rojo, de 5 a 6 km, con dos o tres vuelos por vuelta. Versión v3.0.0. Probadas con carreras simuladas, en Chrome y en sala con una base local. |
 | 2026-12-28 | Claude Code | [Piloto de avión](../web/README.md#pistas-con-vuelo) pasa a ser el tercer nivel: se avanza a él al ganar Sierra Alta y se puede correr en salas. Probado con dos navegadores y una base local. |

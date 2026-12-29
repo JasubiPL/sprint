@@ -1,5 +1,15 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude Code · Juego para Android con Unity
+
+- **Misma física:** se portó a C# sin depender de Unity y se compara con carreras exportadas de la web. Así cada diferencia se ve en números y no manejando.
+- **Luz ambiental:** los coeficientes exportados ya venían divididos entre pi y el shader los dividía otra vez. Se notaba en el asfalto café y las sombras muy negras.
+- **Cielo oscuro:** la imagen guarda su propia curva, así que en Unity va sin conversión sRGB.
+- **Objetos repetidos:** en el editor se veían y en el APK faltaban público y árboles. Unity quita esas variantes si ningún material guardado las usa. Se arregla con `m_InstancingStripping: 2`.
+- **Capturas sin ventana:** la interfaz va en su propia imagen y se combina al guardar. Sobre la misma imagen de la cámara se encimaba y los botones salían opacos.
+- **Instalar Unity:** no abrir el editor mientras el instalador sigue trabajando, aunque la app ya aparezca en la carpeta. El primer intento falló al extraer; el segundo, sin tocarlo, terminó bien.
+- **Letra:** Saira Condensed, de Omnibus-Type, con licencia OFL 1.1, tomada de Google Fonts. La licencia está junto a los archivos en `unity/Assets/Resources/Fonts/`.
+
 ## 2026-12-28 · Claude Code · Pistas con vuelo por ambiente
 
 - **Varios vuelos por vuelta:** separar los datos (`courses.js`) del código permitió pasar de una a cuatro pistas sin tocar la física. La simulación avisó de lo que no se veía en el plano: pendientes de más de 26° y postas que ni el piloto automático alcanzaba.

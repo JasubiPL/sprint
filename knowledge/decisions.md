@@ -15,13 +15,13 @@
 - **2026-12-23 · Placa:** todos los autos llevan su nombre donde va la placa.
 - **2026-12-23 · Repositorio:** un commit por auto. Suben los scripts de regeneración y los renders, nunca los modelos.
 - **2026-12-26 · Multijugador web:** con Supabase, máximo 4 jugadores por sala, cuentas con usuario y contraseña, sin correo.
+- **2026-12-28 · Motor:** Unity. La primera versión es la [app para Android](../tools/unity/README.md).
 
 ## Preguntas abiertas
 
 Ningún agente las decide solo.
 
-1. Motor. Propuesta: Unity.
-2. ¿Habrá una cuarta forma tipo camioneta todoterreno, como en Extreme Racing?
-3. ¿Escala real o de juguete?
-4. ¿Hay combate con objetos, o solo carrera?
-5. ¿Mundo abierto o circuitos cerrados?
+1. ¿Habrá una cuarta forma tipo camioneta todoterreno, como en Extreme Racing?
+2. ¿Escala real o de juguete?
+3. ¿Hay combate con objetos, o solo carrera?
+4. ¿Mundo abierto o circuitos cerrados?

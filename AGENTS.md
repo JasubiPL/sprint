@@ -1,6 +1,6 @@
 # Guía para agentes (Claude Code, Codex y otros)
 
-**Sprint** es un juego de carreras en 3D con vehículos que se transforman en auto, lancha y avión según el tramo de la pista. Meta visual: realismo de simulador moderno, con pistas imposibles. Fase actual: modelos y renders en Blender. Motor de juego: **pendiente** (ver [`knowledge/decisions.md`](knowledge/decisions.md)).
+**Sprint** es un juego de carreras en 3D con vehículos que se transforman en auto, lancha y avión según el tramo de la pista. Meta visual: realismo de simulador moderno, con pistas imposibles. Fase actual: modelos y renders en Blender. Motor de juego: **Unity**, con la [app para Android](tools/unity/README.md) como primera versión.
 
 ## Al empezar
 
