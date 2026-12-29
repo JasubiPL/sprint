@@ -3,3 +3,15 @@
 README.md
 iterations.md
 renders/
+
+# El juego web ya no se publica: solo la portada.
+jugar.html
+sierra.html
+manifest.webmanifest
+js/
+cars/
+fans/
+tex/
+garage/*-k.webp
+garage/*-w.webp
+garage/lut.png

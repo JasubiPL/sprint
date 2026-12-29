@@ -8,7 +8,17 @@
 - **Objetos repetidos:** en el editor se veían y en el APK faltaban público y árboles. Unity quita esas variantes si ningún material guardado las usa. Se arregla con `m_InstancingStripping: 2`.
 - **Capturas sin ventana:** la interfaz va en su propia imagen y se combina al guardar. Sobre la misma imagen de la cámara se encimaba y los botones salían opacos.
 - **Instalar Unity:** no abrir el editor mientras el instalador sigue trabajando, aunque la app ya aparezca en la carpeta. El primer intento falló al extraer; el segundo, sin tocarlo, terminó bien.
+- **Botones que no salen en un celular real:** la app los ocultaba si `Gamepad.current` existía. Android registra como control algunos lectores de huellas, así que un celular sin control parecía tenerlo. Ahora solo se ocultan cuando llega una pulsación de control. Se reproduce en el emulador con `adb shell uinput` y un dispositivo con `BTN_GAMEPAD`.
+- **Sonido sin oírlo:** `SPRINT_SHOTS="sound;sound:0"` graba lo que sale del juego. Sin música se vio que el acelerón de gasolina saturaba y los botones quedaban tapados.
+- **Ruta local dentro del APK:** los pases de render de Unity guardan la ruta completa del archivo donde se declaran, con el nombre de usuario de la computadora. Se evita con `#line 1 "/sprint/PostFeature.cs"` al inicio; con un nombre relativo el compilador le vuelve a poner la carpeta. Se revisa buscando la ruta en el APK descomprimido.
 - **Letra:** Saira Condensed, de Omnibus-Type, con licencia OFL 1.1, tomada de Google Fonts. La licencia está junto a los archivos en `unity/Assets/Resources/Fonts/`.
+
+## 2026-12-28 · Claude Code · Portada del sitio
+
+- **Misma toma, dos formas:** auto y nave se renderizan con cámara, suelo y luz iguales, y la página descubre una sobre la otra. La pintura debe ser la misma en los dos modelos; con la de origen el auto salía rosado al sol.
+- **Suelo:** el asfalto solo parecía agua. Los pianos y la marca de parrilla le dan escala.
+- **Fuentes del render:** cielo [Zwartkops Curve Sunset](https://polyhaven.com/a/zwartkops_curve_sunset) y textura [Asphalt Track](https://polyhaven.com/a/asphalt_track), de Poly Haven, CC0. Se evitó el cielo de la recta porque muestra marcas reales.
+- **Descarga:** el APK pesa más de 100 MB y va en las versiones de GitHub; `/sprint.apk` redirige ahí.
 
 ## 2026-12-28 · Claude Code · Pistas con vuelo por ambiente
 

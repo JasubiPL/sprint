@@ -4,7 +4,6 @@
 
 | Tarea | Agente | Rama | Archivos reservados | Estado | Desde |
 | --- | --- | --- | --- | --- | --- |
-| Juego para Android con Unity (APK) | Claude Code | `feat/unity-android` | `unity/`, `tools/unity/` | APK 0.1.0 compilado y probado en emulador; falta probarlo en un celular real y el visto bueno del usuario | 2026-12-28 |
 | Prueba realista de la intro con Cycles | Claude Code | Sin rama; crear al retomar | `assets/scenes/race-intro/` | Un cuadro listo; espera la decisión del usuario | 2026-12-23 |
 
 
@@ -13,13 +12,15 @@
 
 1. Intro de carrera: decidir si se rehace con el acabado realista de Cycles (unas 12 h) y si va de día o al atardecer.
 2. Usar el Mustang como referencia de calidad para el siguiente exterior.
-3. Probar las pistas con vuelo en celulares reales, solo y en salas. La base de Supabase ya las acepta desde el 2026-12-28.
+3. Probar el APK 1.0.0 en celulares reales: botones, música y pistas con vuelo.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude Code | APK 1.0.0: los botones táctiles ya no desaparecen en celulares que registran un sensor como control, el taller tiene [música y efectos propios](../tools/unity/README.md#música-y-efectos) y los botones se leen sobre fondos claros. Comprobado en el emulador con un control falso. |
+| 2026-12-28 | Claude Code | [Portada](../web/README.md#portada) para `sprint.jasubip.com` con descarga del APK, GitHub y jasubip.com. El juego web deja de publicarse por decisión del usuario; su código se queda como base de la app. |
 | 2026-12-28 | Claude Code | [Sprint para Android con Unity](../tools/unity/README.md): las seis pistas, los once autos con sus naves, menús, controles táctiles y sonidos de la web en un APK firmado de 126 MB. En modo avión acelera sola. La física da las mismas carreras que la web. Probado en el emulador; faltan un celular real y las salas con amigos. |
 | 2026-12-28 | Claude Code | [Juego web](../web/README.md#menús): al abrir se ve el escudo de JasubiP y su sitio sobre fondo negro, y Ajustes tiene la pestaña Acerca de. Probado en Chrome en tamaños de computadora y celular, con teclado y con un control simulado. |
 | 2026-12-28 | Claude Code | Tres [pistas con vuelo](../web/README.md#pistas-con-vuelo) nuevas: Ciudad Neón, Glaciar Boreal y Cañón Rojo, de 5 a 6 km, con dos o tres vuelos por vuelta. Versión v3.0.0. Probadas con carreras simuladas, en Chrome y en sala con una base local. |
