@@ -1,0 +1,50 @@
+# Sprint para Android con Unity
+
+El juego de [`web/`](../../web/README.md) hecho en Unity 6.3 LTS con URP, como APK. La física, los rivales y las pistas son los mismos: el código de `unity/Assets/Scripts/Core` da las mismas carreras que la web, con menos de 1 cm de diferencia.
+
+## Generar y compilar
+
+Hace falta el juego web ya generado (`web/cars`, `web/tex` y `_out/web/glb`), Node 24, Chrome, ImageMagick y Unity 6000.3.31f1 con Android.
+
+```bash
+cd tools/web && npm install && cd ../..
+node tools/unity/assets.mjs        # pistas, autos, sonidos, texturas y datos
+tools/unity/build.sh setup         # escena, URP y ajustes de Android
+tools/unity/build.sh test          # física contra la web
+tools/unity/build.sh apk           # _out/unity/sprint.apk firmado
+```
+
+`assets.mjs --keep` no repite lo que ya existe. `build.sh dev` compila sin la llave de publicación.
+
+## Llave de firma
+
+`build.sh apk` crea la llave en `~/.sprint/` la primera vez. **Respáldala y no la subas:** Android solo acepta actualizaciones firmadas con la misma llave.
+
+## Capturas sin ventana
+
+```bash
+SPRINT_SHOTS="menu;race;circuito:14;neon:20:2;piloto:0:0:20" tools/unity/build.sh shots
+```
+
+Cada paso es `pista:segundos:cámara`. Un cuarto número espera al primer vuelo y avanza esos cuadros. `piloto:hands` suelta los controles al despegar y anota la velocidad. Las imágenes quedan en `_out/unity/shots`.
+
+## Cómo está armado
+
+| Carpeta | Qué tiene |
+| --- | --- |
+| `Scripts/Core` | Pista, física, vuelo, rivales y carrera. No depende de Unity |
+| `Scripts/Game/Pack.cs` | Lee los `.bytes` de `export-world.mjs` y `export-cars.mjs` |
+| `Scripts/Game/World.cs` | Escenario, objetos repetidos por celdas, cielo y luz |
+| `Scripts/Game/CarModel.cs` | Auto, nave y transformación |
+| `Scripts/Game/Game.cs` | Menú, fases de la carrera y ajuste automático de resolución |
+| `Shaders/World.shader` | Un material por clase de objeto, con las fórmulas de la web |
+
+Los ejes de Unity son `x`, altura y `y` de la pista. Los autos miran a `+Z`.
+
+## Diferencias con la web
+
+En modo avión la nave acelera sola: solo quedan la dirección, el freno, subir y bajar. Al aterrizar mantiene el gas 1.6 s mientras el dedo vuelve al pedal.
+
+## Qué falta
+
+Las salas con amigos no están en esta versión. Si cambia la física, las pistas o los autos de la web, hay que repetir `assets.mjs` y portar el cambio a `Scripts/Core`.
