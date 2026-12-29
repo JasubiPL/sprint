@@ -16,7 +16,7 @@ public sealed class Import : AssetPostprocessor
     }
     void OnPreprocessAudio()
     {
-        if (!assetPath.StartsWith("Assets/Resources/Audio")) return; var a = (AudioImporter)assetImporter; a.forceToMono = true; a.loadInBackground = false;
-        a.defaultSampleSettings = new AudioImporterSampleSettings { loadType = AudioClipLoadType.DecompressOnLoad, compressionFormat = AudioCompressionFormat.ADPCM, sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate, preloadAudioData = true, quality = 1 };
+        if (!assetPath.StartsWith("Assets/Resources/Audio")) return; var a = (AudioImporter)assetImporter; bool song = assetPath.EndsWith("/music.wav"); a.forceToMono = !song; a.loadInBackground = false;
+        a.defaultSampleSettings = new AudioImporterSampleSettings { loadType = song ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad, compressionFormat = song ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM, sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate, preloadAudioData = true, quality = song ? .7f : 1 };
     }
 }

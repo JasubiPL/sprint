@@ -114,9 +114,11 @@ namespace Sprint
         }
         static float Num2(double a, double b) => (float)Math.Sqrt(a * a + b * b);
 
+        // En carrera solo cuentan los botones: deslizar el dedo en un lector de huellas también manda flechas.
+        bool PadInput(Gamepad g) => g.buttonSouth.isPressed || g.buttonEast.isPressed || g.buttonWest.isPressed || g.buttonNorth.isPressed || g.startButton.isPressed || g.leftTrigger.ReadValue() > .5f || g.rightTrigger.ReadValue() > .5f || Race == null && (g.dpad.ReadValue().sqrMagnitude > .1f || g.leftStick.ReadValue().sqrMagnitude > .3f);
         void Keys()
         {
-            var k = Keyboard.current; var g = Gamepad.current; if (g != null && g.wasUpdatedThisFrame && (g.dpad.ReadValue().sqrMagnitude > .1f || g.leftStick.ReadValue().sqrMagnitude > .3f || g.buttonSouth.isPressed)) PadUsed = true; if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed) PadUsed = false; bool back = k != null && k.escapeKey.wasPressedThisFrame || g != null && g.startButton.wasPressedThisFrame;
+            var k = Keyboard.current; var g = Gamepad.current; if (g != null && g.wasUpdatedThisFrame && PadInput(g)) PadUsed = true; if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed) PadUsed = false; bool back = k != null && k.escapeKey.wasPressedThisFrame || g != null && g.startButton.wasPressedThisFrame;
             if (Race == null || Phase == "done") { if (back || g != null && g.buttonEast.wasPressedThisFrame) menu.Back(); return; }
             if (back || k != null && k.pKey.wasPressedThisFrame) { Pause(!Paused); return; } if (Paused) { if (g != null && g.buttonEast.wasPressedThisFrame) Pause(false); return; }
             if (k != null) { if (k.cKey.wasPressedThisFrame) NextCam(); if (k.rKey.wasPressedThisFrame) ResetCar(); if (k.fKey.wasPressedThisFrame) hud.ToggleFps(); if (k.enterKey.wasPressedThisFrame) ctl.Tapped = true; }
@@ -125,7 +127,7 @@ namespace Sprint
         public float ManualDt;
         void Update()
         {
-            float dt = ManualDt > 0 ? ManualDt : Mathf.Min(Time.unscaledDeltaTime, .1f); if (Busy) return; Keys(); menu.Update(dt); if (Race == null) { Audio.Update(dt, null, cam.transform, null, 0, false, 0); return; }
+            float dt = ManualDt > 0 ? ManualDt : Mathf.Min(Time.unscaledDeltaTime, .1f); Audio.Menu(dt, Race == null && !Busy && Set.music); if (Busy) return; Keys(); if (Race != null && hud.Touch != Controls.HasTouch) { hud.TouchPads(Phase is not ("finish" or "done")); hud.Layout(); } menu.Update(dt); if (Race == null) { Audio.Update(dt, null, cam.transform, null, 0, false, 0); return; }
             if (!Paused)
             {
                 Tick(dt); if (Race == null) return; foreach (var m in models) { if (m != Player) { float d = (m.Root.transform.position + Vector3.up * .8f - cam.transform.position).magnitude; m.Near = Mathf.Clamp01((d - 4.5f) / 4 + (m.Body.Air ? 0 : 1)); } m.Sync(dt); }

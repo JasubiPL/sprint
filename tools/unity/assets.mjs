@@ -7,6 +7,7 @@ const here=path.dirname(new URL(import.meta.url).pathname),root=path.resolve(her
 const node=(f,...a)=>run(process.execPath,[path.join(here,f),...a],{stdio:'inherit',cwd:root}),has=d=>keep&&fs.existsSync(d)&&fs.readdirSync(d).length>0,mk=d=>(fs.mkdirSync(d,{recursive:true}),d);
 const T=mk(path.join(out,'Textures')),K=mk(path.join(out,'Tracks')),C=mk(path.join(out,'Cars')),G=mk(path.join(out,'Garage')),U=mk(path.join(out,'Ui'));
 if(!has(path.join(out,'Audio')))node('export-audio.mjs',path.join(out,'Audio'));
+if(!keep||!fs.existsSync(path.join(out,'Audio/music.wav')))node('export-music.mjs',path.join(out,'Audio'));
 node('export-data.mjs',path.join(out,'Data'),path.join(root,'unity/Assets/Tests/Data'));
 if(!has(K)){const tmp=fs.mkdtempSync(path.join(root,'_out/unity-'));node('export-world.mjs',tmp);for(const f of fs.readdirSync(tmp))fs.copyFileSync(path.join(tmp,f),path.join(f.endsWith('.bytes')?K:T,f));fs.rmSync(tmp,{recursive:true})}
 if(!has(C))node('export-cars.mjs','_out/web/glb',C);

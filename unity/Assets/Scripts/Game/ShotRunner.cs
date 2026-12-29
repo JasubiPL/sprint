@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using Sprint.Core;
 using UnityEditor;
@@ -28,6 +29,29 @@ public sealed class ShotRunner : MonoBehaviour
         for (int i = 0; i < a.Length; i++) { float k = 1 - b[i].a / 255f; a[i] = new Color32(Mix(a[i].r, b[i].r, k), Mix(a[i].g, b[i].g, k), Mix(a[i].b, b[i].b, k), 255); }
         var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.SetPixels32(a); File.WriteAllBytes(Path.Combine(dir, n + ".png"), t.EncodeToPNG()); Destroy(t); Debug.Log("SHOT " + n);
     }
+    // Graba lo que suena: taller, cambio de auto, botones y salida a carrera. Deja sound.wav y anota en qué segundo pasó cada cosa.
+    sealed class Tape : MonoBehaviour { public readonly List<float> A = new List<float>(); public int Ch = 2; void OnAudioFilterRead(float[] d, int c) { Ch = c; lock (A) A.AddRange(d); } }
+    IEnumerator Listen(bool song)
+    {
+        var g = Game.I; if (g.Race != null) g.ToMenu(); g.ManualDt = 0; g.Set.music = song; var tape = g.cam.gameObject.AddComponent<Tape>(); int hz = AudioSettings.outputSampleRate; float Now() { lock (tape.A) return tape.A.Count / (float)(tape.Ch * hz); } void Mark(string n) => Debug.Log($"SHOT sonido {n} {Now():0.00}");
+        yield return new WaitForSecondsRealtime(3); Mark("auto"); g.Ui.Turn(-1); yield return new WaitForSecondsRealtime(3); Mark("electrico"); while (Catalog.Car(g.Set.car).engine != "electric") g.Ui.Turn(1); yield return new WaitForSecondsRealtime(3);
+        foreach (var k in new[] { "tap", "tick", "back", "paint" }) { Mark(k); Sound.Fx(k); yield return new WaitForSecondsRealtime(1); } Mark("correr"); Sound.Fx("go"); g.Run(); yield return null; while (g.Busy) yield return null; Mark("pista"); yield return new WaitForSecondsRealtime(3); Mark("fin"); Destroy(tape);
+        using var w = new BinaryWriter(File.Create(Path.Combine(dir, "sound.wav"))); int n = tape.A.Count; void S(string s) => w.Write(System.Text.Encoding.ASCII.GetBytes(s)); S("RIFF"); w.Write(36 + n * 2); S("WAVEfmt "); w.Write(16); w.Write((short)1); w.Write((short)tape.Ch); w.Write(hz); w.Write(hz * tape.Ch * 2); w.Write((short)(tape.Ch * 2)); w.Write((short)16); S("data"); w.Write(n * 2); foreach (float v in tape.A) w.Write((short)(Mathf.Clamp(v, -1, 1) * 32767)); g.ToMenu();
+    }
+    // Fijas para la portada: congela la carrera al cruzar el portal y saca al auto, la mezcla y la nave desde la misma cámara.
+    // SPRINT_VIEWS="ángulo,altura,distancia,campo,desvío;…" con el ángulo medido desde el frente del auto.
+    IEnumerator Cine(string track)
+    {
+        var g = Game.I; if (g.Race != null) g.ToMenu(); g.Set.track = track; g.Auto = true; g.Run(); yield return null; while (g.Busy) yield return null; g.ManualDt = 1 / 60f; g.SkipIntro();
+        while (!(g.Phase == "go" && g.Race.Player.Air && g.Race.Player.Form >= .45)) yield return null; g.Pause(true); var b = g.Race.Player; var r = g.Player.Root.transform; int n = 0;
+        foreach (var v in Env("SPRINT_VIEWS", "38,1.2,8,34,0").Split(';'))
+        {
+            var q = Array.ConvertAll(v.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)); var fwd = Vector3.ProjectOnPlane(r.forward, Vector3.up).normalized; var at = r.position + Vector3.up * .6f; var t = g.cam.transform; t.position = at + Quaternion.AngleAxis(q[0], Vector3.up) * fwd * q[2] + Vector3.up * (q[1] - .6f); t.LookAt(at); t.position += t.right * q[4]; g.cam.fieldOfView = q[3];
+            foreach (var (f, k) in new[] { (0f, "auto"), (.5f, "mezcla"), (1f, "nave") }) { b.Form = f; for (int i = 0; i < 3; i++) { g.Player.Sync(.2f); yield return null; } File.WriteAllBytes(Path.Combine(dir, $"cine-{track}-{n}-{k}.png"), Png(Read(rt))); Debug.Log($"SHOT cine-{track}-{n}-{k}"); } n++;
+        }
+        g.Pause(false); g.ManualDt = 0;
+    }
+    byte[] Png(Color32[] a) { var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.SetPixels32(a); var d = t.EncodeToPNG(); Destroy(t); return d; }
     IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
     IEnumerator Go()
     {
@@ -40,6 +64,8 @@ public sealed class ShotRunner : MonoBehaviour
             if (a[0] == "settings") { g.Ui.SetTab(a.Length > 1 ? a[1] : "ctl"); yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
             if (a[0] == "car") { g.Set.car = a[1]; g.Set.color = a.Length > 2 ? "#" + a[2] : ""; g.Ui.Refresh(); continue; }
             if (a[0] == "set") { g.Set.dir = a[1]; if (a.Length > 2) g.Set.throttle = a[2]; continue; }
+            if (a[0] == "sound") { yield return Listen(a.Length < 2); continue; }
+            if (a[0] == "cine") { yield return Cine(a[1]); continue; }
             if (g.Set.track != a[0] || g.Race == null || g.Phase == "done") { if (g.Race != null) g.ToMenu(); g.Set.track = a[0]; g.Auto = true; float t0 = Time.realtimeSinceStartup; g.Run(); yield return null; while (g.Busy) yield return null; Debug.Log($"SHOT carga {a[0]} {Time.realtimeSinceStartup - t0:0.0} s"); g.ManualDt = 1 / 30f; }
             if (a.Length > 1 && a[1] == "pause") { g.Pause(true); yield return Frames(8); Save(name); g.Pause(false); continue; }
             if (a.Length > 1 && a[1] == "intro") { yield return Frames(a.Length > 2 ? int.Parse(a[2]) : 30); Save(name); continue; }

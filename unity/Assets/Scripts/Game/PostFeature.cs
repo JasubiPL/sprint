@@ -1,3 +1,5 @@
+// Sin esto, el nombre del paso guarda en el APK la ruta completa de este archivo en la computadora que compila.
+#line 1 "/sprint/PostFeature.cs"
 using Sprint.Core;
 using UnityEngine;
 using UnityEngine.Rendering;

@@ -28,6 +28,12 @@ SPRINT_SHOTS="menu;race;circuito:14;neon:20:2;piloto:0:0:20" tools/unity/build.s
 
 Cada paso es `pista:segundos:cámara`. Un cuarto número espera al primer vuelo y avanza esos cuadros. `piloto:hands` suelta los controles al despegar y anota la velocidad. Las imágenes quedan en `_out/unity/shots`.
 
+`sound` graba 16 s de lo que suena en el taller y al salir a la pista; `sound:0` lo hace sin música. `cine:pista` congela el auto al cruzar el portal y lo captura como auto, mezcla y nave.
+
+## Música y efectos
+
+`export-music.mjs` compone la música del taller (32 compases, 74 s en bucle) y los efectos de los botones. Todo es síntesis propia. Al elegir un auto se oye su propio motor. La música se apaga en Ajustes, Sonido.
+
 ## Cómo está armado
 
 | Carpeta | Qué tiene |
@@ -44,6 +50,8 @@ Los ejes de Unity son `x`, altura y `y` de la pista. Los autos miran a `+Z`.
 ## Diferencias con la web
 
 En modo avión la nave acelera sola: solo quedan la dirección, el freno, subir y bajar. Al aterrizar mantiene el gas 1.6 s mientras el dedo vuelve al pedal.
+
+Los botones táctiles se ocultan solo cuando se usa un control. Un toque en la pantalla los regresa.
 
 ## Qué falta
 

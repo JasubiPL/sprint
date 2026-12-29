@@ -34,6 +34,20 @@ namespace Sprint
             }
             var s = shots[si = (si + 1) % shots.Length]; s.clip = c; s.volume = Mathf.Clamp01(v * 2.2f); s.pitch = 1; s.panStereo = 0; s.Play();
         }
+        // ---------- taller: música, efectos de los botones y acelerón del auto elegido
+        AudioSource music; readonly AudioSource[] rev = new AudioSource[2]; readonly float[] revAt = { 2100, 5000 }; float mus, revT = 9, revVol;
+        public static void Fx(string k, float vol = 1) { if (Game.I != null && Game.I.Audio != null) Game.I.Audio.Shot("ui-" + k, vol); }
+        public void Rev(string engine)
+        {
+            for (int i = 0; i < 2; i++) { if (!rev[i]) { rev[i] = Src(root, null); rev[i].loop = true; } rev[i].volume = 0; rev[i].clip = Clip($"{engine}-{revAt[i]}-1"); rev[i].Play(); } revT = -.14f; revVol = engine == "electric" ? .85f : .4f;
+        }
+        public void Menu(float dt, bool on)
+        {
+            if (on && !music) { music = Src(root, Clip("music")); music.loop = true; music.volume = 0; } bool busy = revT < 1.5f;
+            if (music) { if (on && !music.isPlaying) { music.Play(); music.UnPause(); } mus = Mathf.MoveTowards(mus, on ? busy ? .16f : .38f : 0, dt * (busy ? 1.4f : on ? .3f : .9f)); music.volume = mus; if (!on && mus <= 0 && music.isPlaying) music.Pause(); }
+            if (!busy) return; revT += dt; float t = Mathf.Max(0, revT), up = Mathf.Clamp01(t / .34f), rpm = t < .34f ? 1100 + 4700 * up * up * (3 - 2 * up) : 1100 + 4700 * Mathf.Exp(-(t - .34f) * 4), v = revT <= 0 || Game.I.Race != null ? 0 : revVol * Mathf.Min(1, t / .05f) * Mathf.Clamp01((1.5f - t) / .7f), x = Mathf.InverseLerp(2400, 4600, rpm);
+            for (int i = 0; i < 2; i++) { rev[i].pitch = Mathf.Clamp(rpm / revAt[i], .3f, 3); rev[i].volume = v * Mathf.Sqrt(i == 0 ? 1 - x : x); if (revT >= 1.5f) rev[i].Stop(); }
+        }
         public void ClearCars() { foreach (var e in cars) Object.Destroy(e.Go); cars.Clear(); }
         public void SetCars(List<CarBody> list)
         {

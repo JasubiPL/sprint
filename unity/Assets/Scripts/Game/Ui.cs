@@ -41,9 +41,9 @@ namespace Sprint
         }
         // Título: letra negra, inclinada y en mayúsculas.
         public static Label Big(VisualElement p, string t, float size, Color? c = null, bool shadow = false) { var l = Text(p, t.ToUpper(CultureInfo.GetCultureInfo("es-MX")), size, "Black", c, shadow); l.style.unityFontStyleAndWeight = FontStyle.Italic; return l; }
-        public static Button Btn(VisualElement p, Color bg, Action f)
+        public static Button Btn(VisualElement p, Color bg, Action f, string fx = "tap")
         {
-            var b = new Button(); b.text = ""; Pad(b, 0, 0); Margin(b); Border(b, 0, None); Round(b, 0); b.style.backgroundColor = bg; b.style.color = Pap; b.style.fontSize = 17; b.style.unityBackgroundImageTintColor = Color.white; b.style.backgroundImage = StyleKeyword.None; b.focusable = true; b.clicked += () => { Controls.Buzz(8, 50); f(); };
+            var b = new Button(); b.text = ""; Pad(b, 0, 0); Margin(b); Border(b, 0, None); Round(b, 0); b.style.backgroundColor = bg; b.style.color = Pap; b.style.fontSize = 17; b.style.unityBackgroundImageTintColor = Color.white; b.style.backgroundImage = StyleKeyword.None; b.focusable = true; b.clicked += () => { Controls.Buzz(8, 50); if (fx != "") Sound.Fx(fx); f(); };
             b.RegisterCallback<FocusInEvent>(_ => { if (Game.PadUsed) Border(b, 4, Yel); }); b.RegisterCallback<FocusOutEvent>(_ => Border(b, 0, None)); b.RegisterCallback<PointerDownEvent>(_ => b.style.opacity = .75f, TrickleDown.TrickleDown); b.RegisterCallback<PointerUpEvent>(_ => b.style.opacity = 1, TrickleDown.TrickleDown); b.RegisterCallback<PointerCancelEvent>(_ => b.style.opacity = 1); b.RegisterCallback<PointerLeaveEvent>(_ => b.style.opacity = 1); p?.Add(b); return b;
         }
         // Botón de lista con icono y texto.

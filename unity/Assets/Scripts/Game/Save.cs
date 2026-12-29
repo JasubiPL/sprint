@@ -7,7 +7,7 @@ namespace Sprint
 {
     [Serializable] public class Config
     {
-        public string car = "c750", color = "", level = "normal", track = "circuito", dir = "btns", throttle = "pedal", q = "alta"; public int rivals = 4, sens = 1, size = 1, tips; public bool assist = true, sound = true, help = true, left, vibrate = true;
+        public string car = "c750", color = "", level = "normal", track = "circuito", dir = "btns", throttle = "pedal", q = "alta"; public int rivals = 4, sens = 1, size = 1, tips; public bool assist = true, sound = true, music = true, help = true, left, vibrate = true;
         public List<string> keys = new List<string>(); public List<float> times = new List<float>();
         public float Best(string k) { int i = keys.IndexOf(k); return i < 0 ? float.PositiveInfinity : times[i]; }
         public void SetBest(string k, float t) { int i = keys.IndexOf(k); if (i < 0) { keys.Add(k); times.Add(t); } else times[i] = t; }

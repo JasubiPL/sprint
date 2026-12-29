@@ -13,7 +13,8 @@ namespace Sprint
         public CarInput In; double man; bool holdUp; float glide; readonly Hud hud; readonly Config set;
         readonly Dictionary<int, string> own = new Dictionary<int, string>(); readonly HashSet<int> keep = new HashSet<int>(); readonly Dictionary<int, char> side = new Dictionary<int, char>(); readonly HashSet<string> on = new HashSet<string>(); readonly List<int> gone = new List<int>();
         int steerId = -1; float x0, a0, ang, steer; public bool Tapped; public static bool Force;
-        public static bool HasTouch => Force || Application.isMobilePlatform && Gamepad.current == null || Touchscreen.current != null && Gamepad.current == null;
+        // Que haya un control conectado no basta para quitar los botones: Android registra como control el lector de huellas de algunos celulares.
+        public static bool HasTouch => Force || (Application.isMobilePlatform || Touchscreen.current != null) && !Game.PadUsed;
         public Controls(Hud h, Config c) { hud = h; set = c; }
         public void Reset() { own.Clear(); keep.Clear(); side.Clear(); on.Clear(); steerId = -1; steer = ang = 0; man = 0; holdUp = false; glide = 0; hud.Press(on); hud.Steer(0); }
 
@@ -78,7 +79,7 @@ namespace Sprint
                 Touches(); int d = (on.Contains("sl") ? 1 : 0) - (on.Contains("sr") ? 1 : 0); if (d != 0) { s = d; arrows = true; } if (steer != 0) { s = Mathf.Sign(steer) * Mathf.Pow(Mathf.Abs(steer), 1.45f); an = true; }
                 if (on.Contains("gas")) t = 1; if (on.Contains("brk")) b = 1; h |= on.Contains("hb"); if (set.throttle == "auto" && b == 0) t = go ? 1 : lights ? .5 : 0;
             }
-            var g = Gamepad.current;
+            var g = Game.PadUsed ? Gamepad.current : null;
             if (g != null)
             {
                 float a = g.leftStick.x.ReadUnprocessedValue(); if (Mathf.Abs(a) > .1f) { s = -Mathf.Sign(a) * Mathf.Pow((Mathf.Abs(a) - .1f) / .9f, 1.5f); an = true; } t = System.Math.Max(t, Mathf.Max(g.rightTrigger.ReadValue(), g.buttonSouth.ReadValue())); b = System.Math.Max(b, Mathf.Max(g.leftTrigger.ReadValue(), g.buttonWest.ReadValue())); h |= g.buttonEast.isPressed;

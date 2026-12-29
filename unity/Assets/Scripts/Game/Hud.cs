@@ -37,7 +37,7 @@ namespace Sprint
         readonly VisualElement rim;
         void Pad(string id, string icon, string text, Rect? view)
         {
-            var e = Ui.Abs(Box(pads, Ui.C(246, 243, 236, .18f))); Ui.Border(e, 2, Ui.C(246, 243, 236, .62f)); e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; var s = new Svg(view != null ? icon : Icons.All[icon], view ?? new Rect(0, 0, 24, 24), view != null ? 4 : 3.2f) { name = "i" }; e.Add(s); if (text != "") Ui.Margin(Ui.Text(e, text, 14, "Bold"), 7); ped[id] = e;
+            var e = Ui.Abs(Box(pads, Idle)); Ui.Border(e, 2, Ui.C(246, 243, 236, .8f)); e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; var s = new Svg(view != null ? icon : Icons.All[icon], view ?? new Rect(0, 0, 24, 24), view != null ? 4 : 3.2f) { name = "i" }; e.Add(s); if (text != "") Ui.Margin(Ui.Text(e, text, 14, "Bold"), 7); ped[id] = e;
         }
         // Mide lo mismo que la web: k es el tamaño elegido y b el margen inferior.
         public void Layout()
@@ -55,13 +55,15 @@ namespace Sprint
         public string PadAt(string[] ids, Vector2 p) { string r = null; float m = 26; foreach (var i in ids) { var e = ped[i]; if (e.resolvedStyle.display == DisplayStyle.None) continue; var b = e.worldBound; float d = new Vector2(Mathf.Max(b.xMin - p.x, 0, p.x - b.xMax), Mathf.Max(b.yMin - p.y, 0, p.y - b.yMax)).magnitude; if (d < m) { m = d; r = i; } } return r; }
         public void Press(HashSet<string> on)
         {
-            foreach (var (id, e) in ped) { bool v = on.Contains(id); var bg = !v ? Ui.C(246, 243, 236, .18f) : id == "brk" ? Ui.Red : id == "hb" ? Ui.Yel : Ui.C(246, 243, 236, .88f); var fg = !v || id == "brk" ? Ui.Pap : Ui.Ink; e.style.backgroundColor = bg; e.style.color = fg; foreach (var q in e.Children()) { q.style.color = fg; q.MarkDirtyRepaint(); } e.style.scale = v ? new Vector2(.95f, .95f) : Vector2.one; }
+            foreach (var (id, e) in ped) { bool v = on.Contains(id); var bg = !v ? Idle : id == "brk" ? Ui.Red : id == "hb" ? Ui.Yel : Ui.C(246, 243, 236, .88f); var fg = !v || id == "brk" ? Ui.Pap : Ui.Ink; e.style.backgroundColor = bg; e.style.color = fg; foreach (var q in e.Children()) { q.style.color = fg; q.MarkDirtyRepaint(); } e.style.scale = v ? new Vector2(.95f, .95f) : Vector2.one; }
         }
         public void Steer(float v) { if (game.Set.dir == "wheel") wheel.style.rotate = new Rotate(new Angle(v * Mathf.Rad2Deg)); else knob.style.translate = new Translate(v * (slide.resolvedStyle.width - knob.resolvedStyle.width) / 2 * .9f, 0); }
         public void PlaceSlide(Vector2 p) { var b = slide.parent.worldBound; float w = slide.resolvedStyle.width, h = slide.resolvedStyle.height; slide.style.right = StyleKeyword.Auto; slide.style.left = Mathf.Clamp(p.x - b.x - w / 2, 6, b.width - w - 6); slide.style.bottom = Mathf.Clamp(b.yMax - p.y - h / 2, 8, b.height * .6f); }
 
         public void Show(bool v) => root.style.display = v ? DisplayStyle.Flex : DisplayStyle.None;
-        public void TouchPads(bool v) => pads.style.display = v && Controls.HasTouch ? DisplayStyle.Flex : DisplayStyle.None;
+        static Color Idle => Ui.C(18, 19, 24, .46f);   // Oscuro: con fondo claro se perdían sobre nieve, arena y pianos.
+        public bool Touch { get; private set; }
+        public void TouchPads(bool v) { Touch = Controls.HasTouch; pads.style.display = v && Touch ? DisplayStyle.Flex : DisplayStyle.None; }
         public void ToggleFps() { showFps = !showFps; fps.style.display = showFps ? DisplayStyle.Flex : DisplayStyle.None; }
         public void Begin(Race r) { flying = false; kmhN = -1; gearN = -99; posN = 0; t = 0; toastLeft = 0; toast.style.display = DisplayStyle.None; alt.style.display = DisplayStyle.None; Lights(-1); total.text = "/" + r.Cars.Count; map.Set(r.Track); Show(true); TouchPads(true); Layout(); root.schedule.Execute(Layout).ExecuteLater(60); }
         public void Lights(int n) { lights.style.display = n < 0 ? DisplayStyle.None : DisplayStyle.Flex; int i = 0; foreach (var e in lights.Children()) e.style.backgroundColor = i++ < n ? Ui.C(255, 42, 34) : Ui.C(43, 18, 20); }
