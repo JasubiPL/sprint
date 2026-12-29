@@ -1,4 +1,6 @@
-# Sprint en el navegador
+# Sitio y versión web de Sprint
+
+**El juego web ya no se publica desde el 2026-12-28.** En `sprint.jasubip.com` solo está la [portada](#portada) con la descarga del APK. El código sigue aquí porque la [app](../tools/unity/README.md) toma de él la física, las pistas, las texturas y los sonidos, y se compara con él.
 
 ![Carrera con el Ferri 458 Italia](renders/race.webp)
 
@@ -138,12 +140,22 @@ Con **Ayudas** activadas, el auto del jugador dobla más fácil que en la físic
 ## Pantalla completa e instalación
 
 - Se activa en **Ajustes, Imagen**. En celular, Correr también la activa, salvo que la persona haya elegido la vista normal.
-- Es una aplicación web instalable: `manifest.webmanifest`, `icons/` y `sw.js`. En Android aparece **Instalar** en Ajustes, Imagen; en iPhone se usa Compartir y Agregar a inicio, porque Safari no permite la pantalla completa desde la página.
-- `sw.js` guarda modelos, texturas y librerías, y el juego abre sin internet. **Al cambiar modelos o texturas, sube el número de `ASSETS`** (también con las imágenes de `garage/`) para que se descarguen de nuevo.
+
+## Portada
+
+`index.html` es la portada con la descarga del APK. El juego está en `jugar.html`, solo en local. `sw.js` borra la copia sin conexión que guardaron los equipos que ya habían jugado.
+
+```bash
+node tools/web/landing.mjs      # portada, llms.txt, robots.txt y sitemap.xml
+```
+
+La página se genera: los datos salen del juego y del APK de `_out/unity/`, con su tamaño y su SHA-256. Los estilos y el portal están en `landing/`. Las imágenes del auto y la nave salen de `tools/blender/landing.py`.
+
+**Al cambiar el APK:** sube la versión en `landing.mjs` y en la redirección de `/sprint.apk` de `vercel.json`, vuelve a generar y publica el APK en GitHub antes que la página.
 
 ## Publicar en Vercel
 
-Después de `build.py`, publica la carpeta `web/` como sitio estático (`npx vercel --prod` dentro de ella). Conectar el repo no basta: los modelos no están ahí. Como `.gitignore` está en la raíz, la terminal de Vercel sí sube `cars/`, `fans/` y `tex/` al trabajar desde `web/`.
+Publica la carpeta `web/` como sitio estático (`npx vercel --prod` dentro de ella). `.vercelignore` deja fuera el juego web, sus modelos y sus texturas.
 
 ## Código
 

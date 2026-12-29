@@ -2,29 +2,28 @@
 
 # Sprint
 
-**Carreras en 3D con autos realistas, directo en el navegador.**
+**Carreras en 3D con autos realistas, para Android.**
 
-### [▶ Jugar ahora](https://sprint.jasubip.com)
+### [Descargar para Android](https://sprint.jasubip.com)
 
-Gratis y sin descargas · Computadora y celular
+Gratis · Android 9 o superior
 
 [![Carrera con el Ferri 458 Italia](web/renders/race.webp)](https://sprint.jasubip.com)
 
-[Última versión](https://github.com/JasubiPL/sprint/releases/latest) · [Juego web](web/README.md) · [Catálogo de autos](assets/vehicles/README.md) · [Video de la intro](assets/scenes/race-intro/renders/race-intro-1080p.mp4)
+[Última versión](https://github.com/JasubiPL/sprint/releases/latest) · [App para Android](tools/unity/README.md) · [Catálogo de autos](assets/vehicles/README.md) · [Video de la intro](assets/scenes/race-intro/renders/race-intro-1080p.mp4)
 
 </div>
 
 ## Qué trae
 
 - **Carreras de 2 a 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
-- **Con amigos:** salas de hasta 4 jugadores con un enlace o un código. Solo esto necesita cuenta, con usuario y contraseña.
-- **[Seis pistas](#las-pistas):** dos de asfalto y cuatro que alternan auto y avión. Al ganar una se avanza a la siguiente, y todas se corren solo o con amigos.
+- **[Seis pistas](#las-pistas):** dos de asfalto y cuatro que alternan auto y avión. Al ganar una se avanza a la siguiente, y todas se corren contra rivales.
 - **Autos que vuelan:** al cruzar un portal, cada auto se transforma en su propia nave, sin cortes y sin perder el control.
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
 - **Sonido propio** para cada tipo de motor.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción, estabilidad y giro.
-- **Teclado, control de PlayStation o Xbox, o pantalla táctil.** Con control se juega todo, también los menús. En celular se ajustan los botones y la sensibilidad.
-- **Instalable** como aplicación. Después de la primera carga abre sin internet.
+- **Pantalla táctil o control** de PlayStation o Xbox.
+- **Sin internet y sin cuenta.** Solo hace falta conexión para descargar el APK.
 
 ## Las pistas
 
@@ -40,18 +39,7 @@ Gratis y sin descargas · Computadora y celular
 
 ## Controles
 
-| Acción | Teclado | PlayStation | Xbox | Táctil |
-| --- | --- | --- | --- | --- |
-| Girar | Flechas o A y D | Palanca izquierda | Palanca izquierda | Flechas, volante o deslizar |
-| Acelerar y frenar | Flechas o W y S | R2 y L2 | RT y LT | Pedales |
-| Derrapar | Espacio | ○ | B | Botón Derrape |
-| Cámara | C | △ | Y | Icono de arriba |
-| Volver a la pista | R | Create | Ver | Icono de arriba |
-| Pausa | P | Options | Menú | Icono de arriba |
-| Elegir y volver en menús | Mouse | ✕ y ○ | A y B | Tocar |
-| Cambiar de auto | Flechas | L1 y R1 | LB y RB | Tocar |
-
-**Usar un control en Mac o PC:** conéctalo por cable o Bluetooth, abre el juego y presiona cualquier botón. Para emparejar uno de PS5, mantén presionados Create y PS hasta que la luz parpadee y elígelo en los ajustes de Bluetooth.
+En pantalla: flechas para girar, gas, freno y derrape. En el aire la nave acelera sola y los botones cambian a subir, bajar y freno.
 
 ## Los autos
 
@@ -79,16 +67,17 @@ git clone https://github.com/JasubiPL/sprint.git
 cd sprint
 pip install -r requirements.txt
 python3 tools/web/build.py            # unos 5 min la primera vez
-python3 -m http.server -d web 8000    # abre http://localhost:8000
+python3 -m http.server -d web 8000
 ```
 
-Los detalles y la publicación en Vercel están en la [guía del juego web](web/README.md).
+Esto abre la versión web en `http://localhost:8000/jugar.html`. Ya no se publica, pero es la base de la app. Para compilar el APK sigue la [guía de Unity](tools/unity/README.md).
 
 ## Cómo está organizado
 
 | Carpeta | Contenido |
 | --- | --- |
-| [`web/`](web/README.md) | El juego: física, rivales, sonido, gráficos y controles, con Three.js |
+| [`unity/`](tools/unity/README.md) | La app para Android |
+| [`web/`](web/README.md) | La portada del sitio y la versión web de la que sale la app: física, pistas y sonido |
 | [`assets/vehicles/`](assets/vehicles/README.md) | Generadores, medidas y renders de cada auto |
 | [`assets/scenes/`](assets/scenes/race-intro/README.md) | La intro de carrera |
 | `tools/` | Herramientas de Blender, exportación web y revisión |

@@ -28,7 +28,6 @@ const standalone=()=>matchMedia('(display-mode:fullscreen),(display-mode:standal
 const goFull=()=>{try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch?.(()=>{})}catch{}};
 const top1=self===self.top,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
 const canInstall=()=>top1&&!standalone()&&(!!self.sprintInstall||ios);
-if(top1&&'serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('sprint-install',()=>sheet=='settings'&&settings());addEventListener('appinstalled',()=>{self.sprintInstall=null;if(sheet=='settings')settings()});
 async function install(){const e=self.sprintInstall;if(e){e.prompt();await e.userChoice.catch(()=>{});self.sprintInstall=null;if(sheet=='settings')settings();return}
   put('install','panel',M.head('Instalar')+'<div class="bd"><p>Así se juega a pantalla completa, sin la barra del navegador.</p><ol><li>Toca el botón Compartir del navegador.</li><li>Elige Agregar a inicio.</li><li>Abre Sprint desde el icono nuevo.</li></ol></div>')}
