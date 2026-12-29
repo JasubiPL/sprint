@@ -1,5 +1,16 @@
 # Bitácora de descubrimientos
 
+## 2026-12-28 · Claude · Naves ajustadas a su lámina
+
+- **Comparar en el mismo lugar:** `tools/blender/shared/blueprint.py` guarda la escala de cada lámina. La vista `sheet` rinde el modelo en los mismos píxeles, así que la imagen encimada muestra en rojo lo que falta y en azul lo que sobra. A ojo, una nave 47 % más ancha que su lámina había pasado la revisión.
+- **Paneles con nombre:** para cuerpos facetados, escribir cada vértice leído de la lámina y cada cara con su material (`aircraft_panels.py`). Queda más parecido que un cuerpo por secciones, porque las aristas y los colores caen donde están dibujados.
+- **Alas con hueco:** `Slab` rellena el contorno de la planta y toma la altura de una función. Para que el hueco se vea de frente, el ala va inclinada: borde delantero bajo y trasero alto.
+- **Láminas que se contradicen:** el Seal y el U9 están dibujados desde arriba de frente y por detrás, y varios perfiles están en ángulo. Manda la planta para el contorno y el frente para las alturas. La cámara de la hoja usa el mismo ángulo del dibujo.
+- **Porcentaje de coincidencia:** solo sirve cuando el dibujo es ortográfico. En las vistas en ángulo baja aunque las piezas estén bien. En las naves claras el fondo se confunde con la pintura.
+- **Error que costó tiempo:** el máximo entre cuerpo y ala dejaba la punta plana, porque el cuerpo seguía activo lejos del eje. Hay que apagarlo al salir de su ancho.
+- **Luces de color:** con AgX se lavan. En las vistas de estudio se baja su emisión a 42 %.
+- **Tiempo:** 3 min por nave en 2 núcleos, con las cuatro vistas y tres tomas de estudio a 1200 px.
+
 ## 2026-12-28 · Codex · Exteriores aéreos de la flota
 
 - **Huecos alares.** Unir dos pieles y cerrar el borde del hueco con un conducto inclinado permite que la abertura exista en tres dimensiones. Un hueco que solo cruza la planta se cierra a la vista frontal.

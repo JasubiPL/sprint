@@ -19,6 +19,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude | Las diez naves del [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) rehechas sobre su lámina: ocho desde cero y los Ferri 458 y 488 corregidos. Cada ficha tiene la comparación lámina y modelo, y las diferencias que quedan. Falta la aprobación del usuario. |
 | 2026-12-28 | Codex | Revisó los Ferri 458 y 488 y modeló los ocho exteriores restantes. El [catálogo aéreo](../assets/vehicles/README.md#formas-aéreas) reúne once naves con sus láminas, vistas de revisión y generadores de Blender. |
 | 2026-12-28 | Claude | Naves del [Ferri 458 Italia](../assets/vehicles/ferrari/458-italia-2010/concepts/flight/README.md) y del [Ferri 488 GTB](../assets/vehicles/ferrari/488-gtb-2015/concepts/flight/README.md): exterior en Blender, renders de estudio y módulo común `tools/blender/shared/aircraft.py`. Falta la transformación. |
 | 2026-12-28 | Codex | [Maro ZL1 1LE rediseñado](../assets/vehicles/chevrolet/camaro-zl1-1le-2018/concepts/flight/README.md): lámina de cuatro vistas con ventiladores en posición de despegue vertical. |
