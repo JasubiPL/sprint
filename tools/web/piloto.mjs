@@ -13,7 +13,7 @@ check(Math.abs(A.len/t.length-2/3)<.03,'dos tercios de la vuelta se vuelan');
 {let k=0;for(let u=80;u<A.len;u+=2)k=Math.max(k,Math.abs(A.guide(u+2)-A.guide(u))/2);check(Math.atan(k)<AIR.pitch*.8,`pendiente máxima de la guía ${(Math.atan(k)*57.3).toFixed(1)}°`)}
 const run=(name,opt,input)=>{
   const r=new Race(t,{player:'sf90',laps:3,...opt});r.start();const s={top:0,z:-1e9,low:1e9,forms:0,hit:0,miss:0,out:0,vin:[],zin:0};const p=r.player;
-  p.onForm=a=>{s.forms++;if(a)s.vin.push((p.vx*3.6)|0);else s.zin=Math.max(s.zin,p.z)};p.onGate=(i,h)=>h?s.hit++:s.miss++;let nan=false;
+  p.onForm=a=>{if(p.done)return;s.forms++;if(a)s.vin.push((p.vx*3.6)|0);else s.zin=Math.max(s.zin,p.z)};p.onGate=(i,h)=>h?s.hit++:s.miss++;let nan=false;
   for(let i=0;i<120*400&&!r.cars.every(c=>c.done);i++){r.step(DT,input?input(r):{},!input);if(p.air){s.top=Math.max(s.top,p.vx*3.6);s.z=Math.max(s.z,p.z-WATER);s.low=Math.min(s.low,p.z-WATER);if(p.out)s.out+=DT}for(const c of r.cars)if(!Number.isFinite(c.x+c.z+c.vx))nan=true;if(nan)break}
   console.log(`${name}: vueltas ${p.lapTimes.map(x=>x.toFixed(1)).join(' ')} s · lugar ${p.place}/${r.cars.length} · aire hasta ${s.top|0} km/h, altura ${s.low.toFixed(0)} a ${s.z.toFixed(0)} m · postas ${s.hit}/${s.hit+s.miss} · fuera ${s.out.toFixed(1)} s · al portal ${s.vin.join(' ')} km/h · aterriza a ${s.zin.toFixed(1)} m`);
   if(r.cars.length>1)console.log('        '+r.order.map(c=>`${c.place}. ${c.isPlayer?'jugador':c.id} ${c.finishTime.toFixed(1)}`).join(' | '));

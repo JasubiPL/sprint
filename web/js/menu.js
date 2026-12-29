@@ -10,8 +10,7 @@ export const seg=(key,label,opts,now)=>`<div class="seg" role="group" aria-label
 export const rows=(list,set)=>`<div class="set">${list.map(([k,t,s,o])=>`<span>${t}${s?`<small>${s}</small>`:''}</span>${seg(k,t,o,set[k])}`).join('')}</div>`;
 export const head=(title,close=true)=>`<div class="hd"><h2>${title}</h2>${close?`<button class="x" data-close aria-label="Cerrar">${ico('x')}</button>`:''}</div>`;
 export const btn=(id,text,icon='',cls='',more='')=>`<button type="button" class="bt ${cls}" id="${id}" ${more}>${icon?ico(icon):''}<span>${text}</span></button>`;
-// En línea aún no hay vuelo: la sala solo ofrece las pistas de asfalto.
-export const tracks=(now,lock=false,online=false)=>`<div class="trks">${TRACKS.filter(t=>!online||!t.air).map(t=>`<button type="button" class="trk" data-track="${t.id}" aria-pressed="${t.id===now}" ${lock?'disabled':''}><img src="garage/track-${t.id}.webp" alt="">${mapSVG(t)}<div><span class="big">${t.name}</span>${t.km} · ${t.turns} curvas · ${t.climb}</div></button>`).join('')}</div>`;
+export const tracks=(now,lock=false)=>`<div class="trks">${TRACKS.map(t=>`<button type="button" class="trk" data-track="${t.id}" aria-pressed="${t.id===now}" ${lock?'disabled':''}><img src="garage/track-${t.id}.webp" alt="">${mapSVG(t)}<div><span class="big">${t.name}</span>${t.km} · ${t.turns} curvas · ${t.climb}</div></button>`).join('')}</div>`;
 export const table=list=>`<table class="num">${list.map(r=>`<tr class="${r.me?'me':''}"><td>${r.place}</td><td>${r.name}</td><td>${r.best}</td><td>${r.time}</td></tr>`).join('')}</table>`;
 export const pause=(title,items,side)=>`<aside><h2>${title}</h2>${items}</aside><div id="pside">${side}</div>`;
 export const end=(title,text,list,acts)=>`<header><h2>${title}</h2><p>${text}</p></header>${table(list)}<div class="acts">${acts}</div>`;

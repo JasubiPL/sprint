@@ -1,4 +1,4 @@
-import {mountain,flight,course,elevation,selectCourse} from './track.js';
+import {mountain,flight,course,elevation,selectCourse,nextOf,lapsOf} from './track.js';
 import {WATER,CEILING} from './airway.js';
 import {Trail} from './hologram.js';
 import * as THREE from 'three/webgpu';
@@ -163,7 +163,7 @@ let phase='',phaseT=0,litN=0,finT=0,playerPos=0;
 async function startRace(grid=null){
   if(!grid&&net)return lobby();
   const online=!!grid;loader(1);prog('Afinando motores',1);audio.setVolume(set.vol);const au=audio.start().catch(e=>console.error('audio',e));
-  try{race=new Race(track,{player:set.car,laps:flight?3:4,rivals:set.rivals,level:set.level,assists:set.assist,color:set.color,grid});race.online=online;dropModels();
+  try{race=new Race(track,{player:set.car,laps:lapsOf(course),rivals:set.rivals,level:set.level,assists:set.assist,color:set.color,grid});race.online=online;dropModels();
     const lo='low',md=Q.mobile?'low':'medium',hi=Q.mobile?'medium':'high';
     for(const b of race.cars){const col=online?b.color||stockColor(b.id,b.variant&&1):b.isPlayer?set.color||stockColor(b.id):stockColor(b.id,b.variant||(b.id==set.car?1:0));b.hex=col;const m=new CarModel(b.id,col,{morph:flight,stock:col==stockColor(b.id)});m.body=b;
       if(b.isPlayer){m.add(hi,await loadCar(b.id,hi));if(cubeRT&&Q.live)m.setEnv(cubeRT.texture);m.show(hi);m.root.traverse(o=>o.layers.set(2));race.pm=m}else{m.add(md,await loadCar(b.id,md));m.show(md)}
@@ -175,24 +175,25 @@ async function startRace(grid=null){
   catch(e){fail(e)}}
 function toMenu(){mode='menu';paused=false;race=null;tags();dropModels();audio.clearCars();show('hud',0);show('touch',0);closeSheet();show('menu',1);W.uExcite.value=0;ui();center(false);bay.draw()}
 // Portales y postas del jugador
-function onForm(up){hbWait=true;shake=Math.max(shake,.5);cheer=Math.max(cheer,.8);audio.shot('bov',.5,up?.7:.5);[0,1,2,3].forEach(i=>setTimeout(()=>audio.beep((up?[330,440,587,880]:[880,587,440,330])[i],.16,.1),i*95));if(isT())buzz(60);touch.layout();
+// Tras la meta el auto sigue solo y puede volver a despegar: ya no hay avisos.
+function onForm(up){if(phase!='go')return;hbWait=true;shake=Math.max(shake,.5);cheer=Math.max(cheer,.8);audio.shot('bov',.5,up?.7:.5);[0,1,2,3].forEach(i=>setTimeout(()=>audio.beep((up?[330,440,587,880]:[880,587,440,330])[i],.16,.1),i*95));if(isT())buzz(60);touch.layout();
   // El letrero espera a que termine la transformación para no taparla.
   if(up)setTimeout(()=>{if(phase=='go'&&race?.player.air)toast('Modo avión',isT()?'Usa Subir y Bajar. Pasa por las postas':'Espacio sube, Shift baja. Pasa por las postas',1.5)},1100);else toast('Modo auto',`${race.player.gates} de ${track.air.gates.length} postas`,1.6)}
-function onGate(i,hit){W.air.pass(i,hit);if(hit){audio.beep(880+i*40,.12,.14);audio.shot('bov',.22,1.5);if(isT())buzz(25)}else toast('','Posta '+(i+1)+' perdida',1)}
+function onGate(i,hit){if(phase!='go')return;W.air.pass(i,hit);if(hit){audio.beep(880+i*40,.12,.14);audio.shot('bov',.22,1.5);if(isT())buzz(25)}else toast('','Posta '+(i+1)+' perdida',1)}
 let toastT=0;function toast(t,s='',d=2.2){const e=$('toast');e.children[0].textContent=t;e.children[1].textContent=s;show('toast',1);toastT=d}
 function onLap(c,t,lap){if(!c.isPlayer)return drawScreen();const k=recordKey(),rec=!best[k]||t<best[k];if(rec){best[k]=t;try{localStorage.setItem('sprint.best',JSON.stringify(best))}catch{}}
   if(lap<race.laps){toast(lap==race.laps-1?'Última vuelta':fmt(t),lap==race.laps-1?fmt(t)+(rec?', tu mejor vuelta':''):rec?'Tu mejor vuelta con este auto':'Vuelta '+lap);audio.beep(lap==race.laps-1?990:760,.22,.12)}cheer=1;drawScreen()}
 function onFinish(c){drawScreen();if(!c.isPlayer)return;if(race.online){race.order.sort((a,b)=>a.done&&b.done?a.finishTime-b.finishTime:a.done?-1:b.done?1:b.progress-a.progress);c.place=race.order.indexOf(c)+1;net?.finish(c.finishTime,c.best)}phase='finish';finT=0;playerPos=c.place;cheer=1.4;camInit=false;toast(c.place==1?'¡Ganaste!':c.place+'.º lugar',fmt(c.finishTime),3.6);show('touch',0)}
-async function advanceToSierra(){toMenu();want='sierra';setURL();ui();await run()}
+async function advanceTo(id){toMenu();want=id;setURL();ui();await run()}
 const rowsOf=late=>race.order.map((c,i)=>({me:c.isPlayer,place:i+1,name:esc(nameOf(c)),best:fmt(c.best),time:c.done?fmt(c.finishTime):late(c)}));
 function results(){
   phase='done';if(race.online)return netResults();
-  const next=course=='circuito'&&playerPos===1,p=race.player;let left=5,timer=0;
+  const to=playerPos===1&&nextOf(course),next=!!to,name=next&&M.trackOf(to).name,p=race.player;let left=5,timer=0;
   put('results','end',M.end(playerPos==1?'¡Victoria!':playerPos+'.º lugar',`Mejor vuelta ${fmt(p.best)}, tiempo total ${fmt(p.finishTime)}.`,rowsOf(()=>'En pista'),
-    (next?M.btn('nextB','Sierra Alta en 5 s','','red cut','data-focus'):'')+M.btn('again','Otra vez',next?'redo':'',next?'':'red cut',next?'':'data-focus')+M.btn('trackB','Cambiar de pista','next')+M.btn('menuB','Cambiar de auto','car')));show('hud',0);
+    (next?M.btn('nextB',name+' en 5 s','','red cut','data-focus'):'')+M.btn('again','Otra vez',next?'redo':'',next?'':'red cut',next?'':'data-focus')+M.btn('trackB','Cambiar de pista','next')+M.btn('menuB','Cambiar de auto','car')));show('hud',0);
   const leave=f=>()=>{clearInterval(timer);f()};
-  on('nextB',leave(()=>advanceToSierra().catch(fail)));on('again',leave(()=>startRace()));on('menuB',leave(toMenu));on('trackB',leave(()=>{toMenu();raceSheet()}));
-  if(next)timer=setInterval(()=>{if(document.hidden)return;if(--left===0)$('nextB').click();else $('nextB').lastElementChild.textContent='Sierra Alta en '+left+' s'},1000);
+  on('nextB',leave(()=>advanceTo(to).catch(fail)));on('again',leave(()=>startRace()));on('menuB',leave(toMenu));on('trackB',leave(()=>{toMenu();raceSheet()}));
+  if(next)timer=setInterval(()=>{if(document.hidden)return;if(--left===0)$('nextB').click();else $('nextB').lastElementChild.textContent=name+' en '+left+' s'},1000);
 }
 // Pausa. En línea la carrera no se detiene: el menú se abre encima.
 function pauseSheet(ctl=false){
@@ -294,7 +295,7 @@ const setFov=f=>{if(cam.aspect<1)f=Math.min(88,f*1.28);else if(cam.aspect<1.4)f*
 function camera(dt){
     const b=race.player,x=b.rx??b.x,z=-(b.ry??b.y);
   if(phase=='intro'){const t=phaseT;if(t<2.6){const k=t/2.6;look(-52+k*20,6.5-k*2,-7,30,1.2,2,46)}else if(t<4.9){const k=(t-2.6)/2.3,c=race.cars[0],q=c.x-4.6+k*13;look(q,1.0,-c.y+(c.y>0?5.2:-5.2)*-1,q+3.4,.6,-c.y,44)}else{const k=clamp((t-4.9)/1.8,0,1),e=k*k*(3-2*k),a=2.3*(1-e);chase(0,e,a)}return}
-  if(phase=='finish'||phase=='done'){finCam+=dt;const a=finCam*.35+b.h+2.2,r=6.6;v1.set(x+Math.cos(a)*r,1.5,z-Math.sin(a)*r);if(!camInit){cp.copy(cam.position);camInit=true}cp.lerp(v1,1-Math.exp(-dt*3));const d=track.project(cp.x,-cp.z);if(Math.abs(d.d)>WALL-.8){const [qx,qy]=track.point(d.s,Math.sign(d.d)*(WALL-.8));cp.x=qx;cp.z=-qy}look(cp.x,cp.y,cp.z,x,.7,z,46);return}
+  if(phase=='finish'||phase=='done'){finCam+=dt;const y=b.rz??b.z,a=finCam*.35+b.h+2.2,r=b.air?11:6.6;v1.set(x+Math.cos(a)*r,1.5+y,z-Math.sin(a)*r);if(!camInit){cp.copy(cam.position);camInit=true}cp.lerp(v1,1-Math.exp(-dt*3));const d=track.project(cp.x,-cp.z);if(!b.air&&Math.abs(d.d)>WALL-.8){const [qx,qy]=track.point(d.s,Math.sign(d.d)*(WALL-.8));cp.x=qx;cp.z=-qy}look(cp.x,cp.y,cp.z,x,.7+y,z,46);return}
   finCam=0;chase(dt)}
 let finCam=0;
 // Cámara de vuelo: más lejos, sigue la altura y se inclina con el viraje. `air` mezcla auto y avión.
@@ -388,7 +389,7 @@ function lobby(){
     ||(starting?'Preparando la carrera':busy?'Hay una carrera en curso. Entras en la siguiente.':net.isHost?net.players.length<2?'Manda el enlace a tus amigos o diles el código. Aparecen aquí al entrar.':'Cuando estén todos, empieza la carrera.':`${esc(host?.name??'El anfitrión')} empieza la carrera.`);
   const seat=p=>`<div class="seat ${p.id===me?'me':''} ${p.online?'':'off'}" style="--c:${p.color||stockColor(CARS[p.car]?p.car:'f458')}"><b>${esc(p.name)}</b><small>${p.id===me?'Tú'+(host_(p)?', anfitrión':''):!p.online?'Sin conexión':host_(p)?'Anfitrión':CARS[p.car]?.name??'Auto nuevo: recarga'}</small>${CARS[p.car]?`<img src="garage/${p.car}-side.webp" alt="${CARS[p.car].name}">`:''}</div>`;
   const free=on?Math.max(0,4-net.players.length):0,open=net.isHost&&!busy&&!starting;
-  put('lobby','panel lob',M.head(`Sala <span class="code">${net.code}</span>`)+`<div class="bd"><p role="status">${note}</p>${on?`<div class="seats">${net.players.map(seat).join('')}${Array.from({length:free},()=>`<button type="button" class="seat" data-inv>${M.ico('send')}Invitar</button>`).join('')}</div>${M.tracks(net.track,!open,true)}`:''}</div>
+  put('lobby','panel lob',M.head(`Sala <span class="code">${net.code}</span>`)+`<div class="bd"><p role="status">${note}</p>${on?`<div class="seats">${net.players.map(seat).join('')}${Array.from({length:free},()=>`<button type="button" class="seat" data-inv>${M.ico('send')}Invitar</button>`).join('')}</div>${M.tracks(net.track,!open)}`:''}</div>
     <div class="ft">${M.btn('nOut','Salir','exit')}${on&&!starting?M.btn('nCar','Cambiar auto','car'):''}${on&&net.isHost?M.btn('nGo','Empezar','','red run cut',busy||starting||net.players.length<2?'disabled':''):''}</div>`);
   const f=(i,g)=>{const e=$(i);if(e)e.onclick=g};
   f('nGo',()=>{$('nGo').disabled=true;audio.start().catch(()=>{});net.start()});f('nCar',closeSheet);f('nOut',leaveRoom);

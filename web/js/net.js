@@ -1,38 +1,48 @@
 // Multijugador. La sala vive en Supabase (función sala, ver supabase/migrations) y las posiciones viajan
 // directo entre jugadores por WebRTC. Si dos equipos no logran conexión directa, pasan por Supabase Realtime.
+import {lapsOf} from './track.js';
+import {MORPH} from './flight.js';
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>((a+Math.PI)%6.283185307+6.283185307)%6.283185307-Math.PI;
-const r=(x,k)=>Math.round(x*k)/k,FIELDS=18;
+const r=(x,k)=>Math.round(x*k)/k,FIELDS=18,AIR=4;
 const ICE=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
 export const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>A[b&31]).join('')};
 export const CODE=/^[A-HJ-NP-Z2-9]{5}$/;
 
-// Estado de un auto en una lista corta. t: ms desde la luz verde.
-export const pack=(c,t)=>[Math.round(t),r(c.x,1e3),r(c.y,1e3),r(c.h,1e4),r(c.vx,1e3),r(c.vy,1e3),r(c.r,1e4),r(c.ax,100),r(c.delta,1e3),r(c.pitch,1e4),r(c.roll,1e4),Math.round(c.rpm),r(c.thr,100),r(c.brk,100),c.gear,(c.rev?1:0)|(c.lock?2:0)|(c.slipR>.12?4:0),r(c.progress,100),c.lap];
-export const valid=s=>Array.isArray(s)&&s.length===FIELDS&&s.every(v=>typeof v==='number'&&Number.isFinite(v));
+// Estado de un auto en una lista corta. t: ms desde la luz verde. En pistas con vuelo se agregan
+// altura, velocidad vertical, cabeceo y alabeo.
+export const pack=(c,t)=>[Math.round(t),r(c.x,1e3),r(c.y,1e3),r(c.h,1e4),r(c.vx,1e3),r(c.vy,1e3),r(c.r,1e4),r(c.ax,100),r(c.delta,1e3),r(c.pitch,1e4),r(c.roll,1e4),Math.round(c.rpm),r(c.thr,100),r(c.brk,100),c.gear,(c.rev?1:0)|(c.lock?2:0)|(c.slipR>.12?4:0)|(c.air?8:0)|(c.boostT>0?16:0),r(c.progress,100),c.lap,...(c.track.air?[r(c.z,1e3),r(c.vz,100),r(c.gam,1e4),r(c.bank,1e3)]:[])];
+export const valid=s=>Array.isArray(s)&&(s.length===FIELDS||s.length===FIELDS+AIR)&&s.every(v=>typeof v==='number'&&Number.isFinite(v));
 
 // Auto de otro jugador. Su dato llega con retraso, así que se calcula dónde va AHORA con su
 // velocidad y giro; al llegar el siguiente, la diferencia se corrige poco a poco.
 export class Ghost{
-  constructor(){this.s=null;this.fresh=false;this.last=0;this.e=[0,0,0];this.seen=null}
+  constructor(){this.s=null;this.fresh=false;this.last=0;this.e=[0,0,0,0];this.seen=null}
   push(s,now){if(!valid(s)||s[0]>now+1500||this.s&&s[0]<=this.s[0])return;this.s=s;this.fresh=true}
   predict(now){
     const s=this.s,age=clamp((now-s[0])/1000,0,.5),n=Math.max(1,Math.ceil(age/.02)),d=age/n;
-    let x=s[1],y=s[2],h=s[3],vx=s[4],go=0;const vy=s[5];
-    for(let i=0;i<n;i++){const a=vx;if(i*d<.2)vx+=s[7]*d;if(a*vx<0)vx=0;const m=h+s[6]*d/2;x+=(vx*Math.cos(m)-vy*Math.sin(m))*d;y+=(vx*Math.sin(m)+vy*Math.cos(m))*d;h+=s[6]*d;go+=vx*d}
-    return{x,y,h,vx,vy,go};
+    let x=s[1],y=s[2],h=s[3],vx=s[4],go=0,z=s[18]??0,vz=s[19]??0;const vy=s[5],fly=s[15]&8,up=fly?Math.sin(s[20]??0):0,flat=fly?Math.cos(s[20]??0):1;
+    for(let i=0;i<n;i++){const a=vx;if(i*d<.2)vx+=s[7]*d;if(a*vx<0)vx=0;const m=h+s[6]*d/2,g=vx*flat;x+=(g*Math.cos(m)-vy*Math.sin(m))*d;y+=(g*Math.sin(m)+vy*Math.cos(m))*d;h+=s[6]*d;go+=g*d;
+      if(fly)z+=vx*up*d;else if(z>0){vz-=16*d;z=Math.max(0,z+vz*d)}}
+    return{x,y,h,vx,vy,go,z};
   }
   apply(c,now,dt){
     if(!this.s)return;const s=this.s,e=this.e;
-    if(this.fresh){this.fresh=false;if(this.seen){const q=this.predict(this.last);e[0]=this.seen[0]-q.x;e[1]=this.seen[1]-q.y;e[2]=wrap(this.seen[2]-q.h);if(Math.hypot(e[0],e[1])>9)e.fill(0)}}
-    const k=Math.exp(-dt*9);for(let i=0;i<3;i++)e[i]*=k;
+    if(this.fresh){this.fresh=false;if(this.seen){const q=this.predict(this.last);e[0]=this.seen[0]-q.x;e[1]=this.seen[1]-q.y;e[2]=wrap(this.seen[2]-q.h);e[3]=this.seen[3]-q.z;if(Math.hypot(e[0],e[1],e[3])>9)e.fill(0)}}
+    const k=Math.exp(-dt*9);for(let i=0;i<4;i++)e[i]*=k;
     const p=this.predict(now);this.last=now;
-    c.x=p.x+e[0];c.y=p.y+e[1];c.h=p.h+e[2];this.seen=[c.x,c.y,c.h];
+    c.x=p.x+e[0];c.y=p.y+e[1];c.h=p.h+e[2];this.seen=[c.x,c.y,c.h,p.z+e[3]];
     const lost=now-s[0]>900;                                // sin señal: se queda quieto
     c.vx=lost?0:p.vx;c.vy=lost?0:p.vy;c.r=lost?0:s[6];c.ax=s[7];c.delta=s[8];c.pitch=s[9];c.roll=s[10];c.rpm=lost?c.spec.idle:s[11];c.thr=lost?0:s[12];c.brk=s[13];c.gear=s[14];
     c.rev=!!(s[15]&1);c.lock=s[15]&2&&!lost?.8:0;c.slipR=s[15]&4&&!lost?.24:0;c.slipF=c.spin=c.impact=c.scrape=0;
     c.wheel+=(c.lock?0:c.vx/.343)*dt;c.progress=s[16]+p.go;c.lap=s[17];
-    c.pr=c.track.project(c.x,c.y,c.pr.i);if(Math.abs(c.pr.d)>25)c.pr=c.track.project(c.x,c.y);
+    c.pr=c.track.project(c.x,c.y,c.pr.i);if(Math.abs(c.pr.d)>(s[15]&8?60:25))c.pr=c.track.project(c.x,c.y);
     c.wingPos+=((c.spec.wing?(c.brk>.35&&c.vx>18?2:c.vx>27?1:0):0)-c.wingPos)*Math.min(1,dt*9);
+    if(c.track.air)this.#air(c,dt);
+  }
+  // Forma, altura y postura en el aire. La transformación avanza aquí, con la duración de siempre.
+  #air(c,dt){
+    const s=this.s,k=Math.min(1,dt*14);c.air=!!(s[15]&8);c.form=clamp(c.form+(c.air?dt:-dt)/MORPH,0,1);
+    c.z=c.air?this.seen[3]:Math.max(0,this.seen[3]);c.gam+=((c.air?s[20]??0:0)-c.gam)*k;c.bank+=((c.air?s[21]??0:0)-c.bank)*k;c.boostT=s[15]&16?1:0;
   }
 }
 
@@ -84,7 +94,7 @@ export class Net{
     this.#mesh();this.on.room?.();
     if(m.phase!=='lobby'&&me?.grid!=null&&m.race!==this.race){
       this.race=m.race;this.went=false;this.done.clear();
-      this.on.start?.({track:m.track,laps:4,grid:m.players.filter(p=>p.grid!=null).sort((a,b)=>a.grid-b.grid)});
+      this.on.start?.({track:m.track,laps:lapsOf(m.track),grid:m.players.filter(p=>p.grid!=null).sort((a,b)=>a.grid-b.grid)});
     }
     if(!this.race)return;
     if(m.phase==='race'&&m.race===this.race&&!this.went){this.went=true;this.on.go?.({at:m.at,green:m.green})}

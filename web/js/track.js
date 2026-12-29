@@ -4,7 +4,9 @@ import {Airway} from './airway.js';
 const V=[[150,0,40],[-190,0,40],[-215,100,38],[-125,160,40],[-65,88,38],[45,88,38],[100,150,38],[190,105,38]];
 // Piloto de avión: la misma recta de gradas; el resto rodea un lago y se vuela.
 const valley=[[440,0,110],[-230,0,60],[-262,170,62],[-690,317,115],[-645,520,110],[-340,470,120],[-140,615,115],[125,545,115],[215,345,105],[455,295,115],[560,90,115]];
-export const COURSES=['circuito','sierra','piloto'];
+export const COURSES=['circuito','sierra','piloto'];   // también es el orden de avance al ganar
+export const nextOf=id=>COURSES[COURSES.indexOf(id)+1]??null;
+export const lapsOf=id=>id==='piloto'?3:4;
 const asked=globalThis.document?.documentElement.hasAttribute('data-sierra')?'sierra':new URLSearchParams(globalThis.location?.search).get('track');
 export let course,mountain,flight;
 export const elevation=(x,y)=>mountain ? .125*(Math.hypot(y,32)-32) : 0;
