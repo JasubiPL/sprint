@@ -52,11 +52,12 @@ namespace Sprint
         public void Open() { On(root, true); CloseSheet(); Refresh(); Center(); }
         public void Close() { On(root, false); CloseSheet(); }
         public void CloseSheet() { open = ""; next = null; On(sheet, false); sheet.Clear(); }
-        public void Back() { if (open is "race" or "settings") CloseSheet(); else if (open == "" && !game.InRace && !loading) Application.Quit(); }
+        public void Back() { if (open is "race" or "settings" or "update") CloseSheet(); else if (open == "" && !game.InRace && !loading) Application.Quit(); }
         public void Loader(bool on, string text = "") { loading = on; intro = 0; On(load, on); On(barBox, on); msg.text = text; }
         public void Update(float dt)
         {
             if (intro > 0 && (intro -= dt) <= 0) { loading = false; On(load, false); } if (loading) { loadT += dt; bar.style.left = Mathf.PingPong(loadT * 260, 180); }
+            if (!loading && !game.InRace && open == "" && Updates.Latest != null && !Updates.Told) UpdateSheet();
             if (!game.InRace) bay.Update(dt); if (next != null) { int a = Mathf.CeilToInt(left); left -= dt; int b = Mathf.CeilToInt(left); if (left <= 0) { var f = next; next = null; f(); } else if (a != b) nextText.text = $"{nextName} en {b} s".ToUpperInvariant(); }
         }
 
@@ -96,7 +97,13 @@ namespace Sprint
         }
         void About(VisualElement c)
         {
-            var r = Ui.Row(c); r.style.alignItems = Align.Center; Ui.Pad(r, 6, 0); var im = Ui.Size(Box(r), 130, 152); Ui.Image(im, Resources.Load<Texture2D>("Ui/jasubip")); var x = Box(r); x.style.flexShrink = 1; Ui.Margin(x, 0, 0, 0, 22); var t = Ui.Text(x, "Sprint es un juego de carreras en 3D con autos que se transforman en avión. Hecho por JasubiP.", 18); t.style.whiteSpace = WhiteSpace.Normal; var go = Ui.Row(x); Ui.Margin(go, 12, 0, 12); Ui.Margin(Ui.Bt(go, "jasubip.com", "", () => Application.OpenURL("https://www.jasubip.com"), Ui.Red, 20), 0, 8); Ui.Bt(go, "Código en GitHub", "", () => Application.OpenURL("https://github.com/JasubiPL/sprint")); var s = Ui.Text(x, "© 2026 JasubiPL. Proyecto independiente, sin relación con los fabricantes de los autos. Fuente Saira Condensed, licencia OFL.", 14, "Medium", Ui.Dim); s.style.whiteSpace = WhiteSpace.Normal;
+            var r = Ui.Row(c); r.style.alignItems = Align.Center; Ui.Pad(r, 6, 0); var im = Ui.Size(Box(r), 130, 152); Ui.Image(im, Resources.Load<Texture2D>("Ui/jasubip")); var x = Box(r); x.style.flexShrink = 1; Ui.Margin(x, 0, 0, 0, 22); var t = Ui.Text(x, "Sprint es un juego de carreras en 3D con autos que se transforman en avión. Hecho por JasubiP.", 18); t.style.whiteSpace = WhiteSpace.Normal; Ui.Margin(Ui.Text(x, "Versión " + Application.version, 18, "Bold", Ui.Yel), 8); if (Updates.Latest != null) { var nv = Ui.Row(x); Ui.Margin(nv, 8); Ui.Bt(nv, "Descargar la " + Updates.Latest, "", Updates.Download, Ui.Red, 20); } var go = Ui.Row(x); Ui.Margin(go, 12, 0, 12); Ui.Margin(Ui.Bt(go, "jasubip.com", "", () => Application.OpenURL("https://www.jasubip.com"), Updates.Latest == null ? Ui.Red : null, 20), 0, 8); Ui.Bt(go, "Código en GitHub", "", () => Application.OpenURL("https://github.com/JasubiPL/sprint")); var s = Ui.Text(x, "© 2026 JasubiPL. Proyecto independiente, sin relación con los fabricantes de los autos. Fuente Saira Condensed, licencia OFL.", 14, "Medium", Ui.Dim); s.style.whiteSpace = WhiteSpace.Normal;
+        }
+        void UpdateSheet()
+        {
+            Updates.Told = true; Panel("update", "Hay una versión nueva", out var c); var t = Ui.Text(c, $"Ya puedes descargar Sprint {Updates.Latest}. Tienes la {Application.version}.", 20, "SemiBold"); t.style.whiteSpace = WhiteSpace.Normal;
+            var s = Ui.Margin(Ui.Text(c, "Se descarga con tu navegador. Al terminar, abre el archivo e instálalo encima: tus récords y ajustes se quedan.", 17, "Medium", Ui.Dim), 8, 0, 18); s.style.whiteSpace = WhiteSpace.Normal;
+            var go = Ui.Row(c); Ui.Margin(Ui.Bt(go, "Descargar", "", () => { CloseSheet(); Updates.Download(); }, Ui.Red, 22), 0, 8); Ui.Bt(go, "Ahora no", "", CloseSheet, null, 22);
         }
         VisualElement Aside(string title) { float sc = ui.Scale; var S = View.Safe; var a = Ui.Abs(Box(sheet, Ui.C(18, 19, 24, .94f)), 0, 0, null, 0); a.pickingMode = PickingMode.Position; a.style.width = Mathf.Clamp(View.Width / sc * .31f, 236, 320) + S.x / sc; a.style.paddingLeft = S.x / sc + 14; a.style.paddingRight = 14; a.style.paddingTop = 14; Ui.Margin(Ui.Big(a, title, 42), 0, 0, 6, 8); return a; }
         public void PauseSheet(bool ctl = false)
