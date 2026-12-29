@@ -105,17 +105,20 @@ def within(p, poly):
 class Hull:
     """Polygon mesh with named materials. Regions are sets of faces."""
 
-    def __init__(self, name, verts, faces, mat, bevel=0, angle=14, segments=2, crisp=False, orient=True):
+    def __init__(self, name, verts, faces, mat, bevel=0, angle=14, segments=2, crisp=False, orient=True, skins=None):
+        # skins: one material per face, kept through the bevel
         self.name, self.mats, self.crisp = name, [mat], crisp or bevel > 0
         self.bm = bmesh.new()
         vs = [self.bm.verts.new(tuple(map(float, p))) for p in verts]
-        for f in faces:
+        for k, f in enumerate(faces):
             f = list(dict.fromkeys(f))
             if len(f) > 2:
                 try:
-                    self.bm.faces.new([vs[i] for i in f])
+                    face = self.bm.faces.new([vs[i] for i in f])
                 except ValueError:
-                    pass
+                    continue
+                if skins:
+                    face.material_index = self.slot(skins[k])
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts[:], dist=2e-5)
         bmesh.ops.dissolve_degenerate(self.bm, edges=self.bm.edges[:], dist=1e-5)
         if orient:
@@ -124,7 +127,7 @@ class Hull:
         if bevel:
             limit = angle*pi/180
             sharp = [e for e in self.bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > limit]
-            bmesh.ops.bevel(self.bm, geom=sharp, offset=bevel, segments=segments, profile=.5, affect='EDGES', clamp_overlap=True)
+            bmesh.ops.bevel(self.bm, geom=sharp, offset=bevel, segments=segments, profile=.5, affect='EDGES', clamp_overlap=True, material=-1)
             self.bm.normal_update()
         self.shot()
 
@@ -322,7 +325,7 @@ class Skin:
         g = 1e-3
         k = 1/np.sqrt(1+((self.lead(y+g)-self.lead(np.maximum(y-g, 0)))/(2*g))**2)
         rn = np.minimum(self.nose_r, .45*(a-b)*k)+1e-6
-        rt = np.minimum(self.tail_r, .30*(a-b))+1e-6
+        rt = np.minimum(self.tail_r(y) if callable(self.tail_r) else self.tail_r, .30*(a-b))+1e-6
         e = np.sqrt(np.clip(1-np.clip(1-(a-x)*k/rn, 0, 1)**2, 0, 1))*(self.cut+(1-self.cut)*np.sqrt(np.clip(1-np.clip(1-(x-b)/rt, 0, 1)**2, 0, 1)))
         m = self.mid(x, y)
         return m+((self.top if up else self.bottom)(x, y)-m)*e
@@ -352,9 +355,108 @@ class Skin:
         low = h.slot(lower)
         for q in h.bm.faces:
             c = q.calc_center_median()
-            if q.normal.z < 0 or c.x-float(self.trail(abs(c.y))) < .4*self.tail_r and abs(c.y) > hem:
+            if q.normal.z < 0 or c.x-float(self.trail(abs(c.y))) < .4*(self.tail_r(c.y) if callable(self.tail_r) else self.tail_r) and abs(c.y) > hem:
                 q.material_index = low
         return h
+
+
+def away(points, loop):
+    """Distance from points to a closed polyline."""
+    a = np.array(loop, float)
+    b = np.roll(a, -1, 0)
+    out = np.full(len(points), np.inf)
+    for p, q in zip(a, b):
+        d = q-p
+        t = np.clip(((points-p)@d)/max(d@d, 1e-12), 0, 1)
+        out = np.minimum(out, np.linalg.norm(points-p-t[:, None]*d, axis=1))
+    return out
+
+
+class Slab:
+    """Solid drawn on the plan, with openings: outline and holes in (x, y), heights as functions of (x, y).
+
+    outline: left half, from the nose to the tail on the centre line; holes: loops on the left side.
+    top and bottom receive (x, y, d, h): distances to the outline and to the nearest hole.
+    rim(x, y) is the height where both skins meet."""
+
+    def __init__(self, outline, holes, rim, top, bottom, step=.045, edge=(.004, .012, .028, .055, .09)):
+        half = np.array(outline, float)
+        self.loop = np.concatenate([half, half[-2:0:-1]*(1, -1)]) if abs(half[-1, 1]) < 1e-6 else half
+        self.holes = [np.array(h, float) for h in holes]+[np.array(h, float)[::-1]*(1, -1) for h in holes]
+        self.rim, self.top, self.bottom, self.step, self.edge = rim, top, bottom, step, edge
+
+    def hull(self, name, upper, lower):
+        from mathutils.geometry import delaunay_2d_cdt
+        loops = [self.loop]+self.holes
+        lo, hi = self.loop.min(0), self.loop.max(0)
+        gx, gy = np.arange(lo[0], hi[0], self.step), np.arange(0, hi[1], self.step*.9)
+        gy = np.r_[-gy[:0:-1], gy]
+        grid = np.array([(x+(self.step/2 if j % 2 else 0), y) for j, y in enumerate(gy) for x in gx])
+        extra = []
+        for l in loops:                                      # rows that follow every edge
+            n = np.roll(l, -1, 0)-np.roll(l, 1, 0)
+            n = np.stack([-n[:, 1], n[:, 0]], 1)/np.linalg.norm(n, axis=1)[:, None]
+            for d in self.edge:
+                for s in (1, -1):
+                    p = l+n*d*s
+                    extra.append(p[away(p, l) > d*.93])
+        extra = np.concatenate(extra)
+        near = np.min([away(grid, l) for l in loops], 0)
+        pts = np.concatenate([grid[near > self.edge[-1]+self.step*.4], extra])
+        ok = within(pts, self.loop)
+        for h in self.holes:
+            ok &= ~within(pts, h)
+        ok &= np.min([away(pts, l) for l in loops], 0) > self.edge[0]*.8
+        pts = pts[ok]
+        ring, edges, k = [], [], 0
+        for l in loops:
+            ring += list(l)
+            edges += [(k+i, k+(i+1) % len(l)) for i in range(len(l))]
+            k += len(l)
+        co, _, faces, *_ = delaunay_2d_cdt([Vector(p) for p in ring]+[Vector(p) for p in pts], edges, [], 0, 1e-6)
+        co = np.array([tuple(c) for c in co])
+        mid = np.array([co[list(f)].mean(0) for f in faces])
+        ok = within(mid, self.loop)
+        for h in self.holes:
+            ok &= ~within(mid, h)
+        faces = [f for f, q in zip(faces, ok) if q]
+        x, y = co[:, 0], np.abs(co[:, 1])
+        d = away(co, self.loop)
+        h = np.min([away(co, q) for q in self.holes], 0) if self.holes else np.full(len(co), 9.)
+        m = self.rim(x, y)
+        border = np.minimum(d, h) < 1e-5
+        up = np.where(border, m, np.maximum(self.top(x, y, d, h), m+1e-4))
+        dn = np.where(border, m, np.minimum(self.bottom(x, y, d, h), m-1e-4))
+        n = len(co)
+        index = np.where(border, np.arange(n), np.arange(n)+n)
+        v = np.concatenate([np.c_[co, up], np.c_[co, dn]])
+        turn = lambda f: (co[f[1]][0]-co[f[0]][0])*(co[f[2]][1]-co[f[0]][1])-(co[f[1]][1]-co[f[0]][1])*(co[f[2]][0]-co[f[0]][0])
+        faces = [list(f) if turn(f) > 0 else list(f)[::-1] for f in faces]
+        F = [tuple(f) for f in faces]+[tuple(index[i] for i in f[::-1]) for f in faces]
+        return Hull(name, v, F, upper, orient=False, skins=[upper]*len(faces)+[lower]*len(faces))
+
+    def trim(self, hull, mat, width, where=lambda c: True):
+        """Strip of constant width along the outline. Use one of the edge rows as width for a clean border."""
+        faces = [f for f in hull.bm.faces if where(f.calc_center_median()) and (f.normal.z > 0 or width < .08)]
+        c = np.array([tuple(f.calc_center_median())[:2] for f in faces])
+        d = away(c, self.loop)
+        hull.paint([f for f, q in zip(faces, d) if q < width], mat)
+
+
+def round_edge(d, r, p=2.):
+    """0 at the edge, 1 from r inwards, with a round nose."""
+    return (1-np.clip(1-np.asarray(d)/r, 0, 1)**p)**(1/p)
+
+
+def dome(name, centre, size, mat, n=32):
+    """Half ellipsoid with a flat base."""
+    a = np.linspace(0, pi/2, 9)
+    prof = [(size[2]*sin(q), max(cos(q), .002)) for q in a]
+    c = np.array(centre, float)
+    t = np.linspace(0, 2*pi, n, endpoint=False)
+    rows = [np.stack([c[0]+size[0]*k*np.cos(t), c[1]+size[1]*k*np.sin(t), np.full(n, c[2]+h)], 1) for h, k in prof]
+    v, f = weld(rows)
+    return Hull(name, v, f, mat).done(40)
 
 
 def foil(name, sections, mat, sharp=False, steps=26, points=30, bevel=.010, round_tip=True, power=.62, angle=16):
@@ -439,7 +541,37 @@ def nozzle(name, centre, r, M, axis=(-1, 0, 0), length=.30, collar=None, glow=No
     JETS.append(dict(at=[round(float(q), 3) for q in c+ax*length], axis=[round(float(q), 3) for q in ax], r=round(float(r*tilt), 3)))
 
 
-def canopy(hull, stations, M, name='Armored canopy', lift=.012, seal=.011, power=2., facets=None, rows=110, flat=0):
+def pipe(name, centre, r, M, length=.30, axis=(-1, 0, 0), taper=.95, wall=.13, shell=None, glow=None, bands=(), rings=0, shape=None, squash=1., throat=None):
+    """Plain exhaust: one smooth barrel with a rounded lip and a deep dark throat.
+    bands: distances with a groove; rings: concentric rims inside a lit throat; shape: outline for polygonal exhausts."""
+    c, ax = np.array(centre, float), np.array(axis, float)/np.linalg.norm(axis)
+    k = lambda d: r*(1-(1-taper)*max(0, d)/length)
+    body = [(-.16, r*.96), (0, r)]
+    for b in sorted(bands):
+        body += [(b-.007, k(b)), (b-.005, k(b)-.007), (b+.005, k(b)-.007), (b+.007, k(b))]
+    tip = k(length)
+    body += [(length-.022, k(length-.022)), (length-.006, tip*.992), (length, tip*.965), (length, tip*(1-wall)+.008), (length-.010, tip*(1-wall)),
+             (length*.45, tip*(1-wall)*.95), (.02, tip*(1-wall)*.86)]
+    fix = lambda rows: [(d, q, q*squash) for d, q in rows]
+    turned(name+' barrel', c, ax, fix(body), shell or M['titanium'], shape=shape)
+    turned(name+' throat', c, ax, fix(((length*.62, tip*(1-wall)*.985), (.03, tip*(1-wall)*.84), (.03, .001))), throat or M['duct'], shape=shape)
+    if glow:
+        turned(name+' core', c, ax, fix(((length*.40, tip*.50), (length*.44, tip*.44), (length*.44, .001))), glow, shape=shape)
+        for i in range(rings):
+            q = tip*(1-wall)*(.92-.40*i/max(rings, 1))
+            turned(f'{name} rim {i+1}', c, ax, fix(((length*.50, q*.93), (length*.60, q), (length*.60, q*.955), (length*.50, q*.90))), glow if i % 2 == 0 else M['brass'], shape=shape)
+    JETS.append(dict(at=[round(float(q), 3) for q in c+ax*length], axis=[round(float(q), 3) for q in ax], r=round(float(tip*min(1, squash)), 3)))
+
+
+def trace(hull, name, view, outline, wire, mat, lift=.004, closed=True, step=.02):
+    """Lamp or trim drawn on the skin along an outline seen in one view."""
+    p = np.array(outline, float)
+    q = np.roll(p, -1, 0) if closed else p[1:]
+    path = np.concatenate([np.linspace(a, b, max(2, int(np.linalg.norm(b-a)/step)+1), endpoint=False) for a, b in zip(p, q)]+([] if closed else [p[-1:]]))
+    line(name, [tuple(v) for v in hull.on(view, path, lift)], wire, mat, closed=closed)
+
+
+def canopy(hull, stations, M, name='Armored canopy', lift=.012, seal=.011, power=2.,  facets=None, rows=110, flat=0):
     """Opaque glass over the deck. stations: (x, half width, height over the deck)."""
     width, rise = (fair([(r[0], r[i]) for r in sorted(stations)], 0 if facets else .13) for i in (1, 2))
     xs = np.linspace(min(s[0] for s in stations), max(s[0] for s in stations), rows)
@@ -450,8 +582,11 @@ def canopy(hull, stations, M, name='Armored canopy', lift=.012, seal=.011, power
     for x in xs:
         w, h = max(float(width(x)), .002), float(rise(x))
         row = []
+        # the glass rests on both rims and ignores ridges of the deck hidden under it
+        edge = (hull.hit('top', x, w)[0][2]+hull.hit('top', x, -w)[0][2])/2
+        crown = max(hull.hit('top', x, 0)[0][2]-edge, 0)
         for t in ts:
-            z = hull.hit('top', x, t*w)[0][2]
+            z = edge+crown*(1-t*t)
             if facets:
                 k = np.interp(abs(t), (0, .42, .80, 1), (1, .97, .58, 0))
             else:
@@ -521,6 +656,20 @@ def flake(mat, size=900, amount=.05):
     return mat
 
 
+def fade(name, rgb, dark, start, end, axis=0, metal=.7, rough=.32):
+    """Paint that sinks into shadow between two stations: the ramp of a scoop."""
+    mat = material(name, rgb, rough, metal, .3)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    co, sep, m, mix = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeMapRange'), n.new('ShaderNodeMixRGB')
+    m.inputs['From Min'].default_value, m.inputs['From Max'].default_value = start, end
+    mix.inputs['Color1'].default_value, mix.inputs['Color2'].default_value = (*rgb, 1), (*dark, 1)
+    l.new(co.outputs['Object'], sep.inputs[0])
+    l.new(sep.outputs[axis], m.inputs['Value'])
+    l.new(m.outputs[0], mix.inputs['Fac'])
+    l.new(mix.outputs[0], shader(mat)['Base Color'])
+    return mat
+
+
 def palette(name, rgb, metal=.72, rough=.30, coat=.9):
     from kit import weave
     M = dict(
@@ -531,12 +680,12 @@ def palette(name, rgb, metal=.72, rough=.30, coat=.9):
         seam=material('Panel seal | smoked black', (.012, .013, .016), .55, .2),
         duct=material('Aero duct | black interior', (.004, .005, .006), .62, .1),
         rubber=material('Canopy seal', (.008, .010, .013), .45),
-        titanium=material('Exhaust | dark titanium', (.19, .175, .160), .28, .92),
+        titanium=material('Exhaust | dark titanium', (.27, .245, .215), .26, .95),
         steel=material('Machined steel', (.46, .47, .49), .24, .95),
         brass=material('Heat ring | tempered brass', (.60, .37, .15), .27, .92),
         glass=material('Canopy | opaque armored glass', (.012, .017, .026), .07, .25, .6),
         white=material('LED lamp | white', (.95, .97, 1), .3, emission=7),
-        red=material('Red | tail light', (1, .030, .012), .3, emission=3),
+        red=material('Red | tail light', (1, .012, .006), .3, emission=1.7),
     )
     shader(M['glass'])['Coat Roughness'].default_value = .085
     shader(M['glass'])['Roughness'].default_value = .12
@@ -646,6 +795,115 @@ def studio(scene, objects):
     return cams, floor
 
 
+def sheet_views(scene, floor, model, folder, width, profile=None):
+    """Orthographic views framed like the panels of the blueprint, on a transparent background."""
+    from blueprint import FRAMES, panels, to_metres
+    M, _ = to_metres(model)
+    boxes = FRAMES[model][2:]
+    size = (max(b[0]+b[2] for b in boxes)+40, max(b[1]+b[3] for b in boxes)+40)
+    size = SHEET.get(model, size)
+    r = scene.render
+    keep = scene.world, scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure
+    r.film_transparent, floor.hide_render = True, True
+    lights = [o for o in scene.objects if o.type == 'LIGHT']
+    for o in lights:
+        o.hide_render = True
+    # Drawing light: tied to the viewer. Faces towards it read mid tone, upper slopes catch a bright band
+    # and the edges that turn away go dark, as in the blueprints.
+    world = bpy.data.worlds.new('Drawing light')
+    world.use_nodes = True
+    n, l = world.node_tree.nodes, world.node_tree.links
+    co, ramp = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeValToRGB')
+    dots = [n.new('ShaderNodeVectorMath') for _ in range(2)]
+    for d in dots:
+        d.operation = 'DOT_PRODUCT'
+        l.new(co.outputs['Generated'], d.inputs[0])
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0, (.03, .03, .035, 1)
+    e[1].position, e[1].color = 1, (.34, .34, .355, 1)
+    for at, k in ((.42, .07), (.60, .22), (.70, 1.5), (.80, 1.5), (.89, .42)):
+        e.new(at).color = (k, k, k*1.02, 1)
+    half, tint, mul = n.new('ShaderNodeMapRange'), n.new('ShaderNodeMapRange'), n.new('ShaderNodeMath')
+    half.inputs['From Min'].default_value = -1
+    tint.inputs['From Min'].default_value, tint.inputs['To Min'].default_value, tint.inputs['To Max'].default_value = -.5, .25, 1.15
+    mul.operation = 'MULTIPLY'
+    l.new(dots[0].outputs['Value'], half.inputs['Value'])
+    l.new(half.outputs[0], ramp.inputs[0])
+    l.new(dots[1].outputs['Value'], tint.inputs['Value'])
+    l.new(tint.outputs[0], mul.inputs[0])
+    mul.inputs[1].default_value = 2.0
+    l.new(mul.outputs[0], n['Background'].inputs['Strength'])
+    # light from the sky for the decks seen edge-on in profile, front and rear
+    sky, sep, add = n.new('ShaderNodeMapRange'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeMixRGB')
+    l.new(co.outputs['Generated'], sep.inputs[0])
+    l.new(sep.outputs['Z'], sky.inputs['Value'])
+    sky.inputs['From Min'].default_value = .15
+    add.blend_type = 'ADD'
+    add.inputs['Color2'].default_value = (.50, .50, .51, 1)
+    l.new(sky.outputs[0], add.inputs['Fac'])
+    l.new(ramp.outputs[0], add.inputs['Color1'])
+    l.new(add.outputs[0], n['Background'].inputs['Color'])
+    scene.world = world
+    scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure = 'Standard', 'None', -.05
+    out = {'top': (0, 0, -1), 'side': (0, -1, 0), 'front': (-1, 0, 0), 'rear': (1, 0, 0)}
+    axes = {'top': (0, 1), 'side': (0, 2), 'front': (1, 2), 'rear': (1, 2)}
+    for v, (x0, y0, x1, y1) in panels(size, model).items():
+        A = M[v]
+        c2 = A@np.array(((x0+x1)/2, (y0+y1)/2, 1))
+        right3, up3, at = np.zeros(3), np.zeros(3), np.zeros(3)
+        i, j = axes[v]
+        right3[i], right3[j] = A[0, 0], A[1, 0]
+        up3[i], up3[j] = -A[0, 1], -A[1, 1]
+        at[i], at[j] = c2
+        q = np.linalg.norm(right3)
+        ray = np.array(out[v], float)
+        cam = camera('Sheet | '+v, tuple(at-ray*20), tuple(at), ortho=q*max(x1-x0, y1-y0))
+        R = np.stack([right3/q, up3/np.linalg.norm(up3), -ray], 1)
+        turn = (profile or {}).get(v)
+        if turn:
+            R, at = tilt(v, turn, c2, at)
+            cam.location = tuple(at+R[:, 2]*20)
+            cam.data.ortho_scale *= turn.get('zoom', 1)
+        from mathutils import Matrix
+        cam.rotation_euler = Matrix(R.tolist()).to_euler()
+        dots[0].inputs[1].default_value = tuple(R[:, 2])
+        sky.inputs['To Max'].default_value = 0 if v == 'top' else 1
+        dots[1].inputs[1].default_value = tuple(R[:, 1]*.9-R[:, 0]*.3)
+        scene.camera = cam
+        k = width/size[0]*1.0
+        r.resolution_x, r.resolution_y = round((x1-x0)*k), round((y1-y0)*k)
+        r.image_settings.color_mode = 'RGBA'
+        r.filepath = str((folder/f'sheet_{v}.png').resolve())
+        bpy.ops.render.render(write_still=True)
+    for o in lights:
+        o.hide_render = False
+    scene.world, scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure = keep
+    r.film_transparent, floor.hide_render = False, False
+    r.image_settings.color_mode = 'RGB'
+
+
+SHEET = {'720s-2017': (1536, 1024), '458-italia-2010': (1536, 1024), '488-gtb-2015': (1536, 1024), '750s-2023': (1672, 941),
+         'mustang-dark-horse-sc-2026': (1536, 1024), 'camaro-zl1-1le-2018': (1536, 1024), 'charger-srt-hellcat-redeye-2023': (1448, 1086),
+         'challenger-srt-demon-170-2023': (1536, 1024), 'seal-2022': (1672, 941), 'yangwang-u9-2024': (1536, 1024)}
+
+
+def tilt(view, turn, centre, at):
+    """Camera of a drawing made at an angle. pitch: seen from above; yaw: profile seen from ahead, in degrees.
+    pin: a model point and the place it has in the drawing, in that view's metres."""
+    a, b = turn.get('yaw', 0)*pi/180, turn.get('pitch', 0)*pi/180
+    flat = {'side': (sin(a), cos(a)), 'front': (cos(a), sin(a)), 'rear': (-cos(a), sin(a))}[view]
+    back = np.array((flat[0]*cos(b), flat[1]*cos(b), sin(b)))
+    right = np.cross((0, 0, 1), back)
+    right /= np.linalg.norm(right)
+    up = np.cross(back, right)
+    if 'pin' in turn:
+        point, place = turn['pin']
+        z = turn.get('zoom', 1)
+        sign = {'side': -1, 'front': 1, 'rear': -1}[view]
+        at = np.array(point, float)-right*(place[0]-centre[0])*sign*z-up*(place[1]-centre[1])*z
+    return np.stack([right, up, back], 1), np.array(at, float)
+
+
 def collect(name, objects):
     group = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(group)
@@ -656,8 +914,8 @@ def collect(name, objects):
     return group
 
 
-def run(title, folder, filename, build, pilot, tips=()):
-    """Command line shared by every aircraft generator."""
+def run(title, folder, filename, build, pilot, tips=(), profile=None):
+    """Command line shared by every aircraft generator. profile: cameras of the drawings made at an angle, see tilt."""
     cli = argparse.ArgumentParser(description=title)
     cli.add_argument('--blend', type=Path)
     cli.add_argument('--renders', type=Path)
@@ -709,7 +967,16 @@ def run(title, folder, filename, build, pilot, tips=()):
     if a.renders:
         a.renders.mkdir(parents=True, exist_ok=True)
         flat = {'top': .82, 'side': .5, 'front': .5, 'rear': .5}
+        if 'sheet' in a.views:
+            sheet_views(scene, floor, Path(folder).name, a.renders, a.size, profile)
+        for m in bpy.data.materials:                      # coloured lamps keep their hue under the studio lights
+            if m.name != 'Studio | graphite sweep' and m.node_tree and shader(m)['Emission Strength'].default_value > 0:
+                rgb = shader(m)['Emission Color'].default_value[:3]
+                if max(rgb)-min(rgb) > .5:
+                    shader(m)['Emission Strength'].default_value *= .42
         for v in a.views:
+            if v == 'sheet':
+                continue
             scene.camera = cams[v]
             floor.hide_render = v in flat
             scene.render.resolution_x, scene.render.resolution_y = a.size, round(a.size*flat.get(v, .5625))
