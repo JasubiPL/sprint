@@ -1,6 +1,6 @@
 // Mide cada auto en una recta infinita y lo compara con sus cifras publicadas. uso: node tools/web/bench.mjs
 import {CARS,CarBody} from '../../web/js/physics.js';
-const road={at:()=>({tx:1,ty:0,k:0}),point:(s,d)=>[s,-d],project:(x,y)=>({s:x,d:-y,i:0,tx:1,ty:0})},DT=1/120;
+const road={grip:1,at:()=>({tx:1,ty:0,k:0}),point:(s,d)=>[s,-d],project:(x,y)=>({s:x,d:-y,i:0,tx:1,ty:0})},DT=1/120;
 let bad=0;
 for(const s of Object.values(CARS)){
   const c=new CarBody(s,road);let t=0,a=0,b=0;

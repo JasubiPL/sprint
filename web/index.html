@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Sprint</title>
-<meta name="claude:search" content="Juego de carreras en 3D para navegador, llamado Sprint. Se elige uno de once autos y se corren cuatro vueltas contra rivales en un circuito con gradas llenas al atardecer. Se juega con teclado, control o pantalla táctil. Racing game, simulador arcade, WebGPU.">
+<meta name="claude:search" content="Juego de carreras en 3D para navegador, llamado Sprint. Se elige uno de once autos y se corre contra rivales en seis pistas: circuito, montaña, lago, ciudad de noche, glaciar y desierto. En cuatro el auto se transforma en avión. Se juega con teclado, control o pantalla táctil. Racing game, simulador arcade, WebGPU.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121318">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
@@ -103,7 +103,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div id="tl"><button class="ic tonly" id="bReset" aria-label="Volver a la pista"><svg viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-.6 5"/></svg></button><button class="ic" id="bCam" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></svg></button><button class="ic" id="bFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="ic" id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></svg></button></div>
   <div id="times" class="num"></div><div id="order" class="num"></div><canvas id="map" width="420" height="330"></canvas>
   <div id="speed"><div class="ln"><span id="gear" class="big num">N</span><span class="big num" id="kmh">0</span><span class="u">km/h</span></div><div id="rpm"><i></i></div></div>
-  <div id="alt" class="hide num" aria-hidden="true"><small>Altura</small><div class="tape"><i class="top"></i><i class="gate"></i><i class="me"></i></div><div><b id="altN">0</b> m</div><small>Máx. 130</small><small class="pt">Postas <b id="altG">0/9</b></small></div>
+  <div id="alt" class="hide num" aria-hidden="true"><small>Altura</small><div class="tape"><i class="top"></i><i class="gate"></i><i class="me"></i></div><div><b id="altN">0</b> m</div><small id="altM">Máx. 130</small><small class="pt">Postas <b id="altG">0/9</b></small></div>
   <div id="lights" class="hide"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="fps" class="num hide" style="left:0;right:0;bottom:6px;text-align:center;font-size:15px"></div>
   <div id="toast" class="hide"><div class="big"></div><p></p></div>

@@ -44,21 +44,22 @@ export class CarBody{
     if(this.spec.ev)return Math.min(t,.9/Math.max(q,.01)); // eléctrico: par constante y luego potencia constante
     const shape=q<.35?lerp(t*.72,t+.06,q/.35):q<.72?lerp(t+.06,1,(q-.35)/.37):lerp(1,.87,(q-.72)/.3);return shape}
   step(dt,inp){
-    const A=this.track.air;
-    if(A){
+    const airs=this.track.air;
+    if(airs){
+      const A=airs.at(this.pr.s);
       this.form=clamp(this.form+(this.air?dt:-dt)/MORPH,0,1);
       if(this.air){if(A.has(this.pr.s))return fly(this,dt,inp);touchdown(this)}
       else if(A.u(this.pr.s)<60&&this.vx>0){takeoff(this);return fly(this,dt,inp)}
       if(this.z>0||this.vz){this.vz-=16*dt;this.z+=this.vz*dt;if(this.z<=0){this.vp+=this.vz*.10;this.z=this.vz=0}}
       // En reversa el auto no puede salirse por donde aterrizan los aviones.
-      const s=this.pr.s;if(s<A.road0+6&&this.z<=0){const m=A.road0+6-s;this.x+=this.pr.tx*m;this.y+=this.pr.ty*m;this.vx=Math.max(0,this.vx)}
+      const L=airs.at(this.pr.s),m=L.len-58-L.u(this.pr.s);if(m>0&&this.z<=0&&!this.air){this.x+=this.pr.tx*m;this.y+=this.pr.ty*m;this.vx=Math.max(0,this.vx)}
     }
     const S=this.spec,m=S.mass,as=this.assist;let {vx,vy,r}=this;
     const v=Math.hypot(vx,vy),pr=this.pr=this.track.project(this.x,this.y,this.pr.i),ad=Math.abs(pr.d);
     this.surface=mountain?(ad>5?2:0):ad>9.2?2:ad>8?1:0;
     // `turn`: manejo de juego para el jugador. Con botones de todo o nada nadie dosifica freno y giro como en un simulador.
     const bend=as.turn&&!this.rev?Math.min(1,Math.abs(inp.steer)):0;
-    const grip=S.mu*this.gripScale*(this.surface==2?.9:this.surface==1?.96:1)*(1+TURN.grip*bend)*(this.z>.25?.4:1);
+    const grip=S.mu*this.gripScale*this.track.grip*(this.surface==2?.9:this.surface==1?.96:1)*(1+TURN.grip*bend)*(this.z>.25?.4:1);
     // Entradas
     this.thr+=clamp(inp.thr-this.thr,-dt*12,dt*7);this.brk+=clamp(inp.brk-this.brk,-dt*14,dt*9);
     let thr=this.thr,brk=this.brk;
