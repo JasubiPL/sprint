@@ -3,6 +3,7 @@
 import {Track,selectCourse,WALL} from '../../web/js/track.js';
 import {CARS,CarBody} from '../../web/js/physics.js';
 import {placeInAir,AIR} from '../../web/js/flight.js';
+import {Race} from '../../web/js/race.js';
 const DT=1/120,none={thr:0,brk:0,steer:0,hb:false,climb:0},km=v=>(v*3.6).toFixed(0).padStart(3),print=process.argv.includes('--print');let bad=0;
 const check=(ok,text)=>{if(print)return;if(!ok)bad++;console.log(ok?'ok     ':'REVISAR',text)};
 selectCourse('circuito');const road=new Track(),START=20;   // recta de 0 a 285 m
@@ -33,8 +34,16 @@ for(const id of ['f458','u9','demon']){
   for(const v of [30,50])console.log(`  roce 1.5 s desde ${km(v)} km/h: ${km(rub(id,v,true))} km/h; por la pista ${km(rub(id,v,false))}`);
   console.log(`  sale del muro desde cero: se separa ${leave(id).toFixed(1)} m en 1.5 s`);
   const strong=hit(id,55,35);check(strong>.3&&strong<.45,`golpe fuerte quita ${(100*strong).toFixed(0)} %`);
-  check(hit(id,55,5)<.15,'un toque leve perdona');check(rub(id,50,true)<=50,'recargado en el muro no acelera');check(leave(id)>1,'puede despegarse del muro');
+  check(hit(id,55,5)<.18,'un toque leve perdona');check(rub(id,50,true)<=50,'recargado en el muro no acelera');check(leave(id)>1,'puede despegarse del muro');
 }
+// Dejarse llevar por los muros, con gas a fondo y sin girar, no debe ganarle a nadie. En la 1.0.0 ganaba siempre.
+for(const track of ['circuito','sierra']){
+  selectCourse(track);const t=new Track();
+  for(const player of ['u9','sf90','c750']){let s=12345;const old=Math.random;Math.random=()=>(s=s*16807%2147483647)/2147483647;
+    const r=new Race(t,{player,rivals:4,level:'facil',laps:2,assists:true});Math.random=old;r.start();for(let i=0;i<120*300&&r.cars.filter(c=>c.done).length<4;i++)r.step(DT,{...none,thr:1});
+    check(!r.player.done,`${track}, ${CARS[player].name}: sin girar queda en último lugar`)}
+}
+selectCourse('circuito');
 console.log('Nave, km/h cada medio segundo desde '+km(AIR.top));
 for(const over of [-10,1,3,6,12])console.log(`  a ${over} m de la orilla: ${air('f458',over).map(km).join(' ')}`);
 {const v=air('f458',6).at(-1)*3.6;check(v>185&&v<225,`fuera de la pista aérea cae a ${v.toFixed(0)} km/h`)}check(air('f458',-10).at(-1)>85,'dentro de la pista no frena');

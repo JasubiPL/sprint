@@ -26,7 +26,7 @@ for(const c of Object.values(CARS))c.top=c.kmh/3.6;
 export const TURN={grip:.16,brake:.42,yaw:2.3,angle:.8,follow:1.55};
 
 // Costo de tocar el muro. hit: parte de la velocidad que se pierde por cada m/s contra el muro, hasta max; rub: frenado del roce en m/s², que dura hold segundos tras cada toque.
-export const CRASH={hit:.002,max:.2,rub:7,hold:.06};
+export const CRASH={hit:.002,max:.2,rub:12,hold:.06};
 
 export class CarBody{
   constructor(spec,track){

@@ -15,7 +15,7 @@ namespace Sprint.Core
         // Ayuda de giro: agarre extra, freno que cede al doblar y derrape.
         const double TurnGrip = .16, TurnBrake = .42, TurnYaw = 2.3, TurnAngle = .8, TurnFollow = 1.55;
         // Costo de tocar el muro: parte de la velocidad por cada m/s del golpe, con tope, y frenado del roce en m/s² que dura CrashHold s tras cada toque.
-        const double CrashHit = .002, CrashMax = .2, CrashRub = 7, CrashHold = .06;
+        const double CrashHit = .002, CrashMax = .2, CrashRub = 12, CrashHold = .06;
 
         public readonly CarSpec Spec; public readonly Track Track;
         public readonly double A, B, Iz, Final;
