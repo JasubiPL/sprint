@@ -19,6 +19,7 @@
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-28 | Claude Code | [Juego web](../web/README.md#menús): al abrir se ve el escudo de JasubiP y su sitio sobre fondo negro, y Ajustes tiene la pestaña Acerca de. Probado en Chrome en tamaños de computadora y celular, con teclado y con un control simulado. |
 | 2026-12-28 | Claude Code | Tres [pistas con vuelo](../web/README.md#pistas-con-vuelo) nuevas: Ciudad Neón, Glaciar Boreal y Cañón Rojo, de 5 a 6 km, con dos o tres vuelos por vuelta. Versión v3.0.0. Probadas con carreras simuladas, en Chrome y en sala con una base local. |
 | 2026-12-28 | Claude Code | [Piloto de avión](../web/README.md#pistas-con-vuelo) pasa a ser el tercer nivel: se avanza a él al ganar Sierra Alta y se puede correr en salas. Probado con dos navegadores y una base local. |
 | 2026-12-28 | Claude | [Piloto de avión](../web/README.md#pistas-con-vuelo) con los once autos: cada uno se transforma en su nave, con sus llamas, estelas, ventiladores y color. Probado en Chrome sin pantalla con WebGPU y WebGL 2, y con carreras simuladas. Falta publicarlo y probarlo en celulares reales. |

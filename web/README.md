@@ -17,7 +17,8 @@ Todo ocurre en el taller y sin recargar la página. Se ven todos los autos, colo
 - **Taller:** autos en la tira de abajo y colores encima. El auto cambia de pintura al instante, con sus reflejos en el piso.
 - **Pista y carrera:** las seis pistas con foto y trazado, rivales, parrilla y ayudas.
 - **Con amigos:** cuenta, crear sala, entrar con código y sala con cuatro lugares.
-- **Ajustes:** controles, gráficos, pantalla completa, instalar y sonido.
+- **Ajustes:** controles, gráficos, pantalla completa, instalar, sonido y Acerca de, con el escudo de JasubiP, su sitio y el código.
+- **Pantalla de carga:** el escudo de JasubiP y su sitio sobre fondo negro. Al abrir el juego se ve solo el logo durante 2.4 s; antes de cada carrera incluye la barra de avance. `python3 tools/branding/shield_svg.py` genera `icons/jasubip.svg` a partir de `assets/branding/jasubip-shield.json`.
 - **Pausa:** seguir, reiniciar, controles y salir. En línea la carrera no se detiene.
 
 El menú aparece primero y la pista se prepara detrás; la línea amarilla de Correr muestra el avance. En el menú no se dibuja la escena 3D.

@@ -8,7 +8,7 @@ export function pad(){
   return L.find(p=>p.index===last)||L.find(p=>p.mapping==='standard')||L[0]||null;
 }
 const seen=e=>{const r=e.getBoundingClientRect();return!e.disabled&&r.width>0&&r.height>0};
-const list=root=>[...root.querySelectorAll('button,input')].filter(seen);
+const list=root=>[...root.querySelectorAll('button,input,a[href]')].filter(seen);
 // Los menús se vuelven a dibujar al elegir: se recuerda qué botón era para devolverle el foco.
 const mark=e=>e.id?'#'+CSS.escape(e.id):Object.entries(e.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('')||null;
 export class PadMenu{

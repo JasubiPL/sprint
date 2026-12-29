@@ -53,7 +53,7 @@ let R,scene,cam,W,pipe,Q,fx,skids,race=null,models=[],mode='load',ready=false,ma
 
 // ---------- arranque del motor gráfico
 function prog(t,f){if(t)$('msg').textContent=t;if(f!=null){$('bar').firstChild.style.width=clamp(f*100,0,100)+'%';$('go').style.setProperty('--p',clamp(f,0,1));$('go').style.setProperty('--o',f<1?1:0)}}
-function loader(v){clearTimeout(loader.t);if(v){show('load',1);$('load').style.opacity=1}else{$('load').style.opacity=0;loader.t=setTimeout(()=>show('load',0),500)}}
+function loader(v){clearTimeout(loader.t);if(v){$('load').classList.remove('intro');show('load',1);$('load').style.opacity=1}else{$('load').style.opacity=0;loader.t=setTimeout(()=>show('load',0),500)}}
 async function boot(){
   touch.layout();ready=false;madeQ=set.q;prog(preparing()||'Preparando la pista',.04);
   Q=QUAL[set.q];load=0;if(R){R.setAnimationLoop(null);pipe?.dispose?.();R.dispose();$('stage').replaceChildren();models=[];race=null;audio.clearCars()}
@@ -148,8 +148,8 @@ const ctlHTML=()=>isT()?M.rows(CTL,set):M.KEYS;
 function raceSheet(){put('race','panel',M.head('Pista y carrera')+`<div class="bd">${M.tracks(want)}${M.rows(RACE,set)}</div><div class="ft">${M.btn('rGo','Correr','','red run cut')}</div>`);on('rGo',run)}
 let tab='ctl';
 function settings(){
-  const full=!!document.fullscreenEnabled&&!standalone(),body={ctl:ctlHTML,img:()=>M.rows(LOOK,set)+(full?`<div class="set"><span>Pantalla completa</span>${M.seg('full','Pantalla completa',[[true,'Sí'],[false,'No']],!!document.fullscreenElement)}</div>`:'')+(canInstall()?`<div class="set"><span>Como aplicación<small>Con su icono y sin la barra del navegador</small></span>${M.btn('sInst','Instalar')}</div>`:''),snd:()=>M.rows(SOUND,set)}[tab]();
-  put('settings','panel',M.head('Ajustes')+`<div class="tabs">${[['ctl','Controles'],['img','Imagen'],['snd','Sonido']].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k==tab}">${n}</button>`).join('')}</div><div class="bd">${body}</div>`);on('sInst',install)}
+  const full=!!document.fullscreenEnabled&&!standalone(),body={about:()=>M.ABOUT,ctl:ctlHTML,img:()=>M.rows(LOOK,set)+(full?`<div class="set"><span>Pantalla completa</span>${M.seg('full','Pantalla completa',[[true,'Sí'],[false,'No']],!!document.fullscreenElement)}</div>`:'')+(canInstall()?`<div class="set"><span>Como aplicación<small>Con su icono y sin la barra del navegador</small></span>${M.btn('sInst','Instalar')}</div>`:''),snd:()=>M.rows(SOUND,set)}[tab]();
+  put('settings','panel',M.head('Ajustes')+`<div class="tabs">${[['ctl','Controles'],['img','Imagen'],['snd','Sonido'],['about','Acerca de']].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${k==tab}">${n}</button>`).join('')}</div><div class="bd">${body}</div>`);on('sInst',install)}
 $('sheet').addEventListener('click',e=>{
   if(e.target===$('sheet')&&$('sheet').classList.contains('panel')||e.target.closest('[data-close]'))return closeSheet();
   const g=e.target.closest('[data-tab]');if(g){tab=g.dataset.tab;return settings()}
@@ -468,8 +468,9 @@ function tags(){const b=$('tags');b.replaceChildren();if(!race?.online)return;fo
 function placeTags(){if(!race?.online)return;for(const m of models){const c=m.body;if(!c.tag)continue;const p=m.root.position,d=p.distanceTo(cam.position);if(c.gone)m.root.visible=false;
   tagV.set(p.x,p.y+1.75,p.z).project(cam);const ok=!c.gone&&d<110&&d>3&&tagV.z<1&&Math.abs(tagV.x)<1.05&&Math.abs(tagV.y)<1;c.tag.style.opacity=ok?clamp((110-d)/30,0,1):0;if(ok)c.tag.style.transform=`translate(${(tagV.x+1)/2*innerWidth}px,${(1-tagV.y)/2*innerHeight}px) translate(-50%,-100%) scale(${clamp(14/d,.62,1)})`}}
 $('friends').onclick=()=>enterOnline();
-// Primero aparece el taller; la pista se prepara detrás.
+// Primero aparece el taller; la pista se prepara detrás. Al abrir se ve solo el logo, 2.4 s; si tarda más, sale la barra.
+setTimeout(()=>$('load').classList.remove('intro'),3200);
 touch.layout();mode='menu';booting=boot().catch(fail);ui();
 Promise.race([Promise.all([bay.load(set.car),document.fonts?.load?.('italic 900 40px "Saira Condensed"').catch(()=>{})]),new Promise(r=>setTimeout(r,6000))]).catch(()=>{}).then(()=>{
-  show('menu',1);center(false);bay.draw();if(!waiting&&!dbg.error)loader(0);ahead();
+  show('menu',1);center(false);bay.draw();setTimeout(()=>{if(!waiting&&!starting&&!dbg.error)loader(0)},2400-performance.now());ahead()
   const c=(new URLSearchParams(location.search).get('sala')||'').toUpperCase();if(CODE.test(c))enterOnline(c)});
