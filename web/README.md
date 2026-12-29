@@ -50,10 +50,10 @@ Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin 
 
 | Pista | Vuelta | Vuelos | Vueltas | Ambiente |
 | --- | --- | --- | --- | --- |
-| Piloto de avión, `piloto` | 3,005 m, 68 % en vuelo | 1 | 3 | Lago entre cerros, de día |
-| Ciudad Neón, `neon` | 5,055 m, 61 % en vuelo | 2 | 2 | Rascacielos de noche, lluvia y avenidas con tráfico |
-| Glaciar Boreal, `glaciar` | 5,315 m, 51 % en vuelo | 2 | 2 | Aurora, arcos de hielo y mar congelado. El asfalto tiene 14 % menos agarre |
-| Cañón Rojo, `desierto` | 6,012 m, 61 % en vuelo | 3 | 2 | Mesetas, arcos de roca, dunas, oasis y ruinas |
+| Piloto de avión, `piloto` | 3,005 m, 68 % en vuelo | 1 | 4 | Lago entre cerros, de día |
+| Ciudad Neón, `neon` | 5,055 m, 61 % en vuelo | 2 | 4 | Rascacielos de noche, lluvia y avenidas con tráfico |
+| Glaciar Boreal, `glaciar` | 5,315 m, 51 % en vuelo | 2 | 4 | Aurora, arcos de hielo y mar congelado. El asfalto tiene 14 % menos agarre |
+| Cañón Rojo, `desierto` | 6,012 m, 61 % en vuelo | 3 | 4 | Mesetas, arcos de roca, dunas, oasis y ruinas |
 
 ![Ciudad Neón](renders/neon.webp)
 
@@ -63,12 +63,13 @@ Abre [el visor](sierra.html) desde el servidor para inspeccionar el paisaje sin 
 
 Cada uno de los once autos se convierte en su propia nave. Las pistas se eligen en **Pista y carrera**, en una sala con amigos o con `?track=` y su nombre corto.
 
-Con amigos, cada equipo envía además altura, cabeceo y alabeo, y `Ghost` hace la transformación de los demás. La base necesita las migraciones `20261228210000_flight_track.sql` y `20261228220000_three_worlds.sql`. Sin ellas, una sala no puede elegir estas pistas.
+Con amigos, cada equipo envía además altura, cabeceo y alabeo, y `Ghost` hace la transformación de los demás. La base necesita las migraciones `20261228210000_flight_track.sql` y `20261228220000_three_worlds.sql`. Sin ellas, una sala no puede elegir estas pistas. `20261229120000_four_laps.sql` pasa sus carreras a 4 vueltas.
 
 - **Recorrido:** `js/courses.js` guarda los puntos del trazado y, por cada vuelo, dónde despega, dónde aterriza, su perfil de altura y sus postas. El portal AVIÓN está en la rampa y el portal AUTO, sobre el asfalto.
 - **Transformación:** 0.88 s, sin quitar el control. `js/hologram.js` repite el barrido, los tiempos y el color de la [prueba en Blender](../assets/vehicles/ferrari/sf90-xx-stradale-2023/concepts/flight/transition/README.md).
 - **Naves:** con el color de serie, cada nave lleva el tono de su lámina. Si eliges otro color, la nave también lo toma. Toberas, rotores, puntas de ala y tono vienen dentro de cada modelo, desde su generador de Blender. El Maro no tiene llamas: giran sus dos ventiladores.
 - **Vuelo:** todas las naves vuelan igual; las diferencias entre autos están en el asfalto. La separación entre naves depende de su envergadura (`span` en `js/physics.js`). Una pista holográfica marca la ruta. La altura máxima, de 120 a 135 m según la pista, baja al acercarse al aterrizaje. Con Ayudas, la nave sigue la altura de la ruta si no tocas subir ni bajar.
+- **Salirse:** a más de 34 m del centro la nave cae en segundo y medio de 324 a unos 200 km/h, y recupera al volver. Las cifras están en `AIR`, en `js/flight.js`.
 - **Postas:** de 9 a 19 anillos por vuelta. Pasar por uno da 1.5 s de impulso; fallarlo solo pierde ese impulso.
 - **Código:** `js/airway.js` (ruta, límites y postas), `js/flight.js` (física), `js/airscene.js` (rampas, portales y guía), `js/landscapes.js` (relieve y objetos de cada ambiente) y `js/themes.js` (cielo, luz, niebla, asfalto y clima).
 
@@ -129,6 +130,15 @@ En celular se ajustan dirección, acelerador, ayuda en curvas, sensibilidad, tam
 
 En computadora, F muestra cuadros por segundo, resolución y si usa WebGPU o WebGL 2.
 
+## Errores que cuestan
+
+Tocar el muro o salirse de la pista volando quita velocidad, igual para el jugador y los rivales y en las tres dificultades. `CRASH`, en `js/physics.js`, guarda los valores del muro.
+
+- **Muro:** a 200 km/h, un golpe de 35° quita cerca de 35 % y un toque de 5°, 12 %. Recargarse en él frena 7 m/s²: con gas a fondo el auto apenas mantiene su velocidad.
+- **Aire:** ver Salirse, en [Pistas con vuelo](#pistas-con-vuelo).
+
+`node tools/web/speed-loss.mjs` mide estos casos y falla si se salen de lo acordado.
+
 ## Ayuda de giro
 
 Con **Ayudas** activadas, el auto del jugador dobla más fácil que en la física pura. `TURN`, en `js/physics.js`, guarda los valores.
@@ -146,12 +156,12 @@ Con **Ayudas** activadas, el auto del jugador dobla más fácil que en la físic
 `index.html` es la portada con la descarga del APK. El juego está en `jugar.html`, solo en local. `sw.js` borra la copia sin conexión que guardaron los equipos que ya habían jugado.
 
 ```bash
-node tools/web/landing.mjs      # portada, llms.txt, robots.txt y sitemap.xml
+node tools/web/landing.mjs      # portada, llms.txt, robots.txt, sitemap.xml y version.json
 ```
 
 La página se genera: los datos salen del juego y del APK de `_out/unity/`, con su tamaño y su SHA-256. Los estilos y el portal están en `landing/`. Las imágenes del auto y la nave salen de `tools/blender/landing.py`.
 
-**Al cambiar el APK:** sube la versión en `landing.mjs` y en la redirección de `/sprint.apk` de `vercel.json`, vuelve a generar y publica el APK en GitHub antes que la página.
+**Al cambiar el APK:** la versión sale de `Build.cs`. Actualiza la redirección de `/sprint.apk` en `vercel.json`, vuelve a generar y publica el APK en GitHub antes que la página: al publicar `version.json`, las apps instaladas avisan que hay una versión nueva.
 
 ## Publicar en Vercel
 

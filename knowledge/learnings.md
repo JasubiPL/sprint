@@ -1,5 +1,12 @@
 # Bitácora de descubrimientos
 
+## 2026-12-29 · Claude Code · Velocidad perdida en el muro
+
+- **Qué se probó:** quitar velocidad por cada golpe y, aparte, frenar mientras dura el roce. Con el primer ajuste un toque de 5° quitaba 18 %; casi todo venía del roce, no del golpe.
+- **Lo que funcionó:** medir golpes por ángulo con `node tools/web/speed-loss.mjs` antes y después, y calibrar con esos números.
+- **Las carreras de referencia no bastaban:** el piloto automático casi no toca el muro ni se sale volando. `slips.json` lleva esos errores a propósito y comprueba que Unity y la web pierdan lo mismo.
+- **Topes escondidos al alargar carreras:** `net-test.mjs` cortaba a los 200 s, y las salas daban 75 s a quien llega después del primero.
+
 ## 2026-12-28 · Claude Code · Juego para Android con Unity
 
 - **Misma física:** se portó a C# sin depender de Unity y se compara con carreras exportadas de la web. Así cada diferencia se ve en números y no manejando.

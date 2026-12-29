@@ -16,7 +16,7 @@ Gratis · Android 9 o superior
 
 ## Qué trae
 
-- **Carreras de 2 a 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
+- **Carreras de 4 vueltas** contra rivales controlados por la computadora, en tres niveles de dificultad.
 - **[Seis pistas](#las-pistas):** dos de asfalto y cuatro que alternan auto y avión. Al ganar una se avanza a la siguiente, y todas se corren contra rivales.
 - **Autos que vuelan:** al cruzar un portal, cada auto se transforma en su propia nave, sin cortes y sin perder el control.
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
@@ -30,8 +30,8 @@ Gratis · Android 9 o superior
 | | |
 | --- | --- |
 | ![Circuito](web/garage/track-circuito.webp) **1. Circuito** · 989 m, 4 vueltas, con las gradas llenas al atardecer | ![Sierra Alta](web/garage/track-sierra.webp) **2. Sierra Alta** · 1,977 m, 4 vueltas, carretera de montaña con 51 m de desnivel |
-| ![Piloto de avión](web/garage/track-piloto.webp) **3. Piloto de avión** · 3,005 m, 3 vueltas, un vuelo sobre un lago | ![Ciudad Neón](web/garage/track-neon.webp) **4. Ciudad Neón** · 5,055 m, 2 vueltas, dos vuelos entre rascacielos de noche y con lluvia |
-| ![Glaciar Boreal](web/garage/track-glaciar.webp) **5. Glaciar Boreal** · 5,315 m, 2 vueltas, dos vuelos bajo la aurora y asfalto resbaloso con escarcha | ![Cañón Rojo](web/garage/track-desierto.webp) **6. Cañón Rojo** · 6,012 m, 2 vueltas, tres vuelos entre arcos de roca, dunas y ruinas |
+| ![Piloto de avión](web/garage/track-piloto.webp) **3. Piloto de avión** · 3,005 m, 4 vueltas, un vuelo sobre un lago | ![Ciudad Neón](web/garage/track-neon.webp) **4. Ciudad Neón** · 5,055 m, 4 vueltas, dos vuelos entre rascacielos de noche y con lluvia |
+| ![Glaciar Boreal](web/garage/track-glaciar.webp) **5. Glaciar Boreal** · 5,315 m, 4 vueltas, dos vuelos bajo la aurora y asfalto resbaloso con escarcha | ![Cañón Rojo](web/garage/track-desierto.webp) **6. Cañón Rojo** · 6,012 m, 4 vueltas, tres vuelos entre arcos de roca, dunas y ruinas |
 
 | Elige tu auto en el taller | Juega en el celular |
 | --- | --- |
