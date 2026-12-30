@@ -7,7 +7,7 @@ import {Track,selectCourse} from '../../web/js/track.js';
 
 const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root)),out=(p,s)=>writeFileSync(new URL('web/'+p,root),s);
 const SITE='https://sprint.jasubip.com/',REPO='https://github.com/JasubiPL/sprint',AUTHOR='https://www.jasubip.com/';
-const VERSION=/bundleVersion: (\S+)/.exec(read('unity/ProjectSettings/ProjectSettings.asset'))[1],DATE='2026-12-29',apk=read('_out/unity/sprint.apk'),MB=Math.round(apk.length/1e6),SHA=createHash('sha256').update(apk).digest('hex');
+const VERSION=/bundleVersion: (\S+)/.exec(read('unity/ProjectSettings/ProjectSettings.asset'))[1],DATE='2026-12-30',apk=read('_out/unity/sprint.apk'),MB=Math.round(apk.length/1e6),SHA=createHash('sha256').update(apk).digest('hex');
 if(!String(read('web/vercel.json')).includes(`/android-v${VERSION}/sprint.apk`))throw new Error(`La redirección de /sprint.apk en web/vercel.json no apunta a la versión ${VERSION}`);
 const CARS=JSON.parse(read('unity/Assets/Resources/Data/cars.json')).items,COURSES=JSON.parse(read('unity/Assets/Resources/Data/courses.json')).items;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),n=x=>x.toLocaleString('en-US');
@@ -32,10 +32,11 @@ const FAQ=[
   ['¿Está en Google Play?','No. Por ahora se descarga como archivo APK desde esta página. El archivo está publicado en el GitHub del proyecto.'],
   ['¿Hay versión para iPhone?','No. Por ahora Sprint solo está para Android.'],
   ['¿Se puede jugar en el navegador?','Ya no. La versión web se retiró y ahora Sprint se juega solo en la app para Android.'],
-  ['¿Necesita internet?','Para descargar el APK, correr con amigos y avisarte cuando hay una versión nueva. Contra la computadora se juega sin conexión.'],
+  ['¿Necesita internet?','Para descargar el APK, recibir contenido nuevo, correr con amigos y avisarte cuando hay una versión nueva. Contra la computadora se juega sin conexión.'],
   ['¿Cómo se vuela?','Al cruzar un portal, el auto se transforma en su nave. La nave acelera sola: tú giras, subes, bajas y frenas. Al cruzar el portal de salida vuelve a ser auto y sigues en el asfalto.'],
   ['¿Se puede jugar con amigos?','Sí, desde la versión 1.1.0, hasta cuatro en la misma carrera. Toca Con amigos, crea una cuenta con usuario y contraseña, sin correo, abre una sala y manda el código. Los teléfonos se conectan directo entre sí cuando se puede, así que comparten su dirección IP con los de la sala.'],
   ['¿Cómo actualizo la app?','Desde la versión 1.0.1, el juego te avisa al abrirlo cuando hay una nueva. Descarga el APK desde el aviso o desde esta página e instálalo encima. No hace falta borrar la versión anterior.'],
+  ['¿Cómo llegan los autos y pistas nuevos?','Desde la versión 1.2.0 llegan dentro del juego, sin instalar otro APK: autos, pistas, pinturas y pantallas de carga. Con WiFi se descargan solos; con datos móviles, el juego pregunta antes y dice cuánto pesan.'],
   ['¿Es de código abierto?','El código se puede leer en GitHub, pero todos los derechos están reservados: no se permite copiarlo ni redistribuirlo sin permiso.']];
 
 const plain=s=>s.replace(/<[^>]+>/g,'');
@@ -89,7 +90,7 @@ const html=`<!DOCTYPE html>
 <section class="what paper" id="que-es"><div class="in">
   <h2>Qué es Sprint</h2>
   <p class="lead">${WHAT}</p>
-  <dl><div><dt>Precio</dt><dd>Gratis, sin anuncios</dd></div><div><dt>Cuenta</dt><dd>Solo para correr con amigos</dd></div><div><dt>Internet</dt><dd>Para descargarlo, correr con amigos y avisar de versiones nuevas</dd></div><div><dt>Carreras</dt><dd>De 5 u 8 autos, o hasta 4 amigos; 4 vueltas</dd></div></dl>
+  <dl><div><dt>Precio</dt><dd>Gratis, sin anuncios</dd></div><div><dt>Cuenta</dt><dd>Solo para correr con amigos</dd></div><div><dt>Internet</dt><dd>Para descargarlo, recibir contenido nuevo y correr con amigos</dd></div><div><dt>Carreras</dt><dd>De 5 u 8 autos, o hasta 4 amigos; 4 vueltas</dd></div></dl>
 </div></section>
 
 <section class="app" id="app"><div class="in">
@@ -140,7 +141,7 @@ out('llms.txt',`# Sprint
 - SHA-256 del APK: ${SHA}
 - Plataforma: solo Android. La versión para navegador se retiró
 - Jugadores: uno, o hasta cuatro en línea
-- Internet: para descargar el APK, correr con amigos y avisar de versiones nuevas
+- Internet: para descargar el APK, recibir contenido nuevo, correr con amigos y avisar de versiones nuevas
 - Autor: JasubiP (Jasubi Piñeyro)
 - Idioma: español
 
