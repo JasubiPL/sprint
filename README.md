@@ -25,6 +25,12 @@ Gratis · Android 9 o superior
 - **Pantalla táctil o control** de PlayStation o Xbox.
 - **Con amigos o sin conexión.** Salas en línea de hasta 4 jugadores con usuario y contraseña. Contra la computadora no hace falta internet ni cuenta.
 
+## Temporadas
+
+Desde la versión 1.2.0, el juego recibe **contenido nuevo sin instalar otro APK**: autos, pistas, pinturas, vinilos, música, colores del menú y pantalla de carga. Con WiFi se descarga solo y con datos móviles pregunta antes. Si no hay internet, se juega con lo que ya tienes.
+
+[Cómo se crea y se publica una temporada](tools/unity/README.md#temporadas)
+
 ## Las pistas
 
 | | |
@@ -85,9 +91,9 @@ Esto abre la versión web en `http://localhost:8000/jugar.html`. Ya no se public
 
 ## Hacia dónde va
 
-Las versiones 1.x y 2.x son la carrera web con autos en tierra; la 3.0 suma el avión. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
+El juego empezó en la web y hoy es una app hecha con Unity, con auto y avión. La idea completa es un juego de carreras con vehículos que se transforman en **auto, lancha y avión** según el tramo, sobre pistas imposibles. Se inspira en el realismo de Forza, las transformaciones de Hot Wheels: Extreme Racing y la velocidad de Need for Speed, con autos, pistas e interfaz propios.
 
-El motor de esa versión sigue abierto. Consulta las [decisiones](knowledge/decisions.md) y los [avances](knowledge/progress.md).
+Consulta las [decisiones](knowledge/decisions.md) y los [avances](knowledge/progress.md).
 
 ## Derechos
 

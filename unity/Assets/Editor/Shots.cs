@@ -8,5 +8,5 @@ using UnityEngine;
 public static class Shots
 {
     static Shots() { EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool("shots", false)) new GameObject("Shots").AddComponent<ShotRunner>(); }; }
-    public static void Run() { SessionState.SetBool("shots", true); PlayerPrefs.DeleteKey("sprint.cfg"); EditorSceneManager.OpenScene("Assets/Main.unity"); EditorApplication.EnterPlaymode(); }
+    public static void Run() { SessionState.SetBool("shots", true); PlayerPrefs.DeleteKey("sprint.cfg"); Content.Discard(); if (System.IO.Directory.Exists(Content.Root)) System.IO.Directory.Delete(Content.Root, true); EditorSceneManager.OpenScene("Assets/Main.unity"); EditorApplication.EnterPlaymode(); }
 }

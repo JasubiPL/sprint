@@ -5,17 +5,30 @@ Shader "Sprint/Car"
     {
         _Color("Color", Vector) = (1,0,0,1) _Paint("metal, rugosidad, barniz, su rugosidad", Vector) = (.42,.3,1,.025)
         _Lights("faro, calavera, freno", Vector) = (1,1,0,0) _Sweep("barrido, fase, entra, cerca", Vector) = (-1,0,0,1)
+        _WrapTex("vinilo", 2D) = "black" {} _WrapLo("caja del vinilo", Vector) = (0,0,0,0) _WrapSize("tamaño", Vector) = (1,1,1,0) _Node("pieza", Vector) = (0,0,0,0)
         [HideInInspector] _Src("Src", Float) = 1 [HideInInspector] _Dst("Dst", Float) = 0 [HideInInspector] _ZWrite("ZWrite", Float) = 1
     }
     HLSLINCLUDE
     #define SPRINT_COAT
     #include "Sprint.hlsl"
+    #include "Wrap.hlsl"
     CBUFFER_START(UnityPerMaterial)
-    float4 _Color, _Paint, _Lights, _Sweep; float4x4 _Inv; float _Src, _Dst, _ZWrite;
+    float4 _Color, _Paint, _Lights, _Sweep, _WrapLo, _WrapSize, _Node; float4x4 _Inv; float _Src, _Dst, _ZWrite;
     CBUFFER_END
     struct Vin { float3 p : POSITION; float4 n : NORMAL; float4 c : COLOR; float4 m : TEXCOORD0; float4 e : TEXCOORD1; };
-    struct Vout { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float4 n : TEXCOORD1; float3 c : TEXCOORD2; float3 m : TEXCOORD3; float3 e : TEXCOORD4; };
-    Vout Place(Vin v) { Vout o; o.wp = TransformObjectToWorld(v.p); o.pos = TransformWorldToHClip(o.wp); o.n = float4(TransformObjectToWorldNormal(v.n.xyz), v.n.w); o.c = v.c.rgb * v.c.rgb; o.m = float3(v.m.xy, v.m.z * 3); o.e = v.e.rgb * v.e.rgb * 9; return o; }
+    struct Vout { float4 pos : SV_POSITION; float3 wp : TEXCOORD0; float4 n : TEXCOORD1; float3 c : TEXCOORD2; float3 m : TEXCOORD3; float3 e : TEXCOORD4;
+        #if defined(WRAP)
+        float3 o : TEXCOORD5; float3 on : TEXCOORD6;
+        #endif
+    };
+    Vout Place(Vin v)
+    {
+        Vout o; o.wp = TransformObjectToWorld(v.p); o.pos = TransformWorldToHClip(o.wp); o.n = float4(TransformObjectToWorldNormal(v.n.xyz), v.n.w); o.c = v.c.rgb * v.c.rgb; o.m = float3(v.m.xy, v.m.z * 3); o.e = v.e.rgb * v.e.rgb * 9;
+        #if defined(WRAP)
+        o.o = v.p + _Node.xyz; o.on = v.n.xyz;
+        #endif
+        return o;
+    }
     // Barrido holográfico: retira el auto o descubre la nave. Devuelve el brillo de la proyección.
     float3 Morph(float3 wp, float rim, float2 px)
     {
@@ -41,12 +54,17 @@ Shader "Sprint/Car"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_local C_PAINT C_GLASS C_LENS C_LIGHT C_TRIM
             #pragma multi_compile_local _ MORPH
+            #pragma multi_compile_local _ WRAP
             half4 frag(Vout i) : SV_Target
             {
                 float3 n = normalize(i.n.xyz), v = normalize(_WorldSpaceCameraPos - i.wp); float nv = saturate(dot(n, v)), ao = i.n.w; Surf s = NewSurf(n); s.ao = ao;
                 clip(_Sweep.w - Ign(i.pos.xy + 17));
                 #if defined(C_PAINT)
-                s.albedo = lerp(_Color.rgb * .62, _Color.rgb * 1.12, pow(max(nv, 1e-3), 1.3)) * (ao * .5 + .5); s.metal = _Paint.x; s.rough = _Paint.y; s.coat = _Paint.z; s.coatRough = _Paint.w;
+                float3 base = _Color.rgb;
+                #if defined(WRAP)
+                float4 w = WrapAt(i.o, normalize(i.on), _WrapLo.xyz, _WrapSize.xyz); base = lerp(base, w.rgb, w.a);
+                #endif
+                s.albedo = lerp(base * .62, base * 1.12, pow(max(nv, 1e-3), 1.3)) * (ao * .5 + .5); s.metal = _Paint.x; s.rough = _Paint.y; s.coat = _Paint.z; s.coatRough = _Paint.w;
                 #elif defined(C_GLASS)
                 s.albedo = float3(.004, .006, .009); s.rough = .04; s.ao = ao * .5 + .5; s.coat = 1; s.coatRough = .01;
                 #elif defined(C_LENS)

@@ -3,6 +3,7 @@
   {
    "id": "circuito",
    "name": "Circuito",
+   "text": "989 m · 8 curvas · Plana",
    "laps": 4,
    "flight": false,
    "theme": "circuito",
@@ -15,6 +16,7 @@
   {
    "id": "sierra",
    "name": "Sierra Alta",
+   "text": "1,977 m · 12 curvas · 51 m de desnivel",
    "laps": 4,
    "flight": false,
    "theme": "sierra",
@@ -27,6 +29,7 @@
   {
    "id": "piloto",
    "name": "Piloto de avión",
+   "text": "3,005 m · 11 curvas · 2/3 en vuelo",
    "laps": 4,
    "flight": true,
    "theme": "lago",
@@ -178,6 +181,7 @@
   {
    "id": "neon",
    "name": "Ciudad Neón",
+   "text": "5,055 m · 10 curvas · 2 vuelos",
    "laps": 4,
    "flight": true,
    "theme": "neon",
@@ -386,6 +390,7 @@
   {
    "id": "glaciar",
    "name": "Glaciar Boreal",
+   "text": "5,315 m · 15 curvas · 2 vuelos",
    "laps": 4,
    "flight": true,
    "theme": "glaciar",
@@ -627,6 +632,7 @@
   {
    "id": "desierto",
    "name": "Cañón Rojo",
+   "text": "6,012 m · 16 curvas · 3 vuelos",
    "laps": 4,
    "flight": true,
    "theme": "desierto",

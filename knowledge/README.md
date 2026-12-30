@@ -8,6 +8,6 @@
 | [vehicles.md](vehicles.md) | Cómo se construye un auto creíble por código |
 | [transformation.md](transformation.md) | Reglas para pasar de auto a lancha y avión |
 | [tracks.md](tracks.md) | Pistas, portales y ambiente |
-| [downloadable-content.md](downloadable-content.md) | Pendiente para la siguiente versión: contenido nuevo sin instalar otro APK |
+| [downloadable-content.md](downloadable-content.md) | Contenido nuevo sin instalar otro APK: decisiones y pendientes |
 | [environment.md](environment.md) | Instalación y el ejemplo que funciona |
 | [learnings.md](learnings.md) | Bitácora de técnicas y errores |

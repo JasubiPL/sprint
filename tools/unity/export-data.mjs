@@ -11,10 +11,12 @@ import * as M from '../../web/js/menu.js';
 const [data,tests]=process.argv.slice(2);if(!tests)throw new Error('Faltan las carpetas de salida');
 for(const d of [data,tests])mkdirSync(d,{recursive:true});
 const pair=([x,y])=>({x,y});
-const cars=Object.values(CARS).map(c=>({...c,t200:c.t200??0,wing:!!c.wing,ev:!!c.ev,awd:c.awd??0}));
+// Lo que solo usa la app: segundo color de fábrica, familia de sonido en vuelo (jet, burner, turbine, fan o ion) y su tono.
+const APP={mustang:['#d08a08','burner',1.08],f458:['#e0b312','jet',1.06],f488:['#e9e7e1','jet',1],c720:['#0c5b8f','turbine',.95],c750:['#1f7a4d','turbine',1.04],u9:['#d9a514','ion',.88],seal:['#e4e6e3','ion',1.1],sf90:['#a80b10','jet',.93],zl1:['#c9a20c','fan',1],demon:['#4b1d6b','burner',.92],charger:['#1b1d21','burner',1]};
+const cars=Object.values(CARS).map(c=>{const [color2='',ship='jet',tone=1]=APP[c.id]??[];return{...c,color2,ship,tone,t200:c.t200??0,wing:!!c.wing,ev:!!c.ev,awd:c.awd??0}});
 const courses=COURSES.map(id=>{
   const a=AIR_COURSES[id],t=M.trackOf(id);
-  return{id,name:t.name,laps:lapsOf(id),flight:!!a,theme:a?.theme??(id=='sierra'?'sierra':'circuito'),grip:a?.grip??1,floor:a?.base??0,top:a?.top??0,
+  return{id,name:t.name,text:`${t.km} · ${t.turns} curvas · ${t.climb}`,laps:lapsOf(id),flight:!!a?.legs?.length,theme:a?.theme??(id=='sierra'?'sierra':'circuito'),grip:a?.grip??1,floor:a?.base??0,top:a?.top??0,
     points:(a?.points??[]).map(([x,y,r])=>({x,y,r})),
     legs:(a?.legs??[]).map(l=>({fromCurve:l.from[0],fromDist:l.from[1],toCurve:Array.isArray(l.to)?l.to[0]:-1,toDist:Array.isArray(l.to)?l.to[1]:l.to,height:l.height.map(pair),gates:l.gates.map(pair)}))}});
 writeFileSync(join(data,'cars.json'),JSON.stringify({items:cars},null,1));

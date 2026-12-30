@@ -6,6 +6,8 @@ namespace Sprint.Core
     [Serializable] public class CarSpec
     {
         public string id, name, kind, color, engine, note;
+        public string color2, ship;             // segundo color de fábrica y familia de sonido en vuelo
+        public double tone;
         public double mass, power, redline, idle, mu, aero, drag, trac, pull, wheelbase, front, len, wid, span, awd, t100, t200, kmh, hp;
         public double[] gears;
         public bool ev, wing;
@@ -23,7 +25,7 @@ namespace Sprint.Core
     }
     [Serializable] public class CourseSpec
     {
-        public string id, name, theme;
+        public string id, name, theme, text;
         public int laps;
         public bool flight;
         public double grip, floor, top;

@@ -21,23 +21,23 @@ namespace Sprint
             times = Ui.Text(root, "", 16, "SemiBold", null, true); Ui.Abs(times, null, 60, 16); times.style.unityTextAlign = TextAnchor.UpperRight;
             map = new MiniMap(); Ui.Abs(map, 14, 66, null, null, 112, 88); root.Add(map); order = Ui.Abs(Box(root), 18, 170);
             var sp = Ui.Abs(Box(root), null, 6); sp.style.left = Length.Percent(50); sp.style.width = 184; sp.style.marginLeft = -92; var ln = Ui.Row(sp); ln.style.alignItems = Align.FlexEnd; ln.style.height = 46; gear = Ui.Big(ln, "N", 32, Ui.Yel, true); gear.style.flexGrow = 1; kmh = Ui.Big(ln, "0", 50, null, true); kmh.style.height = 46; kmh.style.flexShrink = 0; kmh.style.marginBottom = 4; Ui.Margin(Ui.Text(ln, "km/h", 15, "SemiBold", null, true), 0, 0, -1, 6);
-            rpm = Ui.Skew(sp, Ui.Pap); rpm.Back = Ui.C(18, 19, 24, .55f); rpm.Slant = 3; Ui.Margin(Ui.Size(rpm, 0, 9), 3);
-            var tl = Ui.Abs(Ui.Row(root), null, 10, 14); Button Ic(string k, Action f) { var b = Ui.Btn(tl, Ui.C(18, 19, 24, .6f), f); Ui.Size(b, 48, 44); b.style.marginLeft = 4; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Ico(b, k); b.focusable = false; buttons.Add(b); return b; } reset = Ic("redo", g.ResetCar); Ic("cam", g.NextCam); Ic("pause", () => g.Pause(true));
+            rpm = Ui.Skew(sp, Ui.Pap); rpm.Back = Ui.Dark(.55f); rpm.Slant = 3; Ui.Margin(Ui.Size(rpm, 0, 9), 3);
+            var tl = Ui.Abs(Ui.Row(root), null, 10, 14); Button Ic(string k, Action f) { var b = Ui.Btn(tl, Ui.Dark(.6f), f); Ui.Size(b, 48, 44); b.style.marginLeft = 4; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Ico(b, k); b.focusable = false; buttons.Add(b); return b; } reset = Ic("redo", g.ResetCar); Ic("cam", g.NextCam); Ic("pause", () => g.Pause(true));
             // Altímetro
-            alt = Ui.Abs(Ui.Row(root), 140, 74); tape = Box(alt, Ui.C(23, 168, 232, .5f)); Ui.Margin(Ui.Size(tape, 12, 84), 0, 16, 0, 20); roof = Ui.Abs(Box(tape, Ui.C(18, 19, 24, .62f)), 0, 0, 0); var lim = Ui.Abs(Box(roof, Ui.Red), 0, null, null, 0, 22, 4); gate = Ui.Abs(Box(tape, Ui.Yel), 0, null, null, null, 26, 4); me = new Svg("M0 0L14 9L0 18z", new Rect(0, 0, 14, 18), 0) { Solid = true }; Ui.Abs(me, -17, null, null, null, 14, 18); tape.Add(me);
+            alt = Ui.Abs(Ui.Row(root), 140, 74); tape = Box(alt, Ui.C(23, 168, 232, .5f)); Ui.Margin(Ui.Size(tape, 12, 84), 0, 16, 0, 20); roof = Ui.Abs(Box(tape, Ui.Dark(.62f)), 0, 0, 0); var lim = Ui.Abs(Box(roof, Ui.Red), 0, null, null, 0, 22, 4); gate = Ui.Abs(Box(tape, Ui.Yel), 0, null, null, null, 26, 4); me = new Svg("M0 0L14 9L0 18z", new Rect(0, 0, 14, 18), 0) { Solid = true }; Ui.Abs(me, -17, null, null, null, 14, 18); tape.Add(me);
             var at = Box(alt); at.style.marginTop = -6; Ui.Text(at, "Altura", 14, "SemiBold", null, true); altN = Ui.Text(at, "0 m", 24, "ExtraBold", null, true); altN.style.marginTop = altN.style.marginBottom = -8; altM = Ui.Text(at, "", 14, "Medium", Ui.Dim, true); altG = Ui.Text(at, "", 16, "Bold", Ui.Yel, true); altG.style.marginTop = -2;
             lights = Ui.Abs(Ui.Row(root), null, null); lights.style.top = Length.Percent(18); lights.style.left = Length.Percent(50); lights.style.translate = new Translate(Length.Percent(-50), 0); lights.style.backgroundColor = Ui.Ink; Ui.Pad(lights, 11, 9); for (int i = 0; i < 5; i++) Ui.Margin(Ui.Round(Ui.Size(Box(lights), 42, 42), 21), 0, 5, 0, 5);
             toast = Ui.Abs(Box(root), 0, null, 0); toast.style.top = Length.Percent(24); toast.style.alignItems = Align.Center; toastT = Ui.Big(toast, "", 68, null, true); toastS = Ui.Text(toast, "", 20, "SemiBold", null, true); toastS.style.whiteSpace = WhiteSpace.Normal; toastS.style.unityTextAlign = TextAnchor.MiddleCenter; toastS.style.maxWidth = 560;
             fps = Ui.Text(root, "", 15); Ui.Abs(fps, null, null, null, 4); fps.style.left = Length.Percent(50); fps.style.display = DisplayStyle.None;
             // Controles
             pads = Ui.Fill(Box(root)); wheel = Ui.Abs(Box(pads)); var w = new Svg("M12 45h26l5-6h14l5 6h26v12H64l-7 9v22H43V66l-7-9H12z", new Rect(0, 0, 100, 100), 0) { Solid = true }; var rim = Ui.Fill(Box(wheel)); Ui.Border(rim, 14, Ui.Pap); wheel.Add(Ui.Fill(w)); var mark = Box(wheel, Ui.Red); Ui.Abs(mark, null, 1, null, null, 10, 12); mark.style.left = Length.Percent(46); wheel.style.opacity = .82f; this.rim = rim;
-            slide = Ui.Abs(Ui.Row(pads)); slide.style.justifyContent = Justify.SpaceBetween; slide.style.alignItems = Align.Center; slide.style.backgroundColor = Ui.C(18, 19, 24, .32f); Ui.Border(slide, 2, Ui.C(246, 243, 236, .55f)); Ui.Pad(slide, 0, 12); Ui.Ico(slide, "cl", 22, 3.4f); Ui.Ico(slide, "cr", 22, 3.4f); knob = Ui.Abs(Box(slide, Ui.Pap));
+            slide = Ui.Abs(Ui.Row(pads)); slide.style.justifyContent = Justify.SpaceBetween; slide.style.alignItems = Align.Center; slide.style.backgroundColor = Ui.Dark(.32f); Ui.Border(slide, 2, Ui.Light(.55f)); Ui.Pad(slide, 0, 12); Ui.Ico(slide, "cl", 22, 3.4f); Ui.Ico(slide, "cr", 22, 3.4f); knob = Ui.Abs(Box(slide, Ui.Pap));
             Pad("sl", "left", "", null); Pad("sr", "right", "", null); Pad("gas", Icons.Gas, "Gas", new Rect(0, 0, 36, 41)); Pad("brk", Icons.Brake, "Freno", new Rect(0, 0, 36, 22)); Pad("hb", "hb", "", null); Pad("up", "up", "", null); Pad("dn", "down", "", null); root.RegisterCallback<GeometryChangedEvent>(_ => Layout());
         }
         readonly VisualElement rim;
         void Pad(string id, string icon, string text, Rect? view)
         {
-            var e = Ui.Abs(Box(pads, Idle)); Ui.Border(e, 2, Ui.C(246, 243, 236, .8f)); e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; var s = new Svg(view != null ? icon : Icons.All[icon], view ?? new Rect(0, 0, 24, 24), view != null ? 4 : 3.2f) { name = "i" }; e.Add(s); if (text != "") Ui.Margin(Ui.Text(e, text, 14, "Bold"), 7); ped[id] = e;
+            var e = Ui.Abs(Box(pads, Idle)); Ui.Border(e, 2, Ui.Light(.8f)); e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; var s = new Svg(view != null ? icon : Icons.All[icon], view ?? new Rect(0, 0, 24, 24), view != null ? 4 : 3.2f) { name = "i" }; e.Add(s); if (text != "") Ui.Margin(Ui.Text(e, text, 14, "Bold"), 7); ped[id] = e;
         }
         // Mide lo mismo que la web: k es el tamaño elegido y b el margen inferior.
         public void Layout()
@@ -55,13 +55,13 @@ namespace Sprint
         public string PadAt(string[] ids, Vector2 p) { string r = null; float m = 26; foreach (var i in ids) { var e = ped[i]; if (e.resolvedStyle.display == DisplayStyle.None) continue; var b = e.worldBound; float d = new Vector2(Mathf.Max(b.xMin - p.x, 0, p.x - b.xMax), Mathf.Max(b.yMin - p.y, 0, p.y - b.yMax)).magnitude; if (d < m) { m = d; r = i; } } return r; }
         public void Press(HashSet<string> on)
         {
-            foreach (var (id, e) in ped) { bool v = on.Contains(id); var bg = !v ? Idle : id == "brk" ? Ui.Red : id == "hb" ? Ui.Yel : Ui.C(246, 243, 236, .88f); var fg = !v || id == "brk" ? Ui.Pap : Ui.Ink; e.style.backgroundColor = bg; e.style.color = fg; foreach (var q in e.Children()) { q.style.color = fg; q.MarkDirtyRepaint(); } e.style.scale = v ? new Vector2(.95f, .95f) : Vector2.one; }
+            foreach (var (id, e) in ped) { bool v = on.Contains(id); var bg = !v ? Idle : id == "brk" ? Ui.Red : id == "hb" ? Ui.Yel : Ui.Light(.88f); var fg = !v || id == "brk" ? Ui.Pap : Ui.Ink; e.style.backgroundColor = bg; e.style.color = fg; foreach (var q in e.Children()) { q.style.color = fg; q.MarkDirtyRepaint(); } e.style.scale = v ? new Vector2(.95f, .95f) : Vector2.one; }
         }
         public void Steer(float v) { if (game.Set.dir == "wheel") wheel.style.rotate = new Rotate(new Angle(v * Mathf.Rad2Deg)); else knob.style.translate = new Translate(v * (slide.resolvedStyle.width - knob.resolvedStyle.width) / 2 * .9f, 0); }
         public void PlaceSlide(Vector2 p) { var b = slide.parent.worldBound; float w = slide.resolvedStyle.width, h = slide.resolvedStyle.height; slide.style.right = StyleKeyword.Auto; slide.style.left = Mathf.Clamp(p.x - b.x - w / 2, 6, b.width - w - 6); slide.style.bottom = Mathf.Clamp(b.yMax - p.y - h / 2, 8, b.height * .6f); }
 
         public void Show(bool v) => root.style.display = v ? DisplayStyle.Flex : DisplayStyle.None;
-        static Color Idle => Ui.C(18, 19, 24, .46f);   // Oscuro: con fondo claro se perdían sobre nieve, arena y pianos.
+        static Color Idle => Ui.Dark(.46f);   // Oscuro: con fondo claro se perdían sobre nieve, arena y pianos.
         public bool Touch { get; private set; }
         public void TouchPads(bool v) { Touch = Controls.HasTouch; pads.style.display = v && Touch ? DisplayStyle.Flex : DisplayStyle.None; }
         public void ToggleFps() { showFps = !showFps; fps.style.display = showFps ? DisplayStyle.Flex : DisplayStyle.None; }
@@ -90,7 +90,7 @@ namespace Sprint
         public void Tags(List<CarModel> models)
         {
             foreach (var t in tags) t.e.RemoveFromHierarchy(); tags.Clear();
-            foreach (var m in models) { if (m.Body.Remote == null) continue; var e = Ui.Abs(Box(root, Ui.C(18, 19, 24, .72f)), 0, 0); root.Insert(0, e); Ui.Pad(e, 0, 8); ColorUtility.TryParseHtmlString(m.Body.Color, out var c); e.style.borderBottomWidth = 3; e.style.borderBottomColor = c; Ui.Text(e, m.Body.Nick, 16, "Bold"); tags.Add((m, e)); }
+            foreach (var m in models) { if (m.Body.Remote == null) continue; var e = Ui.Abs(Box(root, Ui.Dark(.72f)), 0, 0); root.Insert(0, e); Ui.Pad(e, 0, 8); ColorUtility.TryParseHtmlString(m.Body.Color, out var c); e.style.borderBottomWidth = 3; e.style.borderBottomColor = c; Ui.Text(e, m.Body.Nick, 16, "Bold"); tags.Add((m, e)); }
         }
         public void PlaceTags(Camera cam)
         {
@@ -126,7 +126,7 @@ namespace Sprint
         void Paint(MeshGenerationContext m)
         {
             if (road == null) return; var p = m.painter2D; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Butt; void Path(Vector2[] v, Color c, float w, bool close) { p.strokeColor = c; p.lineWidth = w; p.BeginPath(); for (int i = 0; i < v.Length; i++) if (i == 0) p.MoveTo(v[i]); else p.LineTo(v[i]); if (close) p.ClosePath(); p.Stroke(); }
-            Path(road, Ui.C(18, 19, 24, .75f), 5.4f, true); Path(road, Ui.Pap, 2.8f, true); foreach (var l in legs) Path(l, Ui.C(23, 168, 232), 2.8f, false); Path(new[] { a, b }, Ui.Red, 2, false);
+            Path(road, Ui.Dark(.75f), 5.4f, true); Path(road, Ui.Pap, 2.8f, true); foreach (var l in legs) Path(l, Ui.C(23, 168, 232), 2.8f, false); Path(new[] { a, b }, Ui.Red, 2, false);
         }
         public void Draw(Race r) { dots.R = r; dots.MarkDirtyRepaint(); }
     }
@@ -136,10 +136,11 @@ namespace Sprint
     {
         public readonly RenderTexture Texture; readonly UIDocument doc;
         public BigScreen(PanelSettings ps) { Texture = new RenderTexture(640, 360, 0, RenderTextureFormat.ARGB32) { useMipMap = true, autoGenerateMips = true, name = "BigScreen" }; ps.targetTexture = Texture; ps.scaleMode = PanelScaleMode.ConstantPixelSize; ps.scale = 1; ps.clearColor = true; ps.colorClearValue = Ui.C(18, 63, 143); var g = new GameObject("BigScreen"); UnityEngine.Object.DontDestroyOnLoad(g); doc = g.AddComponent<UIDocument>(); doc.panelSettings = ps; }
+        public void Dispose() { if (doc) UnityEngine.Object.Destroy(doc.gameObject); Texture.Release(); UnityEngine.Object.Destroy(Texture); }
         public void Draw(Race r)
         {
             var e = doc.rootVisualElement; if (e == null || r == null) return; e.Clear(); e.style.backgroundColor = Ui.C(18, 63, 143); e.style.color = Ui.Pap; e.style.flexGrow = 1; int lap = 0; foreach (var c in r.Cars) lap = Mathf.Max(lap, c.Lap); Ui.Abs(Ui.Big(e, r.Player.Done ? "Meta" : $"Vuelta {Mathf.Clamp(lap + 1, 1, r.Laps)}/{r.Laps}", 74), 24, -10);
-            for (int i = 0; i < Mathf.Min(5, r.Order.Count); i++) { var c = r.Order[i]; var w = Ui.Row(e); Ui.Abs(w, 0, 92 + i * 52, 0, null, null, 46); w.style.backgroundColor = c.IsPlayer ? Ui.Yel : Ui.C(18, 19, 24, .6f); w.style.alignItems = Align.Center; Ui.Pad(w, 0, 24); var f = c.IsPlayer ? Ui.Ink : Ui.Pap; Ui.Size(Ui.Text(w, (i + 1).ToString(), 38, "ExtraBold", f), 40, 0); ColorUtility.TryParseHtmlString(c.Color, out var h); Ui.Margin(Ui.Size(Ui.Box(w, h), 12, 34), 0, 18); Ui.Text(w, Game.Name(c), 38, "ExtraBold", f); }
+            for (int i = 0; i < Mathf.Min(5, r.Order.Count); i++) { var c = r.Order[i]; var w = Ui.Row(e); Ui.Abs(w, 0, 92 + i * 52, 0, null, null, 46); w.style.backgroundColor = c.IsPlayer ? Ui.Yel : Ui.Dark(.6f); w.style.alignItems = Align.Center; Ui.Pad(w, 0, 24); var f = c.IsPlayer ? Ui.Ink : Ui.Pap; Ui.Size(Ui.Text(w, (i + 1).ToString(), 38, "ExtraBold", f), 40, 0); ColorUtility.TryParseHtmlString(c.Color, out var h); Ui.Margin(Ui.Size(Ui.Box(w, h), 12, 34), 0, 18); Ui.Text(w, Game.Name(c), 38, "ExtraBold", f); }
         }
     }
 }

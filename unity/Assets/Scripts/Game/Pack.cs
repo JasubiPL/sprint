@@ -36,8 +36,7 @@ namespace Sprint
         }
         public static Pack Load(string path)
         {
-            var t = Resources.Load<TextAsset>(path); if (!t) throw new Exception("Falta " + path);
-            var p = new Pack(t.bytes); Resources.UnloadAsset(t); return p;
+            return new Pack(Content.Bytes(path));
         }
         public Mesh Mesh(MeshEntry e, bool car = false, bool keep = false)
         {

@@ -1,0 +1,18 @@
+{
+ "content": "1.2.0",
+ "name": "",
+ "music": "music",
+ "loading": {
+  "image": "Ui/jasubip",
+  "title": "JasubiP",
+  "background": "#000000",
+  "cover": false,
+  "seconds": 2.2
+ },
+ "colors": {
+  "ink": "#121318",
+  "paper": "#f6f3ec",
+  "action": "#d3171f",
+  "accent": "#f5b216"
+ }
+}

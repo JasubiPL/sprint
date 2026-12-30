@@ -24,12 +24,25 @@ namespace Sprint
         {
 #if DEVELOPMENT_BUILD && UNITY_ANDROID && !UNITY_EDITOR
             // Solo en desarrollo: adb shell am start … --es rooms http://10.0.2.2:8791 usa las salas de prueba de la computadora.
-            using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) using (var act = up.GetStatic<AndroidJavaObject>("currentActivity")) using (var it = act.Call<AndroidJavaObject>("getIntent")) { string u = it.Call<string>("getStringExtra", "rooms"); if (!string.IsNullOrEmpty(u)) Account.Url = u; }
+            using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) using (var act = up.GetStatic<AndroidJavaObject>("currentActivity")) using (var it = act.Call<AndroidJavaObject>("getIntent")) { string u = it.Call<string>("getStringExtra", "rooms"); if (!string.IsNullOrEmpty(u)) Account.Url = u; u = it.Call<string>("getStringExtra", "season"); if (!string.IsNullOrEmpty(u)) Season.Feed = u; }
 #endif
-            I = this; Account = new Account(); Set = Config.Load(); Catalog.Load(); if (Array.Find(Catalog.Cars, c => c.id == Set.car) == null) Set.car = "c750"; if (Array.Find(Catalog.Courses, c => c.id == Set.track) == null) Set.track = Catalog.Courses[0].id;
+            I = this; Account = new Account(); Set = Config.Load(); Ready(); if (Array.Find(Catalog.Cars, c => c.id == Set.car) == null) Set.car = Catalog.Cars[0].id; if (!Catalog.Has(Set.track)) Set.track = Catalog.Courses[0].id; if (Set.color != "" && !Catalog.Colors(Set.car).Contains(Set.color)) Set.color = "";
             Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep; cam.enabled = false; rig = new Rig(cam); Audio = new Sound { Volume = Set.sound ? 1 : 0 }; Controls.Vibrate = Set.vibrate; Quality();
-            var ui = new Ui(document); hud = new Hud(ui, this); menu = new Menu(ui, this); ctl = new Controls(hud, Set); menu.Open(); if (!Application.isEditor) StartCoroutine(Updates.Check());
+            var ui = new Ui(document); hud = new Hud(ui, this); menu = new Menu(ui, this); ctl = new Controls(hud, Set); menu.Open(); StartCoroutine(Content.Songs()); StartCoroutine(Later(3, Content.Settled)); if (!Application.isEditor) StartCoroutine(News());
         }
+        // Elige entre lo descargado y lo del APK. Si los datos de la temporada no se pueden leer, se descarta y manda el APK.
+        static void Ready()
+        {
+            Content.Close(); Catalog.Load(); string shipped = Catalog.Theme.content; Content.Boot(shipped); if (Content.Season != null) try { Catalog.Load(); } catch (Exception e) { Debug.LogException(e); Content.Reject(); Catalog.Load(); } Season.Boot(shipped);
+        }
+        IEnumerator News() { yield return Updates.Check(); yield return Season.Check(); }
+        // La descarga sigue aunque el juego vuelva a cargar: por eso no corre en este objeto.
+        public void GetSeason() { Season.Hold = () => I != null && I.InRace; Runner.StartCoroutine(Season.Download()); }
+        public void CheckSeason() => StartCoroutine(Season.Check());
+        static MonoBehaviour runner; static MonoBehaviour Runner { get { if (!runner) { var g = new GameObject("Season"); DontDestroyOnLoad(g); runner = g.AddComponent<SeasonRunner>(); } return runner; } }
+        /// <summary>Carga todo otra vez con la temporada nueva.</summary>
+        public void Reload() { if (Busy || Race != null || Room != null) return; Busy = true; UnityEngine.SceneManagement.SceneManager.LoadScene(0); }
+        void OnDestroy() { if (I != this) return; World?.Dispose(); Audio?.Dispose(); menu?.Dispose(); screen?.Dispose(); CarData.Clear(); }
         public void Quality()
         {
             if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset a) return; bool hi = Set.q != "movil"; float mp = hi ? 2.1f : 1.25f; scale = 1; a.renderScale = Mathf.Clamp(Mathf.Sqrt(mp * 1e6f / Mathf.Max(1, View.Width * View.Height)), .45f, 1);
@@ -154,7 +167,7 @@ namespace Sprint
             Starting = true; goAt = null; lightsAt = greenAt = 0; var room = Room; while (Busy) yield return null;
             if (room == Room && Room != null)
             {
-                if (Race != null) ToMenu(); Set.track = Array.Exists(Catalog.Courses, c => c.id == track) ? track : Set.track; var grid = mates.ConvertAll(m => new Racer { Seat = m.Id, Name = m.Name, Car = Array.Exists(Catalog.Cars, c => c.id == m.Car) ? m.Car : "f458", Color = ColorUtility.TryParseHtmlString(m.Color, out _) ? m.Color : "", Me = m.Id == room.Id });
+                if (Race != null) ToMenu(); if (!Catalog.Has(track)) { Starting = false; LeaveRoom(); menu.Missing(); yield break; } Set.track = track; var grid = mates.ConvertAll(m => new Racer { Seat = m.Id, Name = m.Name, Car = Array.Exists(Catalog.Cars, c => c.id == m.Car) ? m.Car : "f458", Color = ColorUtility.TryParseHtmlString(m.Color, out _) ? m.Color : "", Me = m.Id == room.Id });
                 yield return Begin(grid); if (room != Room) { if (Race != null) ToMenu(); } else if (Race != null) { room.Frozen = true; room.Loaded(); OnRoom(); }
             }
             Starting = false; menu.RoomChanged();
