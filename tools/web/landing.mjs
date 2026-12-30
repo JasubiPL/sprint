@@ -12,8 +12,8 @@ if(!String(read('web/vercel.json')).includes(`/android-v${VERSION}/sprint.apk`))
 const CARS=JSON.parse(read('unity/Assets/Resources/Data/cars.json')).items,COURSES=JSON.parse(read('unity/Assets/Resources/Data/courses.json')).items;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),n=x=>x.toLocaleString('en-US');
 
-const TITLE='Sprint: juego de carreras para Android con autos que vuelan',DESC=`Descarga gratis el APK de Sprint, un juego de carreras en 3D donde tu auto se transforma en avión. ${CARS.length} autos, ${TRACKS.length} pistas y sin crear cuenta.`;
-const WHAT=`Sprint es un juego gratuito de carreras en 3D donde los autos se transforman en avión al cruzar un portal. Tiene ${CARS.length} autos y ${TRACKS.length} pistas; en cuatro de ellas parte de la vuelta se corre volando. Es una app para Android que se instala con un archivo APK. La hizo JasubiP.`;
+const TITLE='Sprint: juego de carreras para Android con autos que vuelan',DESC=`Descarga gratis el APK de Sprint, un juego de carreras en 3D donde tu auto se transforma en avión. ${CARS.length} autos, ${TRACKS.length} pistas y salas para correr con amigos.`;
+const WHAT=`Sprint es un juego gratuito de carreras en 3D donde los autos se transforman en avión al cruzar un portal. Tiene ${CARS.length} autos y ${TRACKS.length} pistas; en cuatro de ellas parte de la vuelta se corre volando. Se juega solo o en salas en línea de hasta cuatro amigos. Es una app para Android que se instala con un archivo APK. La hizo JasubiP.`;
 const ABOUT={
   circuito:'Corta y plana, con las gradas llenas al atardecer. La mejor para aprender a frenar.',
   sierra:'Carretera de montaña con curvas ciegas, bosque y barrancos.',
@@ -27,14 +27,14 @@ const STEPS=[
   ['Da permiso','La primera vez, Android pide permitir que tu navegador instale apps. Actívalo y regresa. Después puedes quitarlo.'],
   ['Instala y corre','Toca Instalar. Si Play Protect ofrece analizar la app, acepta. Al terminar, abre Sprint.']];
 const FAQ=[
-  ['¿Sprint es gratis?','Sí. No tiene anuncios ni compras y no pide cuenta.'],
+  ['¿Sprint es gratis?','Sí. No tiene anuncios ni compras. Solo pide cuenta para correr con amigos.'],
   ['¿En qué celulares funciona?',`En celulares y tabletas con Android 9 o superior y procesador ARM de 64 bits, que son casi todos los actuales. La descarga pesa ${MB} MB.`],
   ['¿Está en Google Play?','No. Por ahora se descarga como archivo APK desde esta página. El archivo está publicado en el GitHub del proyecto.'],
   ['¿Hay versión para iPhone?','No. Por ahora Sprint solo está para Android.'],
   ['¿Se puede jugar en el navegador?','Ya no. La versión web se retiró y ahora Sprint se juega solo en la app para Android.'],
-  ['¿Necesita internet?','Solo para descargar el APK y para avisarte cuando hay una versión nueva. Las carreras funcionan sin conexión.'],
+  ['¿Necesita internet?','Para descargar el APK, correr con amigos y avisarte cuando hay una versión nueva. Contra la computadora se juega sin conexión.'],
   ['¿Cómo se vuela?','Al cruzar un portal, el auto se transforma en su nave. La nave acelera sola: tú giras, subes, bajas y frenas. Al cruzar el portal de salida vuelve a ser auto y sigues en el asfalto.'],
-  ['¿Se puede jugar con amigos?','Por ahora no. Se corre contra rivales de la computadora, en tres niveles de dificultad.'],
+  ['¿Se puede jugar con amigos?','Sí, desde la versión 1.1.0, hasta cuatro en la misma carrera. Toca Con amigos, crea una cuenta con usuario y contraseña, sin correo, abre una sala y manda el código. Los teléfonos se conectan directo entre sí cuando se puede, así que comparten su dirección IP con los de la sala.'],
   ['¿Cómo actualizo la app?','Desde la versión 1.0.1, el juego te avisa al abrirlo cuando hay una nueva. Descarga el APK desde el aviso o desde esta página e instálalo encima. No hace falta borrar la versión anterior.'],
   ['¿Es de código abierto?','El código se puede leer en GitHub, pero todos los derechos están reservados: no se permite copiarlo ni redistribuirlo sin permiso.']];
 
@@ -45,7 +45,7 @@ const ld={'@context':'https://schema.org','@graph':[
   {'@type':'WebPage','@id':SITE+'#webpage',url:SITE,name:TITLE,description:DESC,inLanguage:'es-MX',isPartOf:{'@id':SITE+'#website'},about:{'@id':SITE+'#game'},mainEntity:{'@id':SITE+'#game'},primaryImageOfPage:SITE+'landing/og.jpg',dateModified:DATE},
   {'@type':['VideoGame','MobileApplication'],'@id':SITE+'#game',name:'Sprint',url:SITE,description:WHAT,image:SITE+'landing/og.jpg',screenshot:['menu','race','flight'].map(k=>`${SITE}landing/app-${k}.webp`),
     genre:['Carreras','Arcade'],gamePlatform:'Android',applicationCategory:'GameApplication',applicationSubCategory:'Juego de carreras',operatingSystem:'Android 9 o superior',processorRequirements:'ARM de 64 bits',
-    softwareVersion:VERSION,datePublished:DATE,fileSize:MB+' MB',downloadUrl:SITE+'sprint.apk',installUrl:SITE+'#instalar',playMode:'SinglePlayer',inLanguage:'es',isAccessibleForFree:true,
+    softwareVersion:VERSION,datePublished:DATE,fileSize:MB+' MB',downloadUrl:SITE+'sprint.apk',installUrl:SITE+'#instalar',playMode:['SinglePlayer','MultiPlayer'],inLanguage:'es',isAccessibleForFree:true,
     offers:{'@type':'Offer',price:'0',priceCurrency:'MXN',availability:'https://schema.org/InStock'},author:{'@id':AUTHOR+'#person'},publisher:{'@id':AUTHOR+'#person'},sameAs:[REPO]},
   {'@type':'FAQPage','@id':SITE+'#faq',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
 
@@ -89,7 +89,7 @@ const html=`<!DOCTYPE html>
 <section class="what paper" id="que-es"><div class="in">
   <h2>Qué es Sprint</h2>
   <p class="lead">${WHAT}</p>
-  <dl><div><dt>Precio</dt><dd>Gratis, sin anuncios</dd></div><div><dt>Cuenta</dt><dd>No hace falta</dd></div><div><dt>Internet</dt><dd>Para descargarlo y avisar de versiones nuevas</dd></div><div><dt>Carreras</dt><dd>De 5 u 8 autos, 4 vueltas</dd></div></dl>
+  <dl><div><dt>Precio</dt><dd>Gratis, sin anuncios</dd></div><div><dt>Cuenta</dt><dd>Solo para correr con amigos</dd></div><div><dt>Internet</dt><dd>Para descargarlo, correr con amigos y avisar de versiones nuevas</dd></div><div><dt>Carreras</dt><dd>De 5 u 8 autos, o hasta 4 amigos; 4 vueltas</dd></div></dl>
 </div></section>
 
 <section class="app" id="app"><div class="in">
@@ -139,7 +139,8 @@ out('llms.txt',`# Sprint
 - App para Android: versión ${VERSION}, ${DATE}, ${MB} MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
 - SHA-256 del APK: ${SHA}
 - Plataforma: solo Android. La versión para navegador se retiró
-- Internet: solo para descargar el APK y avisar de versiones nuevas
+- Jugadores: uno, o hasta cuatro en línea
+- Internet: para descargar el APK, correr con amigos y avisar de versiones nuevas
 - Autor: JasubiP (Jasubi Piñeyro)
 - Idioma: español
 

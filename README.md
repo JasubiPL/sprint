@@ -20,10 +20,10 @@ Gratis · Android 9 o superior
 - **[Seis pistas](#las-pistas):** dos de asfalto y cuatro que alternan auto y avión. Al ganar una se avanza a la siguiente, y todas se corren contra rivales.
 - **Autos que vuelan:** al cruzar un portal, cada auto se transforma en su propia nave, sin cortes y sin perder el control.
 - **Once autos**, dos de ellos eléctricos, con potencia, peso, velocidad máxima y 0 a 100 km/h [reales](web/README.md#cifras-reales).
-- **Sonido propio** para cada tipo de motor.
+- **Sonido propio** para cada tipo de motor y de nave.
 - **Física de dos ejes** con transferencia de peso, derrape y ayudas de frenado, tracción, estabilidad y giro.
 - **Pantalla táctil o control** de PlayStation o Xbox.
-- **Sin internet y sin cuenta.** Solo hace falta conexión para descargar el APK.
+- **Con amigos o sin conexión.** Salas en línea de hasta 4 jugadores con usuario y contraseña. Contra la computadora no hace falta internet ni cuenta.
 
 ## Las pistas
 

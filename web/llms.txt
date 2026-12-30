@@ -1,12 +1,13 @@
 # Sprint
 
-> Sprint es un juego gratuito de carreras en 3D donde los autos se transforman en avión al cruzar un portal. Tiene 11 autos y 6 pistas; en cuatro de ellas parte de la vuelta se corre volando. Es una app para Android que se instala con un archivo APK. La hizo JasubiP.
+> Sprint es un juego gratuito de carreras en 3D donde los autos se transforman en avión al cruzar un portal. Tiene 11 autos y 6 pistas; en cuatro de ellas parte de la vuelta se corre volando. Se juega solo o en salas en línea de hasta cuatro amigos. Es una app para Android que se instala con un archivo APK. La hizo JasubiP.
 
 - Precio: gratis, sin anuncios ni compras
-- App para Android: versión 1.0.1, 2026-12-29, 135 MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
-- SHA-256 del APK: 34b9763ec81c6b95390ed6aff7f60b53fae158852cb8325907f60bac4397c868
+- App para Android: versión 1.1.0, 2026-12-29, 136 MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
+- SHA-256 del APK: 69590548a492d430b42c428e6fd63e187866b57ae5400ce98c73216b3d322b04
 - Plataforma: solo Android. La versión para navegador se retiró
-- Internet: solo para descargar el APK y avisar de versiones nuevas
+- Jugadores: uno, o hasta cuatro en línea
+- Internet: para descargar el APK, correr con amigos y avisar de versiones nuevas
 - Autor: JasubiP (Jasubi Piñeyro)
 - Idioma: español
 
@@ -41,7 +42,7 @@
 
 ## Instalar en Android
 
-1. Descarga el archivo. Abre esta página en tu celular y toca Descargar el APK. Pesa 135 MB. El navegador avisa que puede ser dañino: lo hace con todo APK que no viene de Play Store.
+1. Descarga el archivo. Abre esta página en tu celular y toca Descargar el APK. Pesa 136 MB. El navegador avisa que puede ser dañino: lo hace con todo APK que no viene de Play Store.
 2. Ábrelo. Toca el aviso de descarga terminada o busca sprint.apk en tu carpeta de descargas.
 3. Da permiso. La primera vez, Android pide permitir que tu navegador instale apps. Actívalo y regresa. Después puedes quitarlo.
 4. Instala y corre. Toca Instalar. Si Play Protect ofrece analizar la app, acepta. Al terminar, abre Sprint.
@@ -50,11 +51,11 @@
 
 ### ¿Sprint es gratis?
 
-Sí. No tiene anuncios ni compras y no pide cuenta.
+Sí. No tiene anuncios ni compras. Solo pide cuenta para correr con amigos.
 
 ### ¿En qué celulares funciona?
 
-En celulares y tabletas con Android 9 o superior y procesador ARM de 64 bits, que son casi todos los actuales. La descarga pesa 135 MB.
+En celulares y tabletas con Android 9 o superior y procesador ARM de 64 bits, que son casi todos los actuales. La descarga pesa 136 MB.
 
 ### ¿Está en Google Play?
 
@@ -70,7 +71,7 @@ Ya no. La versión web se retiró y ahora Sprint se juega solo en la app para An
 
 ### ¿Necesita internet?
 
-Solo para descargar el APK y para avisarte cuando hay una versión nueva. Las carreras funcionan sin conexión.
+Para descargar el APK, correr con amigos y avisarte cuando hay una versión nueva. Contra la computadora se juega sin conexión.
 
 ### ¿Cómo se vuela?
 
@@ -78,7 +79,7 @@ Al cruzar un portal, el auto se transforma en su nave. La nave acelera sola: tú
 
 ### ¿Se puede jugar con amigos?
 
-Por ahora no. Se corre contra rivales de la computadora, en tres niveles de dificultad.
+Sí, desde la versión 1.1.0, hasta cuatro en la misma carrera. Toca Con amigos, crea una cuenta con usuario y contraseña, sin correo, abre una sala y manda el código. Los teléfonos se conectan directo entre sí cuando se puede, así que comparten su dirección IP con los de la sala.
 
 ### ¿Cómo actualizo la app?
 
