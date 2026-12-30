@@ -1,5 +1,24 @@
 # Bitácora de descubrimientos
 
+## 2026-12-29 · Claude Code · Salas con amigos en la app
+
+- **WebRTC en Unity, descartado:** el paquete `com.unity.webrtc` ya no tiene soporte, su última versión es la 3.0.1 y hay reportes abiertos de cierres en Android con Vulkan. Para mandar 30 posiciones por segundo basta UDP con STUN, sin paquetes nuevos.
+- **Probar sin la base real:** `tools/web/rooms.mjs` corre las migraciones del repo en un Postgres temporal y atiende cuentas, la función `sala` y Realtime. También corta la conexión, vence sesiones y adelanta el reloj, que con la base real no se puede hacer a gusto.
+- **`PlayerPrefs` en un campo de `MonoBehaviour`:** falla al construir el objeto y el campo queda vacío. Las pruebas no lo vieron porque crean la cuenta aparte; salió al recorrer la app con capturas. Se crea en `Awake`.
+- **`trap EXIT` en zsh:** dentro de una función se dispara al salir de ella, no al terminar el script. Apagaba el servidor de pruebas recién iniciado.
+- **HTTP sin cifrar:** Unity lo bloquea en juego. `insecureHttpOption: 1` lo permite solo en el editor y en versiones de desarrollo.
+- **Capturas colgadas:** un error corta la corrutina y Unity se queda abierto. `ShotRunner` ahora sale con aviso si hay un error o se pasa del tiempo.
+- **Teclado de Android en horizontal:** tapa dos tercios de la pantalla y Unity ya no dibuja su propio campo encima. La hoja sube hasta el campo enfocado. Además, al tocar otro campo Unity cierra el teclado anterior y suelta el campo nuevo: hay que volver a enfocarlo unos 120 ms después. En las capturas del editor no se nota.
+- **Emulador:** su Vulkan se cierra con las versiones de desarrollo. Con `--es unity -force-gles` abre bien.
+- **Error de posición:** depende del vuelo y de la red simulada; el máximo de Piloto de avión varía de 2.0 a 2.9 m entre corridas de la web. Conviene vigilar el percentil 95 y dejar holgura en el máximo.
+
+## 2026-12-29 · Claude Code · Sonido de las naves
+
+- **Dos capas bastan:** un silbido (turbina, aspas o bobinas) y un chorro de ruido, cada uno con su tono y volumen. La diferencia entre naves sale de las bandas, no de más capas.
+- **Bucles sin corte:** todos los tonos y temblores dan vueltas completas en 3 s y el ruido se filtra dos veces con la misma semilla.
+- **El filtro del motor:** `AudioLowPassFilter` afecta a todo su objeto. La nave va en un objeto aparte.
+- **Revisar sin oírlo:** `fly:pista:auto` graba el despegue. El espectrograma muestra si el motor del auto se apaga y la fuerza media evita que la nave quede más baja o sature. No sustituye oírlo en un celular.
+
 ## 2026-12-29 · Claude Code · Velocidad perdida en el muro
 
 - **Qué se probó:** quitar velocidad por cada golpe y, aparte, frenar mientras dura el roce. Con el primer ajuste un toque de 5° quitaba 18 %; casi todo venía del roce, no del golpe.
