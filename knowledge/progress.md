@@ -15,6 +15,7 @@
 3. Probar el APK 1.0.0 en celulares reales: botones, música y pistas con vuelo.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 5. [Salas con amigos en la app](../tools/unity/README.md#con-amigos), versión 1.1.0: confirmar con el usuario cómo va entre dos celulares reales, uno en WiFi y otro con datos, y cómo se oyen las naves.
+6. **Siguiente versión de la app:** [contenido descargable](downloadable-content.md), para agregar autos, pistas, menús, colores, texturas y música sin instalar otro APK. Pedido por el usuario; solo está documentado, en la rama `feat/downloadable-content`.
 
 ## Historial
 
