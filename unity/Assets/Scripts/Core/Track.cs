@@ -38,7 +38,8 @@ namespace Sprint.Core
             Course = course; Mountain = course.id == "sierra";
             Half = Mountain ? 5 : 8; Kerb = Mountain ? 5.6 : 9.2; Wall = Mountain ? 6.4 : 12;
             double[,] v = Mountain ? Ridge : Circuit;
-            if (course.flight)
+            // Con o sin vuelo, el trazo puede venir en los datos de la pista.
+            if (course.points != null && course.points.Length > 2)
             {
                 v = new double[course.points.Length, 3];
                 for (int i = 0; i < course.points.Length; i++) { v[i, 0] = course.points[i].x; v[i, 1] = course.points[i].y; v[i, 2] = course.points[i].r; }
@@ -65,9 +66,9 @@ namespace Sprint.Core
             P = new TrackPoint[N]; for (int i = 0; i < N; i++) P[i] = At(i * Step);
             FinishS = segs[0].X - FinishX;          // la recta principal avanza hacia -X
             StartS = segs[0].X - StartX;
+            if (course.grip > 0) Grip = course.grip;
             if (course.flight)
             {
-                Grip = course.grip;
                 var legs = new List<Airway>();
                 foreach (var l in course.legs)
                     legs.Add(new Airway(this, Curves[l.fromCurve].S1 + l.fromDist, l.toCurve >= 0 ? Curves[l.toCurve].S0 - l.toDist : segs[0].X - l.toDist, l, course));

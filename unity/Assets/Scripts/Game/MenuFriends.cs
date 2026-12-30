@@ -17,8 +17,8 @@ namespace Sprint
         {
             var box = Box(p); box.style.flexGrow = 1; box.style.flexBasis = 0; if (label != "") Ui.Margin(Ui.Text(box, label, 16, "Bold"), 0, 0, 3);
             var f = new TextField { maxLength = max, isPasswordField = secret, maskChar = '•' }; Ui.Margin(f); f.style.height = 48; f.textEdition.autoCorrection = false; box.Add(f);
-            var i = f.Q(TextField.textInputUssName); Ui.Pad(i, 0, 12); Ui.Border(i, 2, Ui.C(246, 243, 236, .4f)); Ui.Round(i, 0); i.style.backgroundColor = Ui.C(246, 243, 236, .1f); i.style.color = Ui.Pap; i.style.fontSize = 20; Ui.Font(i, "Bold"); i.style.unityTextAlign = TextAnchor.MiddleLeft;
-            f.RegisterCallback<FocusInEvent>(_ => { typing = box; if (Time.unscaledTime - blurred < .25f) { again = f; until = Time.unscaledTime + .8f; } Ui.Border(i, 2, Ui.Yel); }); f.RegisterCallback<FocusOutEvent>(_ => { if (typing == box) typing = null; blurred = Time.unscaledTime; if (again == f) { again = null; if (Time.unscaledTime < until) f.schedule.Execute(() => { if (typing == null) f.Focus(); }).ExecuteLater(120); } Ui.Border(i, 2, Ui.C(246, 243, 236, .4f)); }); return f;
+            var i = f.Q(TextField.textInputUssName); Ui.Pad(i, 0, 12); Ui.Border(i, 2, Ui.Light(.4f)); Ui.Round(i, 0); i.style.backgroundColor = Ui.Light(.1f); i.style.color = Ui.Pap; i.style.fontSize = 20; Ui.Font(i, "Bold"); i.style.unityTextAlign = TextAnchor.MiddleLeft;
+            f.RegisterCallback<FocusInEvent>(_ => { typing = box; if (Time.unscaledTime - blurred < .25f) { again = f; until = Time.unscaledTime + .8f; } Ui.Border(i, 2, Ui.Yel); }); f.RegisterCallback<FocusOutEvent>(_ => { if (typing == box) typing = null; blurred = Time.unscaledTime; if (again == f) { again = null; if (Time.unscaledTime < until) f.schedule.Execute(() => { if (typing == null) f.Focus(); }).ExecuteLater(120); } Ui.Border(i, 2, Ui.Light(.4f)); }); return f;
         }
         // El teclado de Android tapa más de la mitad de la pantalla: la hoja sube hasta dejar el campo arriba.
         VisualElement typing, lifted; float lift, hold;
@@ -35,8 +35,8 @@ namespace Sprint
         // Botón Con amigos
         async void Friends()
         {
-            if (Room != null) { Lobby(); return; } if (!game.Account.In) { SignIn(); return; } if (asking) return;
-            asking = true; friends.Q<Label>().text = "Conectando"; bool ok = false; try { ok = await game.Account.Fresh(); } finally { asking = false; }
+            if (Room != null) { Lobby(); return; } if (Season.State != Season.Step.None) { SeasonSheet(true); return; } if (!game.Account.In) { SignIn(); return; } if (asking) return;
+            asking = true; friends.Q<Label>().text = "Conectando"; bool ok = false; try { game.CheckSeason(); ok = await game.Account.Fresh(); } finally { asking = false; }
             if (game.InRace || Room != null) return; Refresh(); if (open != "") return; if (ok) Doors(); else SignIn("", game.Account.In ? Account.Off : "Tu sesión terminó. Entra otra vez.");
         }
 
@@ -62,7 +62,7 @@ namespace Sprint
         public void Doors()
         {
             var p = Panel("friends", "Con amigos", out var c); var row = Ui.Row(c); Label msg = null;
-            VisualElement Door(string title, string text, float left) { var d = Box(row, Ui.C(246, 243, 236, .08f)); d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.marginLeft = left; d.style.justifyContent = Justify.SpaceBetween; Ui.Pad(d, 14, 16); var t = Box(d); Ui.Big(t, title, 27); Ui.Margin(Wrapped(Ui.Text(t, text, 16, "Medium", Ui.Dim)), 0, 0, 12); return d; }
+            VisualElement Door(string title, string text, float left) { var d = Box(row, Ui.Light(.08f)); d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.marginLeft = left; d.style.justifyContent = Justify.SpaceBetween; Ui.Pad(d, 14, 16); var t = Box(d); Ui.Big(t, title, 27); Ui.Margin(Wrapped(Ui.Text(t, text, 16, "Medium", Ui.Dim)), 0, 0, 12); return d; }
             Ui.Bt(Door("Crear sala", "Tú eliges la pista y das la salida.", 0), "Crear sala", "", () => game.JoinRoom(Room.NewCode()), Ui.Red, 20);
             var join = Ui.Row(Door("Tengo un código", "Son 5 letras o números.", 10)); var f = Field(join, "", 5); f.Q(TextField.textInputUssName).style.fontSize = 24; f.RegisterValueChangedCallback(e => { string up = e.newValue.ToUpperInvariant().Trim(); if (up != e.newValue) f.SetValueWithoutNotify(up); });
             Ui.Margin(Ui.Bt(join, "Entrar", "", () => { string code = f.value.Trim().ToUpperInvariant(); if (Room.IsCode(code)) game.JoinRoom(code); else msg.text = "Revisa el código: no usa I, O, 0 ni 1."; }, null, 20), 0, 0, 0, 6);
@@ -79,6 +79,7 @@ namespace Sprint
             string note = r.Status switch
             {
                 "open" => "Conectando con la sala", "retry" => "Se perdió la conexión. Intentando otra vez", "lost" => "No hay conexión con el servidor de salas. Revisa tu internet y vuelve a entrar.", "full" => "La sala está llena. Caben 4 jugadores.", "other" => "Abriste esta sala en otro equipo con tu cuenta.",
+                _ when !Catalog.Has(r.Track) => "Esta pista es nueva. Sal y vuelve a abrir la app para descargarla.",
                 _ => game.Starting ? "Preparando la carrera" : busy ? "Hay una carrera en curso. Entras en la siguiente." : r.IsHost ? r.Mates.Count < 2 ? "Manda el código a tus amigos. Aparecen aquí al entrar." : "Cuando estén todos, empieza la carrera." : $"{host?.Name ?? "El anfitrión"} empieza la carrera.",
             };
             // Solo se arma otra vez si cambió algo de lo que se ve: rehacerla a medio toque perdería el botón.
@@ -93,11 +94,11 @@ namespace Sprint
                 int n = 0;
                 foreach (var m in r.Mates)
                 {
-                    var car = Array.Find(Catalog.Cars, q => q.id == m.Car); var e = Box(seats, Ui.C(246, 243, 236, m.Id == r.Id ? .18f : .08f)); Place(e, n++); ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(m.Color) ? Catalog.Stock(m.Car) : m.Color, out var col); e.style.borderTopWidth = 4; e.style.borderTopColor = col; e.style.opacity = m.Online ? 1 : .5f; Ui.Pad(e, 4, 9);
-                    if (car != null) { var im = Ui.Abs(Box(e), 6, null, 6, 3); im.style.height = Length.Percent(50); Ui.Image(im, Resources.Load<Texture2D>($"Garage/{car.id}-side")); }
-                    Ui.Text(e, m.Name, 17, "Bold"); Ui.Text(e, m.Id == r.Id ? m.Id == r.Host ? "Tú, anfitrión" : "Tú" : !m.Online ? "Sin conexión" : m.Id == r.Host ? "Anfitrión" : car?.name ?? "Auto nuevo: actualiza", 14, "Medium", Ui.Dim);
+                    var car = Array.Find(Catalog.Cars, q => q.id == m.Car); var e = Box(seats, Ui.Light(m.Id == r.Id ? .18f : .08f)); Place(e, n++); ColorUtility.TryParseHtmlString(string.IsNullOrEmpty(m.Color) ? Catalog.Stock(m.Car) : m.Color, out var col); e.style.borderTopWidth = 4; e.style.borderTopColor = col; e.style.opacity = m.Online ? 1 : .5f; Ui.Pad(e, 4, 9);
+                    if (car != null) { var im = Ui.Abs(Box(e), 6, null, 6, 3); im.style.height = Length.Percent(50); Ui.Image(im, Content.Image($"Garage/{car.id}-side")); }
+                    Ui.Text(e, m.Name, 17, "Bold"); Ui.Text(e, m.Id == r.Id ? m.Id == r.Host ? "Tú, anfitrión" : "Tú" : !m.Online ? "Sin conexión" : m.Id == r.Host ? "Anfitrión" : car?.name ?? "Tiene un auto nuevo", 14, "Medium", Ui.Dim);
                 }
-                for (; n < 4;) { Button b = null; b = Ui.Btn(seats, Ui.C(246, 243, 236, .08f), () => Invite(b.Q<Label>())); Place(b, n++); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Ico(b, "send"); Ui.Margin(Ui.Text(b, "Invitar", 17, "Bold"), 4); }
+                for (; n < 4;) { Button b = null; b = Ui.Btn(seats, Ui.Light(.08f), () => Invite(b.Q<Label>())); Place(b, n++); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Ico(b, "send"); Ui.Margin(Ui.Text(b, "Invitar", 17, "Bold"), 4); }
                 Tracks(c, Mathf.Clamp(View.Height / ui.Scale * .25f, 96, 160), () => r.Track, r.IsHost && !busy ? r.SetTrack : (Action<string>)null);
             }
             var ft = Foot(p); Ui.Bt(ft, "Salir", "exit", game.LeaveRoom); if (on && !game.Starting) Ui.Margin(Ui.Bt(ft, "Cambiar auto", "car", CloseSheet), 0, 0, 0, 7); if (!on || !r.IsHost) return;
@@ -119,10 +120,10 @@ namespace Sprint
 
         public void NetResults()
         {
-            open = "results"; next = null; sheet.Clear(); On(sheet, true); var r = game.Race; r.Sort(); var p = r.Player; var bg = Ui.Fill(Box(sheet, Ui.C(18, 19, 24, .62f))); bg.pickingMode = PickingMode.Position; bg.style.alignItems = Align.Center; bg.style.justifyContent = Justify.Center; float W = Mathf.Min(1000, View.Width / ui.Scale - 60); var q = Box(bg); q.style.width = W;
+            open = "results"; next = null; sheet.Clear(); On(sheet, true); var r = game.Race; r.Sort(); var p = r.Player; var bg = Ui.Fill(Box(sheet, Ui.Dark(.62f))); bg.pickingMode = PickingMode.Position; bg.style.alignItems = Align.Center; bg.style.justifyContent = Justify.Center; float W = Mathf.Min(1000, View.Width / ui.Scale - 60); var q = Box(bg); q.style.width = W;
             Ui.Big(q, !p.Done ? "Se acabó el tiempo" : p.Place == 1 ? "¡Victoria!" : p.Place + ".º lugar", View.Height / ui.Scale < 460 ? 54 : 78, null, true); Ui.Margin(Ui.Text(q, (game.Final ? "Carrera terminada." : "Faltan autos por llegar.") + (double.IsInfinity(p.Best) ? "" : $" Tu mejor vuelta: {Catalog.Fmt(p.Best)}."), 19, "SemiBold", null, true), 0, 0, 8);
             var row = Ui.Row(q); Table(row, r, c => c.Gone ? "Abandonó" : game.Final ? "No terminó" : "En pista"); var acts = Ui.Margin(Ui.Size(Box(row), Mathf.Clamp(W * .3f, 220, 300), 0), 0, 0, 0, 22);
-            var b = Ui.Btn(acts, Ui.None, () => { game.ToMenu(); if (Room != null) Lobby(); }, "go"); Ui.Margin(Ui.Size(b, 0, 70), 0, 0, 8); Ui.Fill(Ui.Skew(b, Ui.Red)); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Big(b, "Volver a la sala", 26); Ui.Bt(acts, "Salir de la sala", "exit", game.LeaveRoom, Ui.C(18, 19, 24, .92f));
+            var b = Ui.Btn(acts, Ui.None, () => { game.ToMenu(); if (Room != null) Lobby(); }, "go"); Ui.Margin(Ui.Size(b, 0, 70), 0, 0, 8); Ui.Fill(Ui.Skew(b, Ui.Red)); b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Big(b, "Volver a la sala", 26); Ui.Bt(acts, "Salir de la sala", "exit", game.LeaveRoom, Ui.Dark(.92f));
         }
     }
 }

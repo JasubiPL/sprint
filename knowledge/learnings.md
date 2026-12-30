@@ -1,5 +1,13 @@
 # Bitácora de descubrimientos
 
+## 2026-12-30 · Claude Code · Contenido descargable
+
+- **`Application.persistentDataPath` solo se puede pedir desde el hilo principal.** Pedirlo dentro de `Task.Run` hacía fallar todas las descargas, y las pruebas unitarias no lo veían: lo encontró la captura que baja una temporada de verdad.
+- **`GZipStream` de Unity lanza `IOException` con un archivo cortado**, no `InvalidDataException`. Hay que atrapar las dos.
+- **Vinilos en la foto del taller:** dibujar solo el color del vinilo con la cámara de Blender (33 mm, sensor de 36) y mezclar después las fotos negra y blanca conserva luz y reflejos. El origen es la punta del auto, medida en el propio modelo.
+- **Texturas compartidas entre pistas:** los números de las postas se llamaban por orden de aparición y la última pista exportada pisaba a las demás; en Piloto de avión la posta 9 decía 1. Ahora llevan el número que muestran. Las reglas del exportador van por tema, no por nombre de pista.
+- **Prueba de sala que a veces fallaba:** el segundo jugador podía quedar de anfitrión y ser reemplazado por su propia cuenta. La prueba ahora saca a un anfitrión que sigue conectado.
+
 ## 2026-12-29 · Claude Code · Salas con amigos en la app
 
 - **WebRTC en Unity, descartado:** el paquete `com.unity.webrtc` ya no tiene soporte, su última versión es la 3.0.1 y hay reportes abiertos de cierres en Android con Vulkan. Para mandar 30 posiciones por segundo basta UDP con STUN, sin paquetes nuevos.

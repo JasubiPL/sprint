@@ -17,7 +17,7 @@ namespace Sprint
         public readonly List<Material> Screens = new List<Material>(); float excite; public bool FewFans;
         readonly Color Idle; static readonly Color Next = new Color(1.6f, .95f, .08f), Good = new Color(.1f, 1.5f, .35f);
 
-        static Texture Tex(string n) { var t = Resources.Load<Texture>("Textures/" + n); if (!t) Debug.LogError("Falta la textura " + n); return t; }
+        static Texture Tex(string n) { var t = Content.Image("Textures/" + n); if (!t) Debug.LogError("Falta la textura " + n); return t; }
 
         public World(string id)
         {
@@ -53,7 +53,7 @@ namespace Sprint
             string key = e.kind + "|" + e.tex + "|" + (Unique.Contains(e.kind) ? string.Join(",", e.p ?? new float[0]) + "|" + (e.kind is "lamp" or "ring" or "film" or "label" ? e.id.ToString() : "") : "");
             if (mats.TryGetValue(key, out var m)) return m;
             m = new Material(Shader.Find("Sprint/World")) { name = key, enableInstancing = true, hideFlags = HideFlags.DontSave }; mats[key] = m; owned.Add(m);
-            string theme = H.track == "piloto" ? "LAGO" : H.track.ToUpperInvariant(), kw = "K_" + e.kind.ToUpperInvariant(); if (e.kind is "ground" or "water") kw += "_" + theme; m.EnableKeyword(kw);
+            string theme = Catalog.Course(H.track).theme.ToUpperInvariant(), kw = "K_" + e.kind.ToUpperInvariant(); if (e.kind is "ground" or "water") kw += "_" + theme; m.EnableKeyword(kw);
             if (e.tex != "") { m.SetTexture("_MainTex", Tex(e.tex)); }
             m.SetFloat("_Cover", H.cover); m.SetFloat("_Snow", H.snow ? 1 : 0); m.SetFloat("_Water", H.water); m.SetFloat("_Cull", dbl ? 0 : 2);
             m.SetVector("_RunA", Pack.V4(H.runA)); m.SetVector("_RunB", Pack.V4(H.runB)); m.SetVector("_KerbA", Pack.V4(H.kerbA)); m.SetVector("_KerbB", Pack.V4(H.kerbB)); m.SetVector("_Holo", Pack.V4(H.holo, H.solidHolo ? 1 : 0));
@@ -128,6 +128,6 @@ namespace Sprint
                 Graphics.RenderMeshInstanced(b.Rp, b.Mesh, 0, b.M, b.Crowd && FewFans ? Mathf.Max(1, b.M.Length * 55 / 100) : b.M.Length);
             }
         }
-        public void Dispose() { Object.Destroy(Root); foreach (var o in owned) Object.Destroy(o); batches.Clear(); }
+        public void Dispose() { Object.Destroy(Root); foreach (var o in owned) Object.Destroy(o); batches.Clear(); Content.Forget("Textures/"); }
     }
 }

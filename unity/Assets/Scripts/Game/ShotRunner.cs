@@ -20,7 +20,11 @@ public sealed class ShotRunner : MonoBehaviour
     void Awake()
     {
         DontDestroyOnLoad(gameObject); Application.logMessageReceived += (m, s, t) => { if (t is LogType.Error or LogType.Exception or LogType.Assert) errors++; if (t == LogType.Exception && s.Contains("ShotRunner")) broken = true; }; dir = Env("SPRINT_OUT", "../_out/unity/shots"); Directory.CreateDirectory(dir); var z = Env("SPRINT_SIZE", "1688x780").Split('x'); View.Fake = new Vector2Int(int.Parse(z[0]), int.Parse(z[1])); View.FakeSafe = new Rect(0, 0, View.Width, View.Height);
-        rt = new RenderTexture(View.Width, View.Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); rt.Create(); Controls.Force = Env("SPRINT_TOUCH", "1") == "1"; Game.Seed = 7; var g = Game.I; g.cam.targetTexture = rt; ui = new RenderTexture(View.Width, View.Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); ui.Create(); g.document.panelSettings.targetTexture = ui; g.document.panelSettings.clearColor = true; g.document.panelSettings.colorClearValue = Color.clear; Ui.ForceScale = View.Height / 390f; g.document.panelSettings.scale = Ui.ForceScale; g.Quality(); StartCoroutine(Go());
+        rt = new RenderTexture(View.Width, View.Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); rt.Create(); Controls.Force = Env("SPRINT_TOUCH", "1") == "1"; Game.Seed = 7; ui = new RenderTexture(View.Width, View.Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); ui.Create(); Hook(); StartCoroutine(Go());
+    }
+    void Hook()
+    {
+        var g = Game.I; g.cam.targetTexture = rt; g.document.panelSettings.targetTexture = ui; g.document.panelSettings.clearColor = true; g.document.panelSettings.colorClearValue = Color.clear; Ui.ForceScale = View.Height / 390f; g.document.panelSettings.scale = Ui.ForceScale; g.Quality();
     }
     Color32[] Read(RenderTexture r) { var old = RenderTexture.active; RenderTexture.active = r; var t = new Texture2D(r.width, r.height, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, r.width, r.height), 0, 0); RenderTexture.active = old; var c = t.GetPixels32(); Destroy(t); return c; }
     // La interfaz va aparte y con alfa premultiplicado: se combina aquí en luz lineal, como en pantalla.
@@ -93,6 +97,18 @@ public sealed class ShotRunner : MonoBehaviour
         int n = 0; var old = g.Room.State; g.Room.State = (i, a) => { n++; old(i, a); }; g.Auto = true; g.Room.Start(); while (g.Phase != "go") yield return null; n = 0; double last = 0; int had = 0; foreach (int s in new[] { 4, 14, 24 }) { while (g.Race.Time < s) yield return null; var c = g.Race.Cars.Find(q => q.Remote != null); Debug.Log($"SHOT equipo {c.Nick} a los {s} s: directo={g.Room.IsDirect(c.Seat)} {(n - had) / (g.Race.Time - last):0} posiciones/s, {c.Speed * 3.6:0} km/h, {c.Pr.S:0} m"); had = n; last = g.Race.Time; Save($"{name}-{s}s"); }
         g.LeaveRoom();
     }
+    // season baja la temporada de SPRINT_SEASON (tools/unity/content.mjs serve), vuelve a cargar y sigue con ella. season:off la quita.
+    IEnumerator Temporada(string name, bool on)
+    {
+        var g = Game.I; if (g.Race != null) g.ToMenu(); g.ManualDt = 0; if (!on) Content.Discard();
+        else
+        {
+            Season.Feed = Env("SPRINT_SEASON", Season.Feed); yield return Season.Check(true); Debug.Log($"SHOT temporada {Season.Name} {Season.State} {Season.Megas}"); if (Season.State != Season.Step.Ask) { broken = true; yield break; } g.Ui.SeasonSheet(); yield return Frames(8); Save(name + "-aviso"); g.Ui.CloseSheet(); float t = Time.realtimeSinceStartup; g.GetSeason(); bool shot = false;
+            while (Season.State == Season.Step.Loading) { if (!shot && Season.Part > .3f) { shot = true; Save(name + "-bajando"); } yield return null; } Debug.Log($"SHOT temporada {Season.State} en {Time.realtimeSinceStartup - t:0.0} s"); if (Season.State != Season.Step.Ready) { broken = true; yield break; } Season.Told = false; yield return Frames(8); Save(name + "-lista");
+        }
+        g.Reload(); while (g) yield return null; while (!Game.I || Game.I == g) yield return null; Hook(); yield return Frames(12); Save(name + "-carga"); while (Game.I.Ui.Loading) yield return null; yield return Frames(20); Save(name + "-menu");
+        Debug.Log($"SHOT contenido {Catalog.Theme.content} autos={Catalog.Cars.Length} pistas={Catalog.Courses.Length} pinturas={Catalog.Paints.Length} música={(Content.Clip("Audio/" + Catalog.Theme.music) ? Content.Clip("Audio/" + Catalog.Theme.music).length : 0):0.0} s");
+    }
     byte[] Png(Color32[] a) { var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.SetPixels32(a); var d = t.EncodeToPNG(); Destroy(t); return d; }
     IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
     IEnumerator Go()
@@ -100,7 +116,7 @@ public sealed class ShotRunner : MonoBehaviour
         var g = Game.I; while (g.Ui.Loading) yield return null; int k = 0;
         foreach (var it in Env("SPRINT_SHOTS", "menu").Split(';'))
         {
-            var a = it.Split(':'); string name = $"{k++:00}-{it.Replace(':', '-')}";
+            g = Game.I; var a = it.Split(':'); string name = $"{k++:00}-{it.Replace(':', '-')}";
             if (a[0] == "menu") { yield return Frames(20); Save(name); continue; }
             if (a[0] == "race") { g.Ui.OpenTrackSheet(); yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
             if (a[0] == "settings") { g.Ui.SetTab(a.Length > 1 ? a[1] : "ctl"); yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
@@ -110,10 +126,11 @@ public sealed class ShotRunner : MonoBehaviour
             if (a[0] == "set") { g.Set.dir = a[1]; if (a.Length > 2) g.Set.throttle = a[2]; continue; }
             if (a[0] == "friends") { bool end = a.Length > 2 && a[2] == "end"; limit = Time.realtimeSinceStartup + (end ? 420 : 120); yield return Friends(name, a.Length > 1 ? a[1] : "circuito", end); limit = float.MaxValue; continue; }
             if (a[0] == "host") { limit = Time.realtimeSinceStartup + 400; yield return Host(name, a[1], a.Length > 2 ? a[2] : "circuito"); limit = float.MaxValue; continue; }
+            if (a[0] == "season") { limit = Time.realtimeSinceStartup + 120; yield return Temporada(name, a.Length < 2 || a[1] != "off"); limit = float.MaxValue; continue; }
             if (a[0] == "fly") { yield return Hear(name, a[1], a[2]); continue; }
             if (a[0] == "sound") { yield return Listen(a.Length < 2); continue; }
             if (a[0] == "cine") { yield return Cine(a[1]); continue; }
-            if (g.Set.track != a[0] || g.Race == null || g.Phase == "done") { if (g.Race != null) g.ToMenu(); g.Set.track = a[0]; g.Auto = true; float t0 = Time.realtimeSinceStartup; g.Run(); yield return null; while (g.Busy) yield return null; Debug.Log($"SHOT carga {a[0]} {Time.realtimeSinceStartup - t0:0.0} s"); g.ManualDt = 1 / 30f; }
+            if (g.Set.track != a[0] || g.Race == null || g.Phase == "done") { if (g.Race != null) g.ToMenu(); g.Set.track = a[0]; g.Auto = true; float t0 = Time.realtimeSinceStartup; g.Run(); yield return null; while (g.Busy) yield return null; if (g.Race == null) { broken = true; yield break; } Debug.Log($"SHOT carga {a[0]} {Time.realtimeSinceStartup - t0:0.0} s"); g.ManualDt = 1 / 30f; }
             if (a.Length > 1 && a[1] == "pause") { g.Pause(true); yield return Frames(8); Save(name); g.Pause(false); continue; }
             if (a.Length > 1 && a[1] == "intro") { yield return Frames(a.Length > 2 ? int.Parse(a[2]) : 30); Save(name); continue; }
             if (a.Length > 1 && a[1] == "end") { while (g.Phase != "done") yield return null; yield return Frames(8); Save(name); continue; }

@@ -10,7 +10,17 @@ namespace Sprint
     public sealed class CarData
     {
         static readonly Dictionary<string, CarData> cache = new Dictionary<string, CarData>();
-        public PackHead Head; public Mesh[] Meshes;
+        public PackHead Head; public Mesh[] Meshes; Bounds? box;
+        /// <summary>Caja que ocupa la pintura, en metros desde el centro del auto. El vinilo se estira a ella.</summary>
+        public Bounds Painted
+        {
+            get
+            {
+                if (box is { } b) return b; Vector3 lo = Vector3.one * 1e9f, hi = -lo;
+                foreach (var n in Head.nodes) for (int i = 0; i < n.count; i++) { var e = Head.meshes[n.from + i]; if (e.kind != "paint") continue; var at = Pack.V3(n.pos); lo = Vector3.Min(lo, at + Pack.V3(e.lo)); hi = Vector3.Max(hi, at + Pack.V3(e.hi)); }
+                b = new Bounds(); if (lo.x < hi.x) b.SetMinMax(lo, hi); box = b; return b;
+            }
+        }
         public static CarData Load(string key)
         {
             if (cache.TryGetValue(key, out var c)) return c;
@@ -42,6 +52,12 @@ namespace Sprint
             }
             return r;
         }
+        // Acabado y vinilo de la temporada. Cada pieza lleva su lugar en el auto, para que el dibujo no se corte entre ellas.
+        static void Coat(PaintSpec p, CarData d, Transform root, Material m, float width)
+        {
+            if (p == null) return; if (p.rough > 0) m.SetVector("_Paint", new Vector4(p.metal, p.rough, p.coat, .03f)); if (!p.Wrapped) return; var t = Content.Image("Wraps/" + p.wrap); if (!t) { Debug.LogWarning("Falta el vinilo " + p.wrap); return; }
+            var b = d.Painted; b = new Bounds(b.center, new Vector3(width, b.size.y, b.size.z)); m.EnableKeyword("WRAP"); m.SetTexture("_WrapTex", t); m.SetVector("_WrapLo", b.min); m.SetVector("_WrapSize", b.size); foreach (var n in d.Head.nodes) { var c = root.Find(n.name); if (c == null) continue; var mp = new MaterialPropertyBlock(); mp.SetVector("_Node", Pack.V3(n.pos)); foreach (Transform q in c) if (q.TryGetComponent<Renderer>(out var r) && r.sharedMaterial == m) r.SetPropertyBlock(mp); }
+        }
         static Material Fx(string kw, bool add, int queue, List<UnityEngine.Object> own)
         {
             var m = new Material(Shader.Find("Sprint/Fx")) { name = kw, hideFlags = HideFlags.DontSave }; own.Add(m); m.EnableKeyword(kw); if (add) m.SetFloat("_Dst", 1); m.renderQueue = queue; return m;
@@ -71,10 +87,10 @@ namespace Sprint
                     if (n.name.Contains("Wing") && d.Head.wing != null) foreach (var q in d.Head.wing) if (q.name == n.name) flaps.Add(new Flap { T = t, K = q });
                 }
             }
-            if (!flight) return;
+            var paint = Catalog.Paint(b.Color); Coat(paint, d, body, carMats[0], d.Painted.size.x); if (!flight) return;
             var a = CarData.Load(b.Id + "-air-" + lod); var A = a.Head.air; airMats = Make(stock ? new Color(A.color[0], A.color[1], A.color[2]) : color, owned); airMats[0].SetVector("_Paint", new Vector4(A.metal, A.rough, A.coat, .12f)); reach = Mathf.Max(SweepEnd, A.reach + .03f);
             plane = Child("plane", Root.transform); foreach (var n in a.Head.nodes) { var t = Child(n.name, plane); t.localPosition = Pack.V3(n.pos); Fill(a, n, t, airMats, q => q != "light"); if (n.name.StartsWith("fan_")) fans.Add(t); }
-            Tips = new Vector3[A.tips.Length / 3]; for (int i = 0; i < Tips.Length; i++) Tips[i] = Pack.V3(A.tips, i * 3);
+            Coat(paint, a, plane, airMats[0], d.Painted.size.x); Tips = new Vector3[A.tips.Length / 3]; for (int i = 0; i < Tips.Length; i++) Tips[i] = Pack.V3(A.tips, i * 3);
             jets = Child("jets", plane); flame = Fx("F_JET", true, 3005, owned); core = Fx("F_JETDISC", true, 3004, owned);
             foreach (var j in A.jets)
             {

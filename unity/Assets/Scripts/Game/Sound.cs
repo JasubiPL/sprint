@@ -12,15 +12,12 @@ namespace Sprint
         sealed class Engine { public CarBody B; public List<Loop> L = new List<Loop>(); public int[] Bands; public GameObject Go; public AudioLowPassFilter Low; public float Thr, Boost, Dist, Rate = 1, Bus; public bool Vent; public Ship S; }
         // En vuelo cada auto suena como su nave: Whine es la turbina, las aspas o las bobinas, y Roar el chorro de gases o de aire.
         sealed class Ship { public Loop Whine, Roar; public float Tone = 1, Power, Push; public bool Ion; }
-        static readonly Dictionary<string, (string kind, float tone)> Ships = new Dictionary<string, (string, float)>
-        {
-            ["f458"] = ("jet", 1.06f), ["f488"] = ("jet", 1), ["sf90"] = ("jet", .93f), ["mustang"] = ("burner", 1.08f), ["demon"] = ("burner", .92f), ["charger"] = ("burner", 1), ["c720"] = ("turbine", .95f), ["c750"] = ("turbine", 1.04f), ["zl1"] = ("fan", 1), ["u9"] = ("ion", .88f), ["seal"] = ("ion", 1.1f),
-        };
         readonly GameObject root = new GameObject("Sound"); readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>(); readonly List<Engine> cars = new List<Engine>(); readonly AudioSource[] shots = new AudioSource[8]; int si;
         readonly Loop wind, road, scrape, squeal, murmur, cheer; readonly Dictionary<int, AudioClip> beeps = new Dictionary<int, AudioClip>();
+        public void Dispose() => Object.Destroy(root);
         public float Volume { set => AudioListener.volume = value; }
 
-        AudioClip Clip(string k) { if (!clips.TryGetValue(k, out var c)) { c = Resources.Load<AudioClip>("Audio/" + k); if (!c) Debug.LogError("Falta el sonido " + k); clips[k] = c; } return c; }
+        AudioClip Clip(string k) { if (!clips.TryGetValue(k, out var c)) { c = Content.Clip("Audio/" + k); if (!c) Debug.LogError("Falta el sonido " + k); clips[k] = c; } return c; }
         static AudioSource Src(GameObject g, AudioClip c) { var s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0; s.dopplerLevel = 0; s.clip = c; return s; }
         Loop Play(GameObject g, string k, float T = .05f) { var c = Clip(k); var s = Src(g, c); s.loop = true; s.volume = 0; if (c) { s.Play(); s.time = Random.value * c.length * .9f; } return new Loop { S = s, T = T, Rate = 1 }; }
         public Sound()
@@ -49,7 +46,7 @@ namespace Sprint
         }
         public void Menu(float dt, bool on)
         {
-            if (on && !music) { music = Src(root, Clip("music")); music.loop = true; music.volume = 0; } bool busy = revT < 1.5f;
+            if (on && !music && !Content.Waiting("Audio/" + Catalog.Theme.music)) { music = Src(root, Clip(Catalog.Theme.music)); music.loop = true; music.volume = 0; } bool busy = revT < 1.5f;
             if (music) { if (on && !music.isPlaying) { music.Play(); music.UnPause(); } mus = Mathf.MoveTowards(mus, on ? busy ? .16f : .38f : 0, dt * (busy ? 1.4f : on ? .3f : .9f)); music.volume = mus; if (!on && mus <= 0 && music.isPlaying) music.Pause(); }
             if (!busy) return; revT += dt; float t = Mathf.Max(0, revT), up = Mathf.Clamp01(t / .34f), rpm = t < .34f ? 1100 + 4700 * up * up * (3 - 2 * up) : 1100 + 4700 * Mathf.Exp(-(t - .34f) * 4), v = revT <= 0 || Game.I.Race != null ? 0 : revVol * Mathf.Min(1, t / .05f) * Mathf.Clamp01((1.5f - t) / .7f), x = Mathf.InverseLerp(2400, 4600, rpm);
             for (int i = 0; i < 2; i++) { rev[i].pitch = Mathf.Clamp(rpm / revAt[i], .3f, 3); rev[i].volume = v * Mathf.Sqrt(i == 0 ? 1 - x : x); if (revT >= 1.5f) rev[i].Stop(); }
@@ -64,7 +61,7 @@ namespace Sprint
                 foreach (int r in q) foreach (bool l in pl ? new[] { true, false } : new[] { true }) { var p = Play(e.Go, $"{b.Spec.engine}-{r}-{(l ? 1 : 0)}", .025f); p.Rpm = r; p.Load = l; e.L.Add(p); }
                 if (pl) e.Low = e.Go.AddComponent<AudioLowPassFilter>();
                 // Va en otro objeto: el filtro del motor apagaría la turbina.
-                if (b.Track.Air != null) { var (kind, tone) = Ships.TryGetValue(b.Id, out var k) ? k : ("jet", 1f); var go = new GameObject("ship"); go.transform.SetParent(e.Go.transform); e.S = new Ship { Tone = tone, Ion = kind == "ion", Whine = Play(go, $"ship-{kind}-w", .04f), Roar = Play(go, $"ship-{kind}-r", .04f) }; e.S.Whine.S.Pause(); e.S.Roar.S.Pause(); }
+                if (b.Track.Air != null) { string kind = string.IsNullOrEmpty(b.Spec.ship) ? "jet" : b.Spec.ship; float tone = b.Spec.tone > 0 ? (float)b.Spec.tone : 1; var go = new GameObject("ship"); go.transform.SetParent(e.Go.transform); e.S = new Ship { Tone = tone, Ion = kind == "ion", Whine = Play(go, $"ship-{kind}-w", .04f), Roar = Play(go, $"ship-{kind}-r", .04f) }; e.S.Whine.S.Pause(); e.S.Roar.S.Pause(); }
             }
         }
         // Lo que no se oye no ocupa voz: el motor descansa en vuelo y la nave en tierra.

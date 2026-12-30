@@ -15,11 +15,13 @@
 3. Probar el APK 1.0.0 en celulares reales: botones, música y pistas con vuelo.
 4. Resolver las preguntas abiertas de `decisions.md` antes de integrar los modelos al juego.
 5. [Salas con amigos en la app](../tools/unity/README.md#con-amigos), versión 1.1.0: confirmar con el usuario cómo va entre dos celulares reales, uno en WiFi y otro con datos, y cómo se oyen las naves.
+6. **Versión 1.2.0 de la app:** [contenido descargable](downloadable-content.md), hecho y sin publicar. Falta que el usuario lo pruebe, aplicar la migración de salas y decidir la primera temporada.
 
 ## Historial
 
 | Fecha | Agente | Qué se hizo |
 | --- | --- | --- |
+| 2026-12-30 | Claude Code | [Temporadas](../tools/unity/README.md#temporadas) en `feat/downloadable-content`: la app cambia imagen de carga, colores, música, pinturas, vinilos, autos, texturas y pistas sin otro APK. Probado en la computadora y en el emulador de Android, también sin internet, con una temporada de demostración de 10 MB: un auto, dos pistas, tres pinturas y música nuevos. También se corrigieron los números de las postas, que se pisaban entre pistas. |
 | 2026-12-29 | Claude Code | [Salas con amigos en la app](../tools/unity/README.md#con-amigos): cuenta, crear sala, entrar con código y carrera de hasta 4, con las cuentas y salas de la web. Las posiciones van directo entre celulares por UDP y, si no se puede, por Supabase. Probado con una base local, con tres jugadores en la computadora y con el emulador de Android corriendo contra la computadora por enlace directo, también al ir a segundo plano y volver. La base ya tiene la migración `four_laps`. Publicado en el [APK 1.1.0](https://github.com/JasubiPL/sprint/releases/tag/android-v1.1.0) junto con la portada. |
 | 2026-12-29 | Claude Code | [Cada nave tiene su sonido](../tools/unity/README.md#sonido-de-las-naves) en vuelo, en vez del motor del auto: caza, posquemador, turbina, ventiladores o iones, según el auto. En la misma rama que las salas, a petición del usuario. Falta su opinión al oírlo en un celular. |
 | 2026-12-29 | Claude Code | [APK 1.0.1](https://github.com/JasubiPL/sprint/releases/tag/android-v1.0.1), publicado junto con la portada: [chocar o recargarse en el muro y salirse volando](../web/README.md#errores-que-cuestan) quitan velocidad, igual a jugador y rivales y en las tres dificultades; todas las pistas a 4 vueltas; la versión se ve en Acerca de y la app [avisa si hay una nueva](../tools/unity/README.md#aviso-de-versión-nueva). El inicio dice JasubiP en vez de la dirección del sitio. Probado por USB en un celular real, de donde salió el [ajuste del muro](learnings.md); falta la opinión del usuario al manejarlo. |

@@ -15,6 +15,8 @@ keys(){
   fi
   export SPRINT_KEYSTORE=$d/release.keystore SPRINT_KEY_ALIAS=sprint; export SPRINT_KEYSTORE_PASS="$(<$d/release.pass)"
 }
+# Unity no borra los datos de la compilación anterior al pasar de apk a dev o al revés: el APK saldría con los dos y abriría los viejos.
+fresh(){ rm -rf $root/unity/Library/Bee/Android/Prj/*/*/unityLibrary/src/main/assets/bin/Data(N) }
 # Fuera de la función: en zsh, un trap EXIT puesto adentro se dispara al salir de ella.
 trap '[[ -z $server ]] || kill $server 2>/dev/null' EXIT
 # Las salas se prueban contra un Supabase de mentira en esta computadora. Sin Postgres o sin npm install en tools/web, se saltan.
@@ -31,6 +33,8 @@ case ${1:-apk} in
     rooms
     $unity -batchmode -projectPath $root/unity -buildTarget StandaloneOSX -runTests -testPlatform EditMode ${2:+-testFilter} ${2:+$2} -testResults $out/tests.xml -logFile $out/test.log || true; grep -oE '<test-run [^>]*' $out/tests.xml | grep -oE '(total|passed|failed)="[0-9]+"'
     grep -oE '<test-case [^>]*result="(Failed|Skipped)"' $out/tests.xml | grep -oE ' name="[^"]*"|result=.*' || true;;
-  apk) target=Android; keys; export SPRINT_APK=${SPRINT_APK:-$out/sprint.apk}; go apk -quit -executeMethod Build.Android; ls -lh $SPRINT_APK;;
-  dev) target=Android; export SPRINT_DEV=1 SPRINT_APK=${SPRINT_APK:-$out/sprint-dev.apk}; go dev -quit -executeMethod Build.Android; ls -lh $SPRINT_APK;;
+  apk) node $root/tools/unity/content.mjs check; target=Android; keys; fresh; export SPRINT_APK=${SPRINT_APK:-$out/sprint.apk}; go apk -quit -executeMethod Build.Android; ls -lh $SPRINT_APK
+    # Las temporadas se comparan contra lo que trae este APK.
+    node $root/tools/unity/content.mjs base;;
+  dev) target=Android; fresh; export SPRINT_DEV=1 SPRINT_APK=${SPRINT_APK:-$out/sprint-dev.apk}; go dev -quit -executeMethod Build.Android; ls -lh $SPRINT_APK;;
 esac

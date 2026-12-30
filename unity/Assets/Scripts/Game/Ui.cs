@@ -15,7 +15,11 @@ namespace Sprint
     // Piezas de interfaz. Una unidad equivale a un píxel de la web (160 por pulgada).
     public sealed class Ui
     {
-        public static readonly Color Ink = C(18, 19, 24), Pap = C(246, 243, 236), Red = C(211, 23, 31), Yel = C(245, 178, 22), Dim = C(246, 243, 236, .72f), Glass = C(18, 19, 24, .84f), Soft = C(246, 243, 236, .12f), None = new Color(0, 0, 0, 0);
+        public static readonly Color None = new Color(0, 0, 0, 0);
+        // Los cuatro colores del menú los da la temporada: fondo, texto, acción y acento.
+        public static Color Ink { get; private set; } = C(18, 19, 24); public static Color Pap { get; private set; } = C(246, 243, 236); public static Color Red { get; private set; } = C(211, 23, 31); public static Color Yel { get; private set; } = C(245, 178, 22);
+        public static Color Dim => Light(.72f); public static Color Glass => Dark(.84f); public static Color Soft => Light(.12f); public static Color Dark(float a) => new Color(Ink.r, Ink.g, Ink.b, a); public static Color Light(float a) => new Color(Pap.r, Pap.g, Pap.b, a);
+        public static void Paint(PaletteSpec p) { Color Of(string h, Color d) => !string.IsNullOrEmpty(h) && ColorUtility.TryParseHtmlString(h, out var c) ? c : d; Ink = Of(p?.ink, C(18, 19, 24)); Pap = Of(p?.paper, C(246, 243, 236)); Red = Of(p?.action, C(211, 23, 31)); Yel = Of(p?.accent, C(245, 178, 22)); foreach (var t in grads.Values) if (t) { if (Application.isPlaying) UnityEngine.Object.Destroy(t); else UnityEngine.Object.DestroyImmediate(t); } grads.Clear(); }
         public static Color C(int r, int g, int b, float a = 1) => new Color(r / 255f, g / 255f, b / 255f, a);
         public readonly UIDocument Doc; public readonly VisualElement Root; public static float ForceScale; static readonly Dictionary<string, FontDefinition> fonts = new Dictionary<string, FontDefinition>();
         public Ui(UIDocument d) { Doc = d; Fit(); Root = d.rootVisualElement; Root.style.flexGrow = 1; Font(Root, "SemiBold"); Root.style.color = Pap; Root.style.fontSize = 17; Root.pickingMode = PickingMode.Ignore; }

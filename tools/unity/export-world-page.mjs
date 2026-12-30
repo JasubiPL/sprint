@@ -132,7 +132,8 @@ try{
   const has=(o,k)=>!!o.geometry.attributes[k],rgb=c=>[c.r,c.g,c.b],each=(q,v,k)=>{const n=q.p.length/3;for(let i=0;i<n;i++)q[k].push(...v);return q};
   const colors=(o,q,k='tint')=>{const a=o.geometry.attributes[k];for(let i=0;i<a.count;i++)q.c.push(a.getX(i),a.getY(i),a.getZ(i));return q};
   const pair=(o,q,f)=>{const n=q.p.length/3;for(let i=0;i<n;i++)q.x.push(...f(o.geometry.attributes,i));return q};
-  let gate=-1,sheetN=0,flies=0;const seen=new Map();
+  // Las reglas van por tema y los números por posta de su tramo: así una pista nueva sirve sin tocar este archivo ni pisar las texturas de otra.
+  const theme=tr.flight?.theme,postas=track.air?.legs.flatMap(A=>A.gates.map((_,i)=>i+1))??[];let gate=-1,flies=0;const seen=new Map();
   for(const o of raw){
     const m=o.material,g=o.geometry,t=g.type,opt={cast:o.castShadow,recv:o.receiveShadow},flight=!!track.air;
     if(o.count===0)continue;
@@ -151,7 +152,7 @@ try{
     // Personas de Sierra Alta: 17 modelos repetidos.
     if(m.map&&o.parent?.name?.startsWith('Spectators')){const k=o.name;if(!people.has(k))people.set(k,{o,L:[]});people.get(k).L.push({m:o.matrixWorld.clone(),x:[]});continue}
     const basic=/Basic/.test(m.type);
-    if(basic&&m.map?.image?.width===128||basic&&m.map?.image?.width===1024){const big=m.map.image.width===1024;const name=big?(t=='PlaneGeometry'&&flies++%2?'label-auto':'label-avion'):'label-'+(++sheetN>0&&gate+1);await texture(m.map,name,big?512:128);write('label',read(o),{...opt,tex:name,id:big?-1:gate});continue}
+    if(basic&&m.map?.image?.width===128||basic&&m.map?.image?.width===1024){const big=m.map.image.width===1024;const name=big?(t=='PlaneGeometry'&&flies++%2?'label-auto':'label-avion'):'label-'+postas[gate];await texture(m.map,name,big?512:128);write('label',read(o),{...opt,tex:name,id:big?-1:gate});continue}
     if(t=='ShapeGeometry'){const q=read(o),a=g.attributes.position;q.u=[];for(let i=0;i<a.count;i++)q.u.push(a.getX(i),a.getY(i));g.computeBoundingBox();write('portal',q,{...opt,p:[g.boundingBox.max.y>12?0:1]});continue}
     if(basic&&t=='TorusGeometry'){gate++;write('ring',read(o),{...opt,id:gate});continue}
     if(basic&&t=='CircleGeometry'){write('film',read(o),{...opt,id:gate});continue}
@@ -171,7 +172,7 @@ try{
     // Lo que queda usa materiales con fórmula propia.
     const pos=o.getWorldPosition(new THREE.Vector3());
     if(flight&&t=='PlaneGeometry'&&(g.computeBoundingBox(),g.boundingBox.max.x-g.boundingBox.min.x)>3000){
-      if(!seen.has('ground')){seen.set('ground',1);let q=read(o);q.u=[];const T=id=='neon'?9000:60000;q=simplify(q,T,.0035,[0,1,2].map(k=>({a:q.n,s:3,o:k,w:.25})));for(const s of split(q,420))write('ground',s,{...opt,cast:false})}
+      if(!seen.has('ground')){seen.set('ground',1);let q=read(o);q.u=[];const T=theme=='neon'?9000:60000;q=simplify(q,T,.0035,[0,1,2].map(k=>({a:q.n,s:3,o:k,w:.25})));for(const s of split(q,420))write('ground',s,{...opt,cast:false})}
       else{const q=read(o);q.u=[];write('water',q,opt)}continue}
     if(t=='CircleGeometry'){const q=read(o);q.u=[];write('grass',q,opt);continue}
     if(!has(o,'uv')){write('hills',read(o),opt);continue}
@@ -179,7 +180,7 @@ try{
     if(t=='SphereGeometry'){write('blimp',read(o,{bake:false}),{...opt,inst:copies(o),cell:2000});continue}
     if(!flight||t=='BufferGeometry'&&m.side==THREE.DoubleSide&&m.roughness==1){for(const s of split(read(o),240))write('wall',s,{...opt,tex:'ads'});continue}
     if(m.roughness==.22){for(const s of split(read(o),300))write('traffic',s,opt);continue}
-    const kind={lago:'pinnacle',glaciar:m.roughness==.12?'crystal':'ice',desierto:m.roughness==.8?'cactus':t=='BoxGeometry'||g.attributes.position.count<60?'stone':'redrock'}[track.air.legs&&(id=='piloto'?'lago':id)];
+    const kind={lago:'pinnacle',glaciar:m.roughness==.12?'crystal':'ice',desierto:m.roughness==.8?'cactus':t=='BoxGeometry'||g.attributes.position.count<60?'stone':'redrock'}[theme];
     if(!kind){await log('ERROR sin clase: '+[id,o.name,t,m.type,m.roughness]);continue}
     if(o.isInstancedMesh)write(kind,read(o,{bake:false}),{...opt,inst:copies(o),cell:300});else write(kind,read(o),opt)}
   // Texturas de lienzo que viven dentro de nodos: se vuelven a dibujar igual que en world.js.

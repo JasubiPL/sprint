@@ -1,0 +1,12 @@
+{
+ "items": [
+  {"name": "Azul", "color": "#0b3f9c"},
+  {"name": "Rojo", "color": "#a80b10"},
+  {"name": "Plata", "color": "#d6d9de"},
+  {"name": "Naranja", "color": "#f2620f"},
+  {"name": "Ámbar", "color": "#f0a90c"},
+  {"name": "Verde", "color": "#0f5a3c"},
+  {"name": "Morado", "color": "#5e22b0"},
+  {"name": "Negro", "color": "#17181c"}
+ ]
+}
