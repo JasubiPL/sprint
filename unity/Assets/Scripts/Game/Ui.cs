@@ -120,7 +120,7 @@ namespace Sprint
         static string Circle(float x, float y, float r) => FormattableString.Invariant($"M{x - r} {y}a{r} {r} 0 1 0 {2 * r} 0a{r} {r} 0 1 0 {-2 * r} 0");
         public static readonly Dictionary<string, string> All = new Dictionary<string, string>
         {
-            ["next"] = "M9 4l8 8-8 8", ["x"] = "M5 5l14 14M19 5L5 19", ["play"] = "M7 4l12 8-12 8z", ["redo"] = "M5 5v5h5M5.5 10a7.5 7.5 0 1 1 -.6 5", ["exit"] = "M10 4H4v16h6M14 8l4 4-4 4M8 12h10", ["ctl"] = "M3 8h18v9H3zM7 11v3M5.5 12.5h3M16 12.5h.01", ["car"] = "M3 16v-3l2.5-1.5L8 8h7l3.5 3.5L21 13v3zM7.5 16v1.5M16.5 16v1.5",
+            ["next"] = "M9 4l8 8-8 8", ["team"] = Circle(9, 8, 3.5f) + "M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.500a6.5 6.5 0 0 1 3 5.5", ["send"] = "M12 15V3M7.5 7L12 2.5L16.5 7M5 12v8.5h14V12", ["x"] = "M5 5l14 14M19 5L5 19", ["play"] = "M7 4l12 8-12 8z", ["redo"] = "M5 5v5h5M5.5 10a7.5 7.5 0 1 1 -.6 5", ["exit"] = "M10 4H4v16h6M14 8l4 4-4 4M8 12h10", ["ctl"] = "M3 8h18v9H3zM7 11v3M5.5 12.5h3M16 12.5h.01", ["car"] = "M3 16v-3l2.5-1.5L8 8h7l3.5 3.5L21 13v3zM7.5 16v1.5M16.5 16v1.5",
             ["set"] = "M4 6h9M19 6h1M4 12h1M11 12h9M4 18h7M17 18h3" + Circle(16, 6, 2.4f) + Circle(8, 12, 2.4f) + Circle(14, 18, 2.4f), ["cam"] = "M3 7h12v10H3zM15 11l6-3v8l-6-3", ["pause"] = "M8 4v16M16 4v16", ["left"] = "M11 5l-7 7 7 7M20 5l-7 7 7 7", ["right"] = "M13 5l7 7-7 7M4 5l7 7-7 7", ["up"] = "M5 15l7-7 7 7", ["down"] = "M5 9l7 7 7-7", ["hb"] = "M4 20h13M8 20l2-5M9 15l9-10 2 2-9 9z", ["cl"] = "M14 5l-7 7 7 7", ["cr"] = "M10 5l7 7-7 7",
         };
         public const string Gas = "M4 13l14-9 14 9M4 25l14-9 14 9M4 37l14-9 14 9", Brake = "M3 4h30M3 11h30M3 18h30";

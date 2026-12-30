@@ -85,10 +85,26 @@ namespace Sprint
             }
             if (toastLeft > 0 && (toastLeft -= dt) <= 0) toast.style.display = DisplayStyle.None;
         }
+        // Nombre sobre cada amigo
+        readonly List<(CarModel m, VisualElement e)> tags = new List<(CarModel, VisualElement)>();
+        public void Tags(List<CarModel> models)
+        {
+            foreach (var t in tags) t.e.RemoveFromHierarchy(); tags.Clear();
+            foreach (var m in models) { if (m.Body.Remote == null) continue; var e = Ui.Abs(Box(root, Ui.C(18, 19, 24, .72f)), 0, 0); root.Insert(0, e); Ui.Pad(e, 0, 8); ColorUtility.TryParseHtmlString(m.Body.Color, out var c); e.style.borderBottomWidth = 3; e.style.borderBottomColor = c; Ui.Text(e, m.Body.Nick, 16, "Bold"); tags.Add((m, e)); }
+        }
+        public void PlaceTags(Camera cam)
+        {
+            float W = Width, H = View.Height / ui.Scale;
+            foreach (var (m, e) in tags)
+            {
+                var p = m.Root.transform.position + Vector3.up * 1.75f; var v = cam.WorldToViewportPoint(p); float d = v.z; bool on = !m.Body.Gone && d > 3 && d < 110 && v.x > -.02f && v.x < 1.02f && v.y > 0 && v.y < 1; e.style.opacity = on ? Mathf.Clamp01((110 - d) / 30) : 0; if (!on) continue;
+                float k = Mathf.Clamp(14 / d, .62f, 1); e.style.translate = new Translate(v.x * W - safe.x, (1 - v.y) * H - safe.y); e.style.marginLeft = -e.resolvedStyle.width / 2; e.style.marginTop = -e.resolvedStyle.height; e.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(100)); e.style.scale = new Vector2(k, k);
+            }
+        }
         void Order(Race r, string phase)
         {
             while (order.childCount < r.Cars.Count) { var e = Ui.Row(order); e.style.alignItems = Align.Center; Ui.Size(Ui.Text(e, "", 17, "SemiBold", null, true), 20, 0); Ui.Margin(Ui.Size(Box(e), 5, 15), 0, 7, 0, 3); Ui.Size(Ui.Text(e, "", 17, "SemiBold", null, true), 120, 0); Ui.Text(e, "", 17, "Medium", null, true); }
-            int i = 0; foreach (var e in order.Children()) { if (i >= r.Order.Count) { e.style.display = DisplayStyle.None; continue; } e.style.display = DisplayStyle.Flex; var c = r.Order[i++]; double g = (c.Progress - r.Player.Progress) / Math.Max(r.Player.Speed, 14); var col = c.IsPlayer ? Ui.Yel : Ui.Pap; ((Label)e[0]).text = i.ToString(); ColorUtility.TryParseHtmlString(c.Color, out var h); e[1].style.backgroundColor = h; ((Label)e[2]).text = Game.Name(c); ((Label)e[3]).text = c.IsPlayer || phase != "go" ? "" : (g > 0 ? "-" : "+") + Math.Abs(g).ToString("0.0"); e[0].style.color = e[2].style.color = e[3].style.color = col; }
+            int i = 0; foreach (var e in order.Children()) { if (i >= r.Order.Count) { e.style.display = DisplayStyle.None; continue; } e.style.display = DisplayStyle.Flex; var c = r.Order[i++]; double g = (c.Progress - r.Player.Progress) / Math.Max(r.Player.Speed, 14); var col = c.IsPlayer ? Ui.Yel : Ui.Pap; ((Label)e[0]).text = i.ToString(); ColorUtility.TryParseHtmlString(c.Color, out var h); e[1].style.backgroundColor = h; ((Label)e[2]).text = Game.Name(c); ((Label)e[3]).text = c.Gone ? "Salió" : c.IsPlayer || c.Done || phase != "go" ? "" : (g > 0 ? "-" : "+") + Math.Abs(g).ToString("0.0"); e[0].style.color = e[2].style.color = e[3].style.color = col; }
         }
     }
 

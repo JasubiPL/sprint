@@ -74,12 +74,15 @@ namespace Sprint.Core
         }
     }
 
+    /// <summary>Jugador en la parrilla de una carrera con amigos.</summary>
+    public sealed class Racer { public int Seat; public string Name, Car, Color; public bool Me; }
+
     /// <summary>Carrera: parrilla, IA, vueltas, posiciones y rebufo. No depende de gráficos.</summary>
     public sealed class Race
     {
         public readonly Track Track; public readonly int Laps; public readonly Level Level;
         public readonly List<CarBody> Cars = new List<CarBody>(); public readonly List<CarBody> Order;
-        public CarBody Player; public double Time; public bool Started; int finished;
+        public CarBody Player; public double Time; public bool Started; public readonly bool Online; int finished;
         public Action<CarBody, double, int> OnLap; public Action<CarBody> OnFinish;
 
         public Race(Track track, CarSpec[] specs, string player, int rivals, string level, int laps, bool assists, string color, Rng rng)
@@ -102,6 +105,20 @@ namespace Sprint.Core
             Order = new List<CarBody>(Cars);
         }
 
+        /// <summary>Con amigos: los jugadores en su orden de salida, sin rivales de la máquina ni choques entre ellos.</summary>
+        public Race(Track track, CarSpec[] specs, IList<Racer> grid, int laps, bool assists, Rng rng)
+        {
+            Track = track; Laps = laps; Level = Level.Of("normal"); Online = true;
+            for (int k = 0; k < grid.Count; k++)
+            {
+                var g = grid[k]; var b = new CarBody(Array.Find(specs, s => s.id == g.Car) ?? specs[0], track) { IsPlayer = g.Me, Seat = g.Seat, Nick = g.Name, Slot = k, Place = k + 1, Color = g.Color };
+                b.Id = b.Spec.id; b.Variant = Cars.Count(c => c.Id == b.Id); var (s0, d) = GridSlot(k); b.Reset(s0, d); b.PrevS = s0; b.Progress = b.Start0 = s0 - track.FinishS; b.Lane = d;
+                if (g.Me) { Player = b; b.Assist = new Assists { Abs = assists, Tc = assists, Esp = assists, Steer = true, Turn = assists }; b.Driver = new Driver(b, track, .95, rng); } else b.Remote = new Ghost();
+                Cars.Add(b);
+            }
+            Order = new List<CarBody>(Cars);
+        }
+
         public (double s, double d) GridSlot(int k) => (Track.StartS - 1 - k * 7.5 - 2.4, k % 2 != 0 ? 3 : -3);
         public void Start() { Started = true; Time = 0; foreach (var c in Cars) c.LapStart = 0; }
 
@@ -111,6 +128,7 @@ namespace Sprint.Core
             double L = Track.Length; var pl = Player;
             foreach (var c in Cars)
             {
+                if (c.Remote != null) continue;          // lo mueve su propio equipo
                 CarInput inp;
                 if (c.IsPlayer && !auto && !c.Done) { inp = input; inp.Hold = hold; }
                 else
@@ -122,7 +140,7 @@ namespace Sprint.Core
                 c.Draft = 0;
                 foreach (var o in Cars)
                 {
-                    if (o == c) continue;
+                    if (o == c || o.Gone) continue;
                     double dx = o.X - c.X, dy = o.Y - c.Y, f = dx * Math.Cos(c.H) + dy * Math.Sin(c.H), l = Math.Abs(-dx * Math.Sin(c.H) + dy * Math.Cos(c.H));
                     if (f > 3 && f < 28 && l < 1.6) c.Draft = Math.Max(c.Draft, 1 - f / 30);
                 }
@@ -130,12 +148,13 @@ namespace Sprint.Core
             }
             for (int i = 0; i < Cars.Count; i++) for (int j = i + 1; j < Cars.Count; j++)
             {
-                var a = Cars[i]; var b = Cars[j];
+                var a = Cars[i]; var b = Cars[j]; if (a.Remote != null || b.Remote != null) continue;
                 if (a.Air && b.Air) Flight.Bump(a, b); else if (!a.Air && !b.Air && Math.Abs(a.Z - b.Z) < 1.2) CarBody.Collide(a, b);
             }
             if (hold) return;
             foreach (var c in Cars)
             {
+                if (c.Remote != null) continue;
                 double ds = c.Pr.S - c.PrevS; if (ds < -L / 2) ds += L; if (ds > L / 2) ds -= L; c.PrevS = c.Pr.S; c.Progress += ds;
                 int lap = (int)Math.Floor(c.Progress / L);
                 if (lap > c.Lap && !c.Done)
@@ -145,6 +164,10 @@ namespace Sprint.Core
                 }
                 var (wx, wy) = c.WorldVel(); c.Wrong = wx * c.Pr.Tx + wy * c.Pr.Ty < -4 ? c.Wrong + dt : 0;
             }
+            Sort();
+        }
+        public void Sort()
+        {
             // Inserción: conserva el orden entre iguales y casi nunca mueve nada.
             for (int i = 1; i < Order.Count; i++) { var c = Order[i]; int j = i - 1; while (j >= 0 && Compare(Order[j], c) > 0) { Order[j + 1] = Order[j]; j--; } Order[j + 1] = c; }
             for (int i = 0; i < Order.Count; i++) Order[i].Place = i + 1;
@@ -152,7 +175,7 @@ namespace Sprint.Core
         static double Compare(CarBody a, CarBody b)
         {
             if (a.Done && b.Done) return a.FinishTime != b.FinishTime ? a.FinishTime - b.FinishTime : a.Place - b.Place;
-            return a.Done ? -1 : b.Done ? 1 : b.Progress - a.Progress;
+            return a.Done ? -1 : b.Done ? 1 : a.Gone != b.Gone ? (a.Gone ? 1 : -1) : b.Progress - a.Progress;
         }
 
         public void ResetPlayer()
