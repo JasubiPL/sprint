@@ -146,7 +146,7 @@ SPRINT_SEASON=http://127.0.0.1:8792/season.json SPRINT_SHOTS="season;race" tools
 node tools/unity/content.mjs build
 ```
 
-`content.mjs` se detiene si falta un modelo, una foto, un sonido o una textura. Compara contra `unity/content-base.json`, que `build.sh apk` escribe con lo que trae cada APK: guárdalo con la versión que publiques.
+`content.mjs` se detiene si falta un modelo, una foto, un sonido o una textura. Compara contra `unity/content-base.json`, que `build.sh apk` escribe con lo que trae cada APK: guárdalo en el repo con la versión que publiques y corre `build`, para que `web/season.json` pida esa versión.
 
 **Para retirar una temporada**, regresa los archivos y `content` a los del APK, y publica otra vez: las apps vuelven a lo que traían. Para probar en el emulador con una versión `dev`, sirve con `SPRINT_HOST=10.0.2.2` y abre la app con `--es season http://10.0.2.2:8792/season.json`.
 

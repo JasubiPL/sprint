@@ -1,6 +1,6 @@
 # Contenido descargable en la app
 
-**Estado: hecho para la versión 1.2.0, sin publicar.** Pedido por el usuario el 2026-12-29. Cómo se usa y se publica está en [Temporadas](../tools/unity/README.md#temporadas); aquí queda el porqué.
+**Estado: publicado en la versión 1.2.0. Todavía no hay ninguna temporada.** Pedido por el usuario el 2026-12-29. Cómo se usa y se publica está en [Temporadas](../tools/unity/README.md#temporadas); aquí queda el porqué.
 
 ## Decisiones técnicas
 
@@ -12,10 +12,9 @@
 
 ## Falta
 
-1. Aplicar la migración `20261230120000_any_track.sql` a la base real antes de publicar una pista nueva. Sin ella, la sala no la acepta.
-2. Decidir la primera temporada.
-3. Probar en un celular real una descarga con datos móviles y otra cortada a la mitad.
-4. Escenario para pistas nuevas de tierra: el generador de la web solo sabe hacerlo en pistas con vuelo.
+1. Decidir la primera temporada.
+2. Probar en un celular real una descarga con datos móviles y otra cortada a la mitad.
+3. Escenario para pistas nuevas de tierra: el generador de la web solo sabe hacerlo en pistas con vuelo.
 
 ## Salas
 

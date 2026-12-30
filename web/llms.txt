@@ -3,11 +3,11 @@
 > Sprint es un juego gratuito de carreras en 3D donde los autos se transforman en avión al cruzar un portal. Tiene 11 autos y 6 pistas; en cuatro de ellas parte de la vuelta se corre volando. Se juega solo o en salas en línea de hasta cuatro amigos. Es una app para Android que se instala con un archivo APK. La hizo JasubiP.
 
 - Precio: gratis, sin anuncios ni compras
-- App para Android: versión 1.1.0, 2026-12-29, 136 MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
-- SHA-256 del APK: 69590548a492d430b42c428e6fd63e187866b57ae5400ce98c73216b3d322b04
+- App para Android: versión 1.2.0, 2026-12-30, 136 MB, Android 9 o superior con ARM de 64 bits. No está en Google Play
+- SHA-256 del APK: d9429af4b1ee27961685cc07dbbbba4a1dc1616e3dffb54a3c67aa7e0d81ceca
 - Plataforma: solo Android. La versión para navegador se retiró
 - Jugadores: uno, o hasta cuatro en línea
-- Internet: para descargar el APK, correr con amigos y avisar de versiones nuevas
+- Internet: para descargar el APK, recibir contenido nuevo, correr con amigos y avisar de versiones nuevas
 - Autor: JasubiP (Jasubi Piñeyro)
 - Idioma: español
 
@@ -71,7 +71,7 @@ Ya no. La versión web se retiró y ahora Sprint se juega solo en la app para An
 
 ### ¿Necesita internet?
 
-Para descargar el APK, correr con amigos y avisarte cuando hay una versión nueva. Contra la computadora se juega sin conexión.
+Para descargar el APK, recibir contenido nuevo, correr con amigos y avisarte cuando hay una versión nueva. Contra la computadora se juega sin conexión.
 
 ### ¿Cómo se vuela?
 
@@ -84,6 +84,10 @@ Sí, desde la versión 1.1.0, hasta cuatro en la misma carrera. Toca Con amigos,
 ### ¿Cómo actualizo la app?
 
 Desde la versión 1.0.1, el juego te avisa al abrirlo cuando hay una nueva. Descarga el APK desde el aviso o desde esta página e instálalo encima. No hace falta borrar la versión anterior.
+
+### ¿Cómo llegan los autos y pistas nuevos?
+
+Desde la versión 1.2.0 llegan dentro del juego, sin instalar otro APK: autos, pistas, pinturas y pantallas de carga. Con WiFi se descargan solos; con datos móviles, el juego pregunta antes y dice cuánto pesan.
 
 ### ¿Es de código abierto?
 

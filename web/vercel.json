@@ -7,7 +7,7 @@
     },
     {
       "source": "/sprint.apk",
-      "destination": "https://github.com/JasubiPL/sprint/releases/download/android-v1.1.0/sprint.apk",
+      "destination": "https://github.com/JasubiPL/sprint/releases/download/android-v1.2.0/sprint.apk",
       "permanent": false
     }
   ],
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "source": "/(sw.js|version.json)",
+      "source": "/(sw.js|version.json|season.json)",
       "headers": [
         {
           "key": "Cache-Control",
