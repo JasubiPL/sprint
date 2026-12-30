@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compila el juego para Android. Uso: tools/unity/build.sh [setup|shots|test|apk|dev]
+# Compila el juego para Android. Uso: tools/unity/build.sh [setup|shots|test [filtro]|apk|dev]
 # La llave de firma vive fuera del repo, en ~/.sprint/ (o en SPRINT_KEYS). Se crea sola la primera vez: respáldala.
 set -e
 root=${0:A:h:h:h}; ver=$(awk '/m_EditorVersion:/{print $2}' $root/unity/ProjectSettings/ProjectVersion.txt); unity=${UNITY:-/Applications/Unity/Hub/Editor/$ver/Unity.app/Contents/MacOS/Unity}; out=$root/_out/unity; mkdir -p $out
@@ -15,10 +15,22 @@ keys(){
   fi
   export SPRINT_KEYSTORE=$d/release.keystore SPRINT_KEY_ALIAS=sprint; export SPRINT_KEYSTORE_PASS="$(<$d/release.pass)"
 }
+# Fuera de la función: en zsh, un trap EXIT puesto adentro se dispara al salir de ella.
+trap '[[ -z $server ]] || kill $server 2>/dev/null' EXIT
+# Las salas se prueban contra un Supabase de mentira en esta computadora. Sin Postgres o sin npm install en tools/web, se saltan.
+rooms(){
+  command -v initdb >/dev/null && [[ -d $root/tools/web/node_modules/ws ]] || return 0
+  node $root/tools/web/rooms.mjs 8791 > $out/rooms.log 2>&1 & server=$!
+  for i in {1..60}; do grep -q http: $out/rooms.log && break; sleep .25; done; grep -q http: $out/rooms.log || { echo "No arrancó el servidor de salas:"; head -8 $out/rooms.log; exit 1 }
+  export SPRINT_ROOMS=http://127.0.0.1:8791
+}
 case ${1:-apk} in
   setup) go setup -quit -executeMethod Build.Setup;;
-  shots) go shots -executeMethod Shots.Run;;
-  test) $unity -batchmode -projectPath $root/unity -buildTarget StandaloneOSX -runTests -testPlatform EditMode -testResults $out/tests.xml -logFile $out/test.log; grep -oE '<test-run [^>]*' $out/tests.xml | grep -oE '(total|passed|failed)="[0-9]+"';;
+  shots) [[ $SPRINT_SHOTS == *(friends|host)* ]] && rooms; go shots -executeMethod Shots.Run;;
+  test)
+    rooms
+    $unity -batchmode -projectPath $root/unity -buildTarget StandaloneOSX -runTests -testPlatform EditMode ${2:+-testFilter} ${2:+$2} -testResults $out/tests.xml -logFile $out/test.log || true; grep -oE '<test-run [^>]*' $out/tests.xml | grep -oE '(total|passed|failed)="[0-9]+"'
+    grep -oE '<test-case [^>]*result="(Failed|Skipped)"' $out/tests.xml | grep -oE ' name="[^"]*"|result=.*' || true;;
   apk) target=Android; keys; export SPRINT_APK=${SPRINT_APK:-$out/sprint.apk}; go apk -quit -executeMethod Build.Android; ls -lh $SPRINT_APK;;
   dev) target=Android; export SPRINT_DEV=1 SPRINT_APK=${SPRINT_APK:-$out/sprint-dev.apk}; go dev -quit -executeMethod Build.Android; ls -lh $SPRINT_APK;;
 esac

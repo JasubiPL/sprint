@@ -35,6 +35,8 @@ namespace Sprint.Core
         public double Progress, Start0, Lane, PrevS, LapStart, FinishTime, Best = double.PositiveInfinity, Wrong;
         public readonly System.Collections.Generic.List<double> LapTimes = new System.Collections.Generic.List<double>();
         public Driver Driver;
+        // Con amigos: lugar en la sala, nombre, y su dato si lo maneja otro equipo. Gone: se desconectó.
+        public int Seat = -1; public string Nick; public Ghost Remote; public bool Gone;
 
         // Paso anterior, para dibujar entre dos pasos de física
         public double Px, Py, Ph, Pw, Pz, Pg, Pb; public bool HasPrev;

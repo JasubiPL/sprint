@@ -14,10 +14,12 @@ namespace Sprint
 public sealed class ShotRunner : MonoBehaviour
 {
     static string Env(string k, string d) { var v = Environment.GetEnvironmentVariable(k); return string.IsNullOrEmpty(v) ? d : v; }
-    RenderTexture rt, ui; string dir; int errors;
+    RenderTexture rt, ui; string dir; int errors; float limit = float.MaxValue; bool broken;
+    // Un error aquí corta la corrutina y Unity se quedaría abierto para siempre: mejor salir con aviso.
+    void Update() { if (!broken && Time.realtimeSinceStartup < limit) return; var g = Game.I; Debug.Log($"SHOT cortado: {(broken ? "error" : "tardó demasiado")} fase={g.Phase} sala={g.Room?.Status} {g.Room?.Phase} jugadores={g.Room?.Mates.Count}"); Save("cortado"); SessionState.SetBool("shots", false); EditorApplication.Exit(1); }
     void Awake()
     {
-        DontDestroyOnLoad(gameObject); Application.logMessageReceived += (m, s, t) => { if (t is LogType.Error or LogType.Exception or LogType.Assert) errors++; }; dir = Env("SPRINT_OUT", "../_out/unity/shots"); Directory.CreateDirectory(dir); var z = Env("SPRINT_SIZE", "1688x780").Split('x'); View.Fake = new Vector2Int(int.Parse(z[0]), int.Parse(z[1])); View.FakeSafe = new Rect(0, 0, View.Width, View.Height);
+        DontDestroyOnLoad(gameObject); Application.logMessageReceived += (m, s, t) => { if (t is LogType.Error or LogType.Exception or LogType.Assert) errors++; if (t == LogType.Exception && s.Contains("ShotRunner")) broken = true; }; dir = Env("SPRINT_OUT", "../_out/unity/shots"); Directory.CreateDirectory(dir); var z = Env("SPRINT_SIZE", "1688x780").Split('x'); View.Fake = new Vector2Int(int.Parse(z[0]), int.Parse(z[1])); View.FakeSafe = new Rect(0, 0, View.Width, View.Height);
         rt = new RenderTexture(View.Width, View.Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); rt.Create(); Controls.Force = Env("SPRINT_TOUCH", "1") == "1"; Game.Seed = 7; var g = Game.I; g.cam.targetTexture = rt; ui = new RenderTexture(View.Width, View.Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); ui.Create(); g.document.panelSettings.targetTexture = ui; g.document.panelSettings.clearColor = true; g.document.panelSettings.colorClearValue = Color.clear; Ui.ForceScale = View.Height / 390f; g.document.panelSettings.scale = Ui.ForceScale; g.Quality(); StartCoroutine(Go());
     }
     Color32[] Read(RenderTexture r) { var old = RenderTexture.active; RenderTexture.active = r; var t = new Texture2D(r.width, r.height, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, r.width, r.height), 0, 0); RenderTexture.active = old; var c = t.GetPixels32(); Destroy(t); return c; }
@@ -36,8 +38,17 @@ public sealed class ShotRunner : MonoBehaviour
         var g = Game.I; if (g.Race != null) g.ToMenu(); g.ManualDt = 0; g.Set.music = song; var tape = g.cam.gameObject.AddComponent<Tape>(); int hz = AudioSettings.outputSampleRate; float Now() { lock (tape.A) return tape.A.Count / (float)(tape.Ch * hz); } void Mark(string n) => Debug.Log($"SHOT sonido {n} {Now():0.00}");
         yield return new WaitForSecondsRealtime(3); Mark("auto"); g.Ui.Turn(-1); yield return new WaitForSecondsRealtime(3); Mark("electrico"); while (Catalog.Car(g.Set.car).engine != "electric") g.Ui.Turn(1); yield return new WaitForSecondsRealtime(3);
         foreach (var k in new[] { "tap", "tick", "back", "paint" }) { Mark(k); Sound.Fx(k); yield return new WaitForSecondsRealtime(1); } Mark("correr"); Sound.Fx("go"); g.Run(); yield return null; while (g.Busy) yield return null; Mark("pista"); yield return new WaitForSecondsRealtime(3); Mark("fin"); Destroy(tape);
-        using var w = new BinaryWriter(File.Create(Path.Combine(dir, "sound.wav"))); int n = tape.A.Count; void S(string s) => w.Write(System.Text.Encoding.ASCII.GetBytes(s)); S("RIFF"); w.Write(36 + n * 2); S("WAVEfmt "); w.Write(16); w.Write((short)1); w.Write((short)tape.Ch); w.Write(hz); w.Write(hz * tape.Ch * 2); w.Write((short)(tape.Ch * 2)); w.Write((short)16); S("data"); w.Write(n * 2); foreach (float v in tape.A) w.Write((short)(Mathf.Clamp(v, -1, 1) * 32767)); g.ToMenu();
+        Wav("sound", tape.A.ToArray(), 0, tape.Ch, hz); g.ToMenu();
     }
+    // fly:pista:auto graba desde 4 s antes del primer despegue hasta 9 s después, y anota la fuerza antes y durante el vuelo.
+    IEnumerator Hear(string name, string track, string car)
+    {
+        var g = Game.I; if (g.Race != null) g.ToMenu(); g.Set.track = track; g.Set.car = car; g.Set.color = ""; g.Auto = true; g.Run(); yield return null; while (g.Busy) yield return null; g.ManualDt = 0; g.SkipIntro(); while (g.Phase != "go") yield return null;
+        var tape = g.cam.gameObject.AddComponent<Tape>(); int hz = AudioSettings.outputSampleRate; var p = g.Race.Player; while (!p.Air) yield return null; int cut; lock (tape.A) cut = tape.A.Count; yield return new WaitForSecondsRealtime(9); Destroy(tape); float[] a; lock (tape.A) a = tape.A.ToArray(); int from = Mathf.Max(0, cut - 4 * hz * tape.Ch);
+        double Rms(int i, int j) { double s = 0; for (int k = i; k < j; k++) s += a[k] * a[k]; return Math.Sqrt(s / Math.Max(1, j - i)); } float peak = 0; for (int i = from; i < a.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(a[i]));
+        Wav(name, a, from, tape.Ch, hz); Debug.Log($"SHOT vuelo {car}: auto {Rms(cut - 3 * hz * tape.Ch, cut - hz * tape.Ch):0.000}, nave {Rms(cut + 3 * hz * tape.Ch, cut + 8 * hz * tape.Ch):0.000}, pico {peak:0.00}"); g.ToMenu();
+    }
+    void Wav(string name, float[] a, int from, int ch, int hz) { using var w = new BinaryWriter(File.Create(Path.Combine(dir, name + ".wav"))); int n = a.Length - from; void S(string s) => w.Write(System.Text.Encoding.ASCII.GetBytes(s)); S("RIFF"); w.Write(36 + n * 2); S("WAVEfmt "); w.Write(16); w.Write((short)1); w.Write((short)ch); w.Write(hz); w.Write(hz * ch * 2); w.Write((short)(ch * 2)); w.Write((short)16); S("data"); w.Write(n * 2); for (int i = from; i < a.Length; i++) w.Write((short)(Mathf.Clamp(a[i], -1, 1) * 32767)); }
     // Fijas para la portada: congela la carrera al cruzar el portal y saca al auto, la mezcla y la nave desde la misma cámara.
     // SPRINT_VIEWS="ángulo,altura,distancia,campo,desvío;…" con el ángulo medido desde el frente del auto.
     IEnumerator Cine(string track)
@@ -50,6 +61,37 @@ public sealed class ShotRunner : MonoBehaviour
             foreach (var (f, k) in new[] { (0f, "auto"), (.5f, "mezcla"), (1f, "nave") }) { b.Form = f; for (int i = 0; i < 3; i++) { g.Player.Sync(.2f); yield return null; } File.WriteAllBytes(Path.Combine(dir, $"cine-{track}-{n}-{k}.png"), Png(Read(rt))); Debug.Log($"SHOT cine-{track}-{n}-{k}"); } n++;
         }
         g.Pause(false); g.ManualDt = 0;
+    }
+    // Con amigos: recorre cuenta, puertas, sala, carrera y resultados con dos amigos simulados. Necesita tools/web/rooms.mjs y SPRINT_ROOMS con su dirección.
+    sealed class Bot { public Account Account = new Account(false); public Room Room; public Race Race; public long Green; double last; public string Car, Color;
+        public void Join(string code)
+        {
+            Room = new Room(Account); Room.Started = (t, g) => { Green = 0; var c = Catalog.Track(t); Race = new Race(c, Catalog.Cars, g.ConvertAll(m => new Racer { Seat = m.Id, Name = m.Name, Car = m.Car, Color = m.Color, Me = m.Id == Room.Id }), c.Course.laps, true, new Rng(5 + Room.Id)); Race.OnFinish = b => Room.Finish(b.FinishTime, b.Best); Room.Frozen = true; Room.Loaded(); };
+            Room.Go = (x, g) => Green = g; Room.Results = _ => Room.Frozen = false; Room.Join(code, Car, Color);
+        }
+        // Corre al reloj de la sala, como un equipo de verdad.
+        public void Update() { Room.Update(); if (Race == null || Green == 0 || Room.Now < Green) return; if (!Race.Started) { Race.Start(); last = 0; } double t = (Room.Now - Green) / 1000; for (int i = 0; i < 60 && last < t; i++) { Race.Step(1 / 120.0, new CarInput(), true); last += 1 / 120.0; } Room.Send(Race.Player, Room.Now - Green); }
+    }
+    IEnumerator Friends(string name, string track, bool end)
+    {
+        Account.Url = Env("SPRINT_ROOMS", "http://127.0.0.1:8791"); var g = Game.I; if (g.Race != null) g.ToMenu(); g.ManualDt = 0; g.Account.Close(); g.Ui.SignIn(); yield return Frames(8); Save(name + "-cuenta"); g.Ui.SignIn("", "", true, "Rayo_27", "clave-larga"); yield return Frames(8); Save(name + "-crear");
+        var t = g.Account.Open(true, "Rayo_27", "clave-larga"); while (!t.IsCompleted) yield return null; if (t.IsFaulted) throw t.Exception.InnerException; g.Ui.Doors(); yield return Frames(8); Save(name + "-puertas"); string code = Room.NewCode(); g.JoinRoom(code); while (g.Room.Status != "on") yield return null; yield return Frames(8); Save(name + "-sola");
+        var bots = new List<Bot> { new Bot { Car = "u9", Color = "#5e22b0" }, new Bot { Car = "sf90", Color = "" } }; int n = 0; bool run = true; IEnumerator Drive() { while (run) { foreach (var b in bots) if (b.Room != null) b.Update(); yield return null; } }
+        foreach (var b in bots) { t = b.Account.Open(true, new[] { "Fer_Racer", "Lupita99" }[n++], "clave-larga"); while (!t.IsCompleted) yield return null; b.Join(code); } StartCoroutine(Drive());
+        while (g.Room.Mates.Count < 3) yield return null; g.Room.SetTrack(track); while (g.Room.Track != track) yield return null; yield return Frames(20); Save(name + "-sala"); g.Ui.CloseSheet(); yield return Frames(20); Save(name + "-taller"); g.Ui.Lobby();
+        g.Auto = true; g.Room.Start(); while (g.Phase != "wait") yield return null; yield return Frames(20); Save(name + "-espera"); while (g.Phase != "go") yield return null; foreach (int s in new[] { 3, 12 }) { while (g.Race.Time < s) yield return null; Save($"{name}-{s}s"); }
+        double worst = 0; foreach (var c in g.Race.Cars) if (c.Remote != null) { var b = bots.Find(q => q.Room.Id == c.Seat); var r = b.Race.Player; worst = Math.Max(worst, Math.Sqrt((c.X - r.X) * (c.X - r.X) + (c.Y - r.Y) * (c.Y - r.Y))); } Debug.Log($"SHOT amigos directo={g.Room.IsDirect(bots[0].Room.Id)} error={worst:0.00} m lugar={g.Race.Player.Place} orden={string.Join(",", g.Race.Order.ConvertAll(Game.Name))}");
+        g.Pause(true); yield return Frames(8); Save(name + "-menu"); double at = g.Race.Time; yield return new WaitForSecondsRealtime(1); Debug.Log($"SHOT la carrera sigue con el menú abierto: {g.Race.Time - at:0.0} s"); g.Pause(false);
+        if (end) { while (g.Phase != "done") yield return null; yield return Frames(8); Save(name + "-meta"); while (!g.Final) yield return null; yield return Frames(8); Save(name + "-final"); g.ToMenu(); g.Ui.Lobby(); while (g.Room.Phase != "lobby") yield return null; yield return Frames(20); Save(name + "-otra"); } else { bots[0].Room.Leave(); bots[0].Room = null; yield return new WaitForSecondsRealtime(2); Save(name + "-salio"); }
+        run = false; yield return null; foreach (var b in bots) b.Room?.Leave(); g.LeaveRoom(); g.Auto = true;
+    }
+    // host:CÓDIGO:pista abre una sala y espera a otro equipo, por ejemplo una versión de desarrollo en el emulador. Mide lo que llega de él.
+    IEnumerator Host(string name, string code, string track)
+    {
+        Account.Url = Env("SPRINT_ROOMS", "http://127.0.0.1:8791"); var g = Game.I; g.ManualDt = 0; g.Account.Close(); var t = g.Account.Open(true, "PC_" + UnityEngine.Random.Range(1000, 9999), "clave-larga"); while (!t.IsCompleted) yield return null; if (t.IsFaulted) throw t.Exception.InnerException;
+        g.JoinRoom(code); while (g.Room.Status != "on") yield return null; Debug.Log("SHOT sala lista " + code); while (g.Room.Mates.Count < 2) yield return null; int id = g.Room.Mates.Find(m => m.Id != g.Room.Id).Id; g.Room.SetTrack(track); for (float w = 0; w < 6 && !g.Room.IsDirect(id); w += Time.unscaledDeltaTime) yield return null; Save(name + "-sala");
+        int n = 0; var old = g.Room.State; g.Room.State = (i, a) => { n++; old(i, a); }; g.Auto = true; g.Room.Start(); while (g.Phase != "go") yield return null; n = 0; double last = 0; int had = 0; foreach (int s in new[] { 4, 14, 24 }) { while (g.Race.Time < s) yield return null; var c = g.Race.Cars.Find(q => q.Remote != null); Debug.Log($"SHOT equipo {c.Nick} a los {s} s: directo={g.Room.IsDirect(c.Seat)} {(n - had) / (g.Race.Time - last):0} posiciones/s, {c.Speed * 3.6:0} km/h, {c.Pr.S:0} m"); had = n; last = g.Race.Time; Save($"{name}-{s}s"); }
+        g.LeaveRoom();
     }
     byte[] Png(Color32[] a) { var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.SetPixels32(a); var d = t.EncodeToPNG(); Destroy(t); return d; }
     IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
@@ -66,6 +108,9 @@ public sealed class ShotRunner : MonoBehaviour
             if (a[0] == "update") { if (a[1] == "web") { yield return Updates.Check(); Debug.Log($"SHOT sitio nueva={Updates.Latest ?? "ninguna"}"); } else Updates.Read($"{{\"version\":\"{a[1]}\"}}"); Updates.Told = false; yield return Frames(8); Save(name); g.Ui.CloseSheet(); continue; }
             if (a[0] == "car") { g.Set.car = a[1]; g.Set.color = a.Length > 2 ? "#" + a[2] : ""; g.Ui.Refresh(); continue; }
             if (a[0] == "set") { g.Set.dir = a[1]; if (a.Length > 2) g.Set.throttle = a[2]; continue; }
+            if (a[0] == "friends") { bool end = a.Length > 2 && a[2] == "end"; limit = Time.realtimeSinceStartup + (end ? 420 : 120); yield return Friends(name, a.Length > 1 ? a[1] : "circuito", end); limit = float.MaxValue; continue; }
+            if (a[0] == "host") { limit = Time.realtimeSinceStartup + 400; yield return Host(name, a[1], a.Length > 2 ? a[2] : "circuito"); limit = float.MaxValue; continue; }
+            if (a[0] == "fly") { yield return Hear(name, a[1], a[2]); continue; }
             if (a[0] == "sound") { yield return Listen(a.Length < 2); continue; }
             if (a[0] == "cine") { yield return Cine(a[1]); continue; }
             if (g.Set.track != a[0] || g.Race == null || g.Phase == "done") { if (g.Race != null) g.ToMenu(); g.Set.track = a[0]; g.Auto = true; float t0 = Time.realtimeSinceStartup; g.Run(); yield return null; while (g.Busy) yield return null; Debug.Log($"SHOT carga {a[0]} {Time.realtimeSinceStartup - t0:0.0} s"); g.ManualDt = 1 / 30f; }
